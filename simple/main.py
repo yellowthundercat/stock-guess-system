@@ -6,11 +6,11 @@ import pandas as pd
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 
-from attribute_finder.resources import get_anomaly_signal, get_company_list, get_company_p, get_invested_companies, get_recommend_price
+from attribute_finder.resources import get_anomaly_signal, get_company_list, get_company_p, get_invested_companies, get_price_momentum, get_recommend_price
 
 company_file_name = os.path.join(os.path.dirname(__file__),  'companies.json')
-company_insight_file_name = os.path.join(os.path.dirname(__file__),  'companies_insight.csv')
-signal_file_name = os.path.join(os.path.dirname(__file__),  'signals.csv')
+company_insight_file_name = os.path.join(os.path.dirname(__file__), 'data', 'companies_insight.csv')
+signal_file_name = os.path.join(os.path.dirname(__file__), 'data', 'signals.csv')
 
 def main():
     print('Hello, World!')
@@ -85,6 +85,10 @@ def store_company_insight():
     recommend_prices = []
     current_prices = []
     predict_upsides = []
+    return_1ms = []
+    return_3ms = []
+    return_6ms = []
+    rsi_14s = []
     merge_company = list(invested_company.keys()) + extended_company
     merge_company.sort()
     for c in merge_company:
@@ -104,6 +108,11 @@ def store_company_insight():
             lowest_weekly_change.append(round((price - lowest_week) / lowest_week, 4))
             lowest_monthly_change.append(round((price - lowest_month) / lowest_month, 4))
             delta_ma_200s.append(round(delta_ma_200, 4))
+            return_1m, return_3m, return_6m, rsi_14 = get_price_momentum(c)
+            return_1ms.append(round(return_1m, 4))
+            return_3ms.append(round(return_3m, 4))
+            return_6ms.append(round(return_6m, 4))
+            rsi_14s.append(round(rsi_14, 2))
         except Exception as e:
             print('Error:', c, e)
             continue
@@ -120,7 +129,11 @@ def store_company_insight():
         'Lowest Weekly Change': lowest_weekly_change,
         'Lowest Monthly Change': lowest_monthly_change,
         'Delta MA 200': delta_ma_200s,
-        'Predict Upside': predict_upsides
+        'Predict Upside': predict_upsides,
+        'Return 1M': return_1ms,
+        'Return 3M': return_3ms,
+        'Return 6M': return_6ms,
+        'RSI 14': rsi_14s
     })
     df.to_csv(company_insight_file_name, index=False)
 

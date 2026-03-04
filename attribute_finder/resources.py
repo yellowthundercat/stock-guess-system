@@ -418,6 +418,29 @@ def get_company_p(symbol: str) -> tuple[float, float, float, float, float, float
     return current_pe, current_pb, sum_pe / count, sum_pb / count, price, lowest_week, lowest_month, delta_ma_200
 
 @retry
+def get_price_momentum(symbol: str) -> tuple[float, float, float, float]:
+    current_date = pd.Timestamp.today().normalize()
+    start_date = current_date - relativedelta(months=7)
+    price_df = manual_load_quote(symbol, start_date.to_pydatetime(), current_date.to_pydatetime(), '1D')
+
+    if price_df.empty or len(price_df) < 15:
+        return 0, 0, 0, 0
+
+    current_price = price_df.iloc[-1][CLOSE]
+
+    def get_return(months_ago):
+        target = current_date - relativedelta(months=months_ago)
+        idx = price_df.index.get_indexer([target], method='nearest')[0]
+        old_price = price_df.iloc[idx][CLOSE]
+        return (current_price - old_price) / old_price if old_price else 0
+
+    rsi = ta.rsi(price_df[CLOSE], length=14)
+    rsi_14 = rsi.iloc[-1] if rsi is not None and not rsi.empty else 0
+
+    return get_return(1), get_return(3), get_return(6), rsi_14
+
+
+@retry
 def get_recommend_price(symbol: str, actual_price: float = 0) -> float:
     current_date = date.today()
     params = {
