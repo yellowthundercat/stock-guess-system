@@ -1,0 +1,19 @@
+# Run stock-guess-system in Docker (fetch or report).
+# Optional: set HTTPS_PROXY or PROXY_LIST for rate-limit bypass (see README).
+services:
+  app:
+    build: .
+    image: stock-guess-system:latest
+    # Default command: fetch (same as make fetch). Override for report:
+    #   docker compose run --rm app python simple/generate_report_vn.py
+    command: ["python", "simple/main.py"]
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      # Proxy for rate-limit bypass (set on host: export HTTPS_PROXY=... or PROXY_LIST=...)
+      - HTTPS_PROXY=${HTTPS_PROXY:-}
+      - PROXY=${PROXY:-}
+      - PROXY_LIST=${PROXY_LIST:-}
+    volumes:
+      # Persist fetched/generated data on host (optional)
+      - ./simple/data:/app/simple/data

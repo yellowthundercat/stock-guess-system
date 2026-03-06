@@ -1,6 +1,6 @@
 # Báo Cáo Phân Tích & Xếp Hạng Cổ Phiếu Việt Nam
 
-**Ngày tạo:** 04/03/2026
+**Ngày tạo:** 06/03/2026
 **Tổng số cổ phiếu:** 168 (168 có phân tích định tính)
 **Nguồn dữ liệu:** `companies_insight.csv` + `companies_qualitative.csv`
 **Lưu ý:** Không khuyến nghị mua/bán. Chỉ mang tính tham khảo.
@@ -48,26 +48,26 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 | # | Mã | Ngành | Tier | Tổng | TV1Y | TV3Y | PE | PB | ĐL | Up | P/E | Giá (VND) |
 |---|-----|-------|------|------|------|------|----|----|----|----|-----|-----------|
-| 1 | **VPB** | Ngân hàn | S | **7.94** | 8 | 8 | 8 | 7 | 5 | 10 | 9.1x | 27.150 |
-| 2 | **CTD** | Xây dựng | S | **7.85** | 9 | 7 | 6 | 9 | 7 | 8 | 11.7x | 83.800 |
-| 3 | **IJC** | Bất động | S | **7.83** | 8 | 7 | 8 | 9 | 5 | 9 | 8.3x | 10.200 |
-| 4 | **DXS** | Bất động | S | **7.73** | 9 | 6 | 6 | 10 | 2 | 10 | 11.5x | 6.440 |
-| 5 | **KBC** | Bất động | S | **7.72** | 9 | 7 | 6 | 7 | 5 | 9 | 13.6x | 32.800 |
-| 6 | **AGG** | Bất động | S | **7.66** | 10 | 6 | 10 | 10 | 4 | 5 | 6.0x | 13.900 |
-| 7 | **DGC** | Hóa chất | S | **7.55** | 7 | 8 | 8 | 5 | 5 | 10 | 9.3x | 70.900 |
-| 8 | **VCG** | Xây dựng | S | **7.53** | 6 | 7 | 10 | 8 | 4 | 10 | 3.1x | 19.150 |
-| 9 | **NT2** | Điện | S | **7.52** | 10 | 6 | 9 | 5 | 8 | 5 | 7.3x | 28.000 |
-| 10 | **VIB** | Ngân hàn | A | **7.44** | 7 | 7 | 9 | 8 | 4 | 9 | 7.8x | 16.850 |
-| 11 | **HAG** | Nông ngh | A | **7.42** | 9 | 8 | 8 | 6 | 5 | 6 | 8.3x | 15.900 |
-| 12 | **TAL** | Dệt may | A | **7.40** | 10 | 9 | 3 | 3 | 4 | 8 | 20.6x | 42.000 |
-| 13 | **DXG** | Bất động | A | **7.39** | 10 | 6 | 1 | 8 | 3 | 10 | 63.6x | 14.550 |
-| 14 | **MBB** | Ngân hàn | A | **7.38** | 7 | 8 | 8 | 6 | 6 | 8 | 8.1x | 26.950 |
-| 15 | **ACB** | Ngân hàn | A | **7.36** | 7 | 7 | 9 | 7 | 5 | 8 | 7.7x | 23.200 |
-| 16 | **TCB** | Ngân hàn | A | **7.35** | 7 | 8 | 8 | 7 | 5 | 8 | 9.4x | 32.500 |
-| 17 | **GDA** | Gỗ | A | **7.32** | 7 | 7 | 8 | 10 | 4 | 8 | 8.2x | 14.900 |
-| 18 | **DDV** | Truyền t | A | **7.31** | 9 | 7 | 9 | 4 | 8 | 5 | 7.8x | 32.400 |
-| 19 | **HPG** | Thép | A | **7.27** | 8 | 8 | 6 | 6 | 6 | 8 | 13.8x | 27.700 |
-| 20 | **PC1** | Điện - X | A | **7.25** | 9 | 8 | 6 | 4 | 8 | 5 | 12.3x | 29.200 |
+| 1 | **VPB** | Ngân hàn | S | **8.04** | 8 | 8 | 8 | 7 | 6 | 10 | 8.9x | 26.650 |
+| 2 | **CTD** | Xây dựng | S | **8.04** | 9 | 7 | 7 | 9 | 8 | 8 | 10.9x | 80.800 |
+| 3 | **KBC** | Bất động | S | **7.89** | 9 | 7 | 6 | 7 | 6 | 10 | 13.2x | 32.100 |
+| 4 | **IJC** | Bất động | S | **7.88** | 8 | 7 | 8 | 9 | 5 | 9 | 8.2x | 10.200 |
+| 5 | **DXS** | Bất động | S | **7.78** | 9 | 6 | 6 | 10 | 3 | 10 | 11.2x | 6.420 |
+| 6 | **VCG** | Xây dựng | S | **7.65** | 6 | 7 | 10 | 8 | 6 | 10 | 3.2x | 20.050 |
+| 7 | **AGG** | Bất động | S | **7.63** | 10 | 6 | 10 | 10 | 4 | 5 | 5.8x | 13.450 |
+| 8 | **VIB** | Ngân hàn | S | **7.61** | 7 | 7 | 9 | 8 | 6 | 9 | 7.9x | 16.700 |
+| 9 | **DGC** | Hóa chất | S | **7.61** | 7 | 8 | 8 | 5 | 6 | 10 | 8.9x | 73.100 |
+| 10 | **HAG** | Nông ngh | S | **7.56** | 9 | 8 | 8 | 6 | 6 | 6 | 8.3x | 15.550 |
+| 11 | **NT2** | Điện | S | **7.55** | 10 | 6 | 9 | 5 | 8 | 5 | 7.2x | 27.650 |
+| 12 | **DDV** | Truyền t | S | **7.53** | 9 | 7 | 9 | 4 | 9 | 6 | 7.2x | 31.500 |
+| 13 | **MBB** | Ngân hàn | S | **7.50** | 7 | 8 | 8 | 6 | 7 | 8 | 8.1x | 26.700 |
+| 14 | **PC1** | Điện - X | A | **7.48** | 9 | 8 | 6 | 5 | 9 | 6 | 11.4x | 28.150 |
+| 15 | **ACB** | Ngân hàn | A | **7.47** | 7 | 7 | 9 | 7 | 7 | 8 | 7.7x | 23.300 |
+| 16 | **HPG** | Thép | A | **7.45** | 8 | 8 | 6 | 6 | 7 | 8 | 13.5x | 27.250 |
+| 17 | **DXG** | Bất động | A | **7.44** | 10 | 6 | 1 | 8 | 4 | 10 | 61.7x | 14.100 |
+| 18 | **TAL** | Dệt may | A | **7.41** | 10 | 9 | 3 | 3 | 5 | 8 | 21.0x | 42.100 |
+| 19 | **GDA** | Gỗ | A | **7.41** | 7 | 7 | 8 | 10 | 5 | 8 | 8.1x | 14.800 |
+| 20 | **TCB** | Ngân hàn | A | **7.36** | 7 | 8 | 8 | 7 | 4 | 9 | 9.0x | 31.450 |
 
 ---
 
@@ -77,19 +77,19 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.94**/10 |
-| Giá hiện tại | 27.150 VND |
-| P/E hiện tại / TB dài hạn | 9.1x / 13.6x |
-| P/B hiện tại / TB dài hạn | 1.30 / 2.39 |
-| Delta MA200 | 2.4% |
-| Upside dự phóng | 37.7% |
+| Tier / Tổng điểm | **S** / **8.04**/10 |
+| Giá hiện tại | 26.650 VND |
+| P/E hiện tại / TB dài hạn | 8.9x / 13.6x |
+| P/B hiện tại / TB dài hạn | 1.28 / 2.39 |
+| Delta MA200 | 0.4% |
+| Upside dự phóng | 39.9% |
 | Triển vọng 1 năm / 3 năm | **8/10** / **8/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 7.9 | 7.1 | 5.0 | 9.5 | 8.0 | 8.0 |
+| 7.7 | 7.0 | 5.9 | 9.8 | 8.0 | 8.0 |
 
 **Động lực tăng trưởng:** Mục tiêu tham vọng nhất LNTT +35% đạt 41.3 nghìn tỷ; tín dụng +34%; FE Credit phục hồi gấp đôi; SMBC đối tác chiến lược
 
@@ -101,19 +101,19 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.85**/10 |
-| Giá hiện tại | 83.800 VND |
-| P/E hiện tại / TB dài hạn | 11.7x / 48.6x |
-| P/B hiện tại / TB dài hạn | 0.98 / 0.76 |
-| Delta MA200 | 6.9% |
-| Upside dự phóng | 23.2% |
+| Tier / Tổng điểm | **S** / **8.04**/10 |
+| Giá hiện tại | 80.800 VND |
+| P/E hiện tại / TB dài hạn | 10.9x / 48.5x |
+| P/B hiện tại / TB dài hạn | 0.91 / 0.76 |
+| Delta MA200 | 3.0% |
+| Upside dự phóng | 27.4% |
 | Triển vọng 1 năm / 3 năm | **9/10** / **7/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 6.3 | 8.9 | 7.1 | 7.8 | 9.0 | 7.0 |
+| 6.5 | 9.0 | 7.7 | 8.3 | 9.0 | 7.0 |
 
 **Động lực tăng trưởng:** Backlog kỷ lục 51.600 tỷ; Q1 FY2026 LNST +216.7%; biên LN cao nhất 5 năm 3.95%; MBS dự phóng LN +54-61%
 
@@ -121,71 +121,23 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 ---
 
-### 3. IJC — Bất động sản CN
+### 3. KBC — Bất động sản CN
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.83**/10 |
-| Giá hiện tại | 10.200 VND |
-| P/E hiện tại / TB dài hạn | 8.3x / 17.1x |
-| P/B hiện tại / TB dài hạn | 0.81 / 1.53 |
-| Delta MA200 | -10.2% |
-| Upside dự phóng | 33.4% |
-| Triển vọng 1 năm / 3 năm | **8/10** / **7/10** |
-
-**Điểm chi tiết:**
-
-| PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
-|----|----|-----------:|-------:|------:|------:|
-| 8.2 | 9.2 | 4.5 | 9.0 | 8.0 | 7.0 |
-
-**Động lực tăng trưởng:** Mục tiêu 2026 LNST 685 tỷ (+32% vs thực tế 2025 517.58 tỷ); KCN Bình Phước mở rộng; FDI tăng; đô thị hóa
-
-**Rủi ro chính:** Cạnh tranh KCN; rủi ro BĐS; tốc độ lấp đầy
-
----
-
-### 4. DXS — Bất động sản - Dịch vụ
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Tier / Tổng điểm | **S** / **7.73**/10 |
-| Giá hiện tại | 6.440 VND |
-| P/E hiện tại / TB dài hạn | 11.5x / 8.6x |
-| P/B hiện tại / TB dài hạn | 0.61 / 1.38 |
-| Delta MA200 | -34.3% |
-| Upside dự phóng | 48.4% |
-| Triển vọng 1 năm / 3 năm | **9/10** / **6/10** |
-
-**Điểm chi tiết:**
-
-| PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
-|----|----|-----------:|-------:|------:|------:|
-| 6.3 | 9.7 | 2.1 | 10.0 | 9.0 | 6.0 |
-
-**Động lực tăng trưởng:** Q2/2025 LNST +318%; chuyển đổi từ môi giới sang chủ đầu tư; tăng trưởng 50-100%
-
-**Rủi ro chính:** Rủi ro chuyển đổi mô hình; nền cao 2025; phụ thuộc BĐS; nợ tăng
-
----
-
-### 5. KBC — Bất động sản CN
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Tier / Tổng điểm | **S** / **7.72**/10 |
-| Giá hiện tại | 32.800 VND |
-| P/E hiện tại / TB dài hạn | 13.6x / 38.3x |
-| P/B hiện tại / TB dài hạn | 1.29 / 1.91 |
-| Delta MA200 | 0.2% |
-| Upside dự phóng | 35.6% |
+| Tier / Tổng điểm | **S** / **7.89**/10 |
+| Giá hiện tại | 32.100 VND |
+| P/E hiện tại / TB dài hạn | 13.2x / 38.2x |
+| P/B hiện tại / TB dài hạn | 1.25 / 1.91 |
+| Delta MA200 | -2.1% |
+| Upside dự phóng | 37.9% |
 | Triển vọng 1 năm / 3 năm | **9/10** / **7/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 5.7 | 7.2 | 4.9 | 9.3 | 9.0 | 7.0 |
+| 5.7 | 7.4 | 6.0 | 9.6 | 9.0 | 7.0 |
 
 **Động lực tăng trưởng:** VietCap dự phóng LNST 2026 3.223 tỷ (+46-59%); KCN Bắc Ninh Hải Phòng; FDI Samsung + LG; đầu tư công
 
@@ -193,71 +145,71 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 ---
 
-### 6. AGG — Bất động sản
+### 4. IJC — Bất động sản CN
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.66**/10 |
-| Giá hiện tại | 13.900 VND |
-| P/E hiện tại / TB dài hạn | 6.0x / 51.5x |
-| P/B hiện tại / TB dài hạn | 0.64 / 2.07 |
-| Delta MA200 | -17.5% |
-| Upside dự phóng | 3.3% |
-| Triển vọng 1 năm / 3 năm | **10/10** / **6/10** |
+| Tier / Tổng điểm | **S** / **7.88**/10 |
+| Giá hiện tại | 10.200 VND |
+| P/E hiện tại / TB dài hạn | 8.2x / 17.1x |
+| P/B hiện tại / TB dài hạn | 0.80 / 1.53 |
+| Delta MA200 | -10.2% |
+| Upside dự phóng | 33.1% |
+| Triển vọng 1 năm / 3 năm | **8/10** / **7/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 9.6 | 9.6 | 4.1 | 5.4 | 10.0 | 6.0 |
+| 8.3 | 9.3 | 5.0 | 9.0 | 8.0 | 7.0 |
 
-**Động lực tăng trưởng:** Phục hồi từ đáy 2025 (~200 tỷ LNST); bàn giao The Gió Riverside 2026; tăng trưởng >100%
+**Động lực tăng trưởng:** Mục tiêu 2026 LNST 685 tỷ (+32% vs thực tế 2025 517.58 tỷ); KCN Bình Phước mở rộng; FDI tăng; đô thị hóa
 
-**Rủi ro chính:** Phụ thuộc tiến độ bàn giao; thanh khoản BĐS; pháp lý dự án
+**Rủi ro chính:** Cạnh tranh KCN; rủi ro BĐS; tốc độ lấp đầy
 
 ---
 
-### 7. DGC — Hóa chất
+### 5. DXS — Bất động sản - Dịch vụ
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.55**/10 |
-| Giá hiện tại | 70.900 VND |
-| P/E hiện tại / TB dài hạn | 9.3x / 21.4x |
-| P/B hiện tại / TB dài hạn | 1.86 / 4.72 |
-| Delta MA200 | -18.4% |
-| Upside dự phóng | 43.9% |
-| Triển vọng 1 năm / 3 năm | **7/10** / **8/10** |
+| Tier / Tổng điểm | **S** / **7.78**/10 |
+| Giá hiện tại | 6.420 VND |
+| P/E hiện tại / TB dài hạn | 11.2x / 8.5x |
+| P/B hiện tại / TB dài hạn | 0.60 / 1.38 |
+| Delta MA200 | -34.4% |
+| Upside dự phóng | 48.3% |
+| Triển vọng 1 năm / 3 năm | **9/10** / **6/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 7.8 | 4.9 | 5.2 | 10.0 | 7.0 | 8.0 |
+| 6.5 | 9.7 | 2.6 | 10.0 | 9.0 | 6.0 |
 
-**Động lực tăng trưởng:** MBS dự phóng LNST +23.6% đạt 4.177 tỷ 2026; Nghi Sơn Phase 1 vận hành Q2/2026; nhà máy Caustic Soda; giá P4 phục hồi từ bán dẫn
+**Động lực tăng trưởng:** Q2/2025 LNST +318%; chuyển đổi từ môi giới sang chủ đầu tư; tăng trưởng 50-100%
 
-**Rủi ro chính:** Chính sách xuất khẩu TQ thay đổi; biến động giá phốt pho; rủi ro vận hành nhà máy mới
+**Rủi ro chính:** Rủi ro chuyển đổi mô hình; nền cao 2025; phụ thuộc BĐS; nợ tăng
 
 ---
 
-### 8. VCG — Xây dựng - BĐS
+### 6. VCG — Xây dựng - BĐS
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.53**/10 |
-| Giá hiện tại | 19.150 VND |
-| P/E hiện tại / TB dài hạn | 3.1x / 20.7x |
-| P/B hiện tại / TB dài hạn | 1.06 / 2.19 |
-| Delta MA200 | -18.2% |
-| Upside dự phóng | 46.4% |
+| Tier / Tổng điểm | **S** / **7.65**/10 |
+| Giá hiện tại | 20.050 VND |
+| P/E hiện tại / TB dài hạn | 3.2x / 20.7x |
+| P/B hiện tại / TB dài hạn | 1.11 / 2.20 |
+| Delta MA200 | -14.3% |
+| Upside dự phóng | 40.5% |
 | Triển vọng 1 năm / 3 năm | **6/10** / **7/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 9.9 | 8.5 | 4.1 | 10.0 | 6.0 | 7.0 |
+| 9.9 | 8.1 | 6.2 | 9.9 | 6.0 | 7.0 |
 
 **Động lực tăng trưởng:** Đầu tư công tăng mạnh; backlog xây dựng; quỹ đất BĐS; hạ tầng Long Thành + Vành đai
 
@@ -265,47 +217,47 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 ---
 
-### 9. NT2 — Điện
+### 7. AGG — Bất động sản
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **S** / **7.52**/10 |
-| Giá hiện tại | 28.000 VND |
-| P/E hiện tại / TB dài hạn | 7.3x / 17.2x |
-| P/B hiện tại / TB dài hạn | 1.71 / 1.55 |
-| Delta MA200 | 27.1% |
-| Upside dự phóng | 1.5% |
+| Tier / Tổng điểm | **S** / **7.63**/10 |
+| Giá hiện tại | 13.450 VND |
+| P/E hiện tại / TB dài hạn | 5.8x / 51.4x |
+| P/B hiện tại / TB dài hạn | 0.63 / 2.07 |
+| Delta MA200 | -20.1% |
+| Upside dự phóng | 3.6% |
 | Triển vọng 1 năm / 3 năm | **10/10** / **6/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 9.0 | 5.3 | 8.1 | 5.2 | 10.0 | 6.0 |
+| 9.5 | 9.6 | 3.8 | 5.4 | 10.0 | 6.0 |
 
-**Động lực tăng trưởng:** Khấu hao giảm mạnh -71% 2026 (~490 tỷ tiết kiệm); sản lượng phục hồi 3.5 tỷ kWh; bù đắp FX + phí rừng; POW dự phóng LNST tập đoàn +73.7%
+**Động lực tăng trưởng:** Phục hồi từ đáy 2025 (~200 tỷ LNST); bàn giao The Gió Riverside 2026; tăng trưởng >100%
 
-**Rủi ro chính:** Cạnh tranh từ NT3/NT4 nhà máy mới; chuyển đổi LNG bất định; lợi ích khấu hao một lần; rủi ro nguồn khí nội địa
+**Rủi ro chính:** Phụ thuộc tiến độ bàn giao; thanh khoản BĐS; pháp lý dự án
 
 ---
 
-### 10. VIB — Ngân hàng
+### 8. VIB — Ngân hàng
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tier / Tổng điểm | **A** / **7.44**/10 |
-| Giá hiện tại | 16.850 VND |
-| P/E hiện tại / TB dài hạn | 7.8x / 12.2x |
-| P/B hiện tại / TB dài hạn | 1.21 / 1.89 |
-| Delta MA200 | -7.4% |
-| Upside dự phóng | 34.9% |
+| Tier / Tổng điểm | **S** / **7.61**/10 |
+| Giá hiện tại | 16.700 VND |
+| P/E hiện tại / TB dài hạn | 7.9x / 12.2x |
+| P/B hiện tại / TB dài hạn | 1.22 / 1.89 |
+| Delta MA200 | -8.2% |
+| Upside dự phóng | 36.1% |
 | Triển vọng 1 năm / 3 năm | **7/10** / **7/10** |
 
 **Điểm chi tiết:**
 
 | PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
 |----|----|-----------:|-------:|------:|------:|
-| 8.6 | 7.6 | 4.3 | 9.2 | 7.0 | 7.0 |
+| 8.6 | 7.6 | 5.9 | 9.3 | 7.0 | 7.0 |
 
 **Động lực tăng trưởng:** Bước vào giai đoạn tăng trưởng mới 2026; NPL cải thiện 2.16% thấp nhất 3 năm; triển khai Basel III; đa dạng hóa DT
 
@@ -313,784 +265,864 @@ Mỗi cổ phiếu được chấm trên **6 tiêu chí** (thang 1–10), gồm 
 
 ---
 
-## 4. Bottom 10 — kém hấp dẫn nhất
+### 9. DGC — Hóa chất
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Tier / Tổng điểm | **S** / **7.61**/10 |
+| Giá hiện tại | 73.100 VND |
+| P/E hiện tại / TB dài hạn | 8.9x / 21.4x |
+| P/B hiện tại / TB dài hạn | 1.79 / 4.71 |
+| Delta MA200 | -15.7% |
+| Upside dự phóng | 40.0% |
+| Triển vọng 1 năm / 3 năm | **7/10** / **8/10** |
+
+**Điểm chi tiết:**
+
+| PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
+|----|----|-----------:|-------:|------:|------:|
+| 7.8 | 5.0 | 6.2 | 9.8 | 7.0 | 8.0 |
+
+**Động lực tăng trưởng:** MBS dự phóng LNST +23.6% đạt 4.177 tỷ 2026; Nghi Sơn Phase 1 vận hành Q2/2026; nhà máy Caustic Soda; giá P4 phục hồi từ bán dẫn
+
+**Rủi ro chính:** Chính sách xuất khẩu TQ thay đổi; biến động giá phốt pho; rủi ro vận hành nhà máy mới
+
+---
+
+### 10. HAG — Nông nghiệp
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Tier / Tổng điểm | **S** / **7.56**/10 |
+| Giá hiện tại | 15.550 VND |
+| P/E hiện tại / TB dài hạn | 8.3x / 22.3x |
+| P/B hiện tại / TB dài hạn | 1.52 / 1.38 |
+| Delta MA200 | -1.2% |
+| Upside dự phóng | 8.4% |
+| Triển vọng 1 năm / 3 năm | **9/10** / **8/10** |
+
+**Điểm chi tiết:**
+
+| PE | PB | Động lượng | Upside | TV 1Y | TV 3Y |
+|----|----|-----------:|-------:|------:|------:|
+| 8.2 | 6.2 | 5.8 | 6.0 | 9.0 | 8.0 |
+
+**Động lực tăng trưởng:** Chủ tịch đặt mục tiêu 4.000 tỷ LN 2026; LN ước 2025 ~2.500 tỷ (nền cho +60%); chuối và sầu riêng 80% DT; mở rộng tơ tằm và cà phê Arabica
+
+**Rủi ro chính:** Mục tiêu tham vọng của BQL; biến động giá chuối/sầu riêng; rủi ro vận hành Lào/Campuchia; gánh nặng nợ lịch sử
+
+---
+
+## 4. Tín hiệu Tích lũy — Breakout
+
+Cổ phiếu **Tier S/A/B** đang bứt phá sau giai đoạn tích lũy dài (≥30 ngày, biên độ <15%, volume tăng ≥1.5x).
+
+| # | Mã | Ngành | Tier | Tổng | Tích lũy | Vol Ratio | RSI | Giá (VND) |
+|---|-----|-------|------|------|----------|-----------|-----|-----------|
+| 1 | **NT2** | Điện | S | 7.55 | 41 ngày | 1.6x | 62 | 27.650 |
+| 2 | **DDV** | Truyền thô | S | 7.53 | 36 ngày | 5.0x | 54 | 31.500 |
+| 3 | **PC1** | Điện - Xây | A | 7.48 | 46 ngày | 5.6x | 63 | 28.150 |
+| 4 | **HT1** | Xi măng | A | 7.28 | 33 ngày | 2.8x | 66 | 17.100 |
+| 5 | **MSH** | Dệt may | A | 7.25 | 57 ngày | 2.7x | 51 | 35.800 |
+| 6 | **TV2** | Điện | A | 7.15 | 69 ngày | 5.9x | 53 | 37.200 |
+| 7 | **PHP** | Cảng biển | A | 6.99 | 32 ngày | 7.5x | 49 | 36.300 |
+| 8 | **IDC** | Bất động s | A | 6.70 | 43 ngày | 2.9x | 45 | 43.300 |
+| 9 | **TNG** | Dệt may | A | 6.68 | 84 ngày | 6.0x | 66 | 24.400 |
+| 10 | **BID** | Ngân hàng | B | 6.44 | 87 ngày | 2.9x | 39 | 43.550 |
+| 11 | **VGC** | VLXD - BĐS | B | 6.39 | 37 ngày | 2.3x | 44 | 46.000 |
+| 12 | **EVF** | Tài chính | B | 6.35 | 61 ngày | 4.2x | 63 | 13.600 |
+| 13 | **PNJ** | Bán lẻ - T | B | 6.30 | 54 ngày | 4.7x | 49 | 114.500 |
+| 14 | **DGW** | Bán lẻ - P | B | 6.27 | 41 ngày | 3.9x | 41 | 44.750 |
+| 15 | **GMD** | Cảng biển  | B | 6.26 | 50 ngày | 3.6x | 58 | 78.000 |
+| 16 | **PVS** | Dầu khí -  | B | 6.15 | 43 ngày | 3.3x | 63 | 51.000 |
+| 17 | **PAN** | Nông nghiệ | B | 6.11 | 60 ngày | 2.6x | 66 | 33.600 |
+| 18 | **VCI** | Chứng khoá | B | 6.11 | 47 ngày | 2.3x | 71 | 38.000 |
+| 19 | **STB** | Ngân hàng | B | 6.07 | 33 ngày | 1.7x | 57 | 63.800 |
+| 20 | **FMC** | Thủy sản | B | 6.01 | 120 ngày | 4.9x | 55 | 40.700 |
+| 21 | **DPM** | Hóa chất - | B | 5.96 | 31 ngày | 3.2x | 75 | 31.150 |
+| 22 | **LAS** | Hóa chất - | B | 5.91 | 32 ngày | 4.3x | 60 | 19.200 |
+| 23 | **VSC** | Cảng biển | B | 5.64 | 36 ngày | 1.6x | 60 | 24.350 |
+
+---
+
+## 5. Bottom 10 — kém hấp dẫn nhất
 
 | # | Mã | Ngành | Tier | Tổng | P/E | Giá | ΔMA200 | Ghi chú |
 |---|-----|-------|------|------|-----|-----|--------|---------|
-| 159 | CEO | Bất động s | C | 4.72 | 54.3x | 16.200 | -24.7% | Thiếu dữ liệu upside |
-| 160 | GEE | Thiết bị đ | C | 4.63 | 19.8x | 164.000 | 13.6% | Thiếu dữ liệu upside |
-| 161 | TNH | Y tế | C | 4.63 | -20.4x | 11.400 | -14.4% | PE âm (lỗ) |
-| 162 | BSR | Dầu khí | D | 4.43 | 34.4x | 37.850 | 138.8% | Thiếu dữ liệu upside |
-| 163 | SBT | Thực phẩm  | D | 4.28 | 26.7x | 23.900 | 3.9% | — |
-| 164 | PLX | Dầu khí -  | D | 4.24 | 31.1x | 69.500 | 79.2% | — |
-| 165 | KOS | Bất động s | D | 4.16 | 417.7x | 36.350 | -6.2% | PE cực cao; Thiếu dữ liệu upside |
-| 166 | OIL | Dầu khí | D | 3.70 | 58.5x | 23.600 | 98.8% | — |
-| 167 | PLC | Dầu khí | D | 3.58 | 220.4x | 34.600 | 26.5% | PE cực cao |
-| 168 | BFC | Vật liệu x | D | 2.98 | 14.0x | 76.100 | 66.5% | — |
+| 159 | TNH | Y tế | C | 4.56 | -19.9x | 11.400 | -14.2% | PE âm (lỗ) |
+| 160 | GEE | Thiết bị đ | D | 4.45 | 18.6x | 163.500 | 12.9% | Thiếu dữ liệu upside; Tích lũy breakout (35 ngày, vol 1.6x) |
+| 161 | SBT | Thực phẩm  | D | 4.42 | 26.4x | 23.000 | -0.2% | — |
+| 162 | PVT | Vận tải bi | D | 4.30 | 13.0x | 30.700 | 64.9% | Tích lũy breakout (32 ngày, vol 3.3x) |
+| 163 | KOS | Bất động s | D | 4.09 | 418.3x | 36.200 | -6.5% | PE cực cao; Thiếu dữ liệu upside |
+| 164 | BSR | Dầu khí | D | 3.99 | 34.4x | 37.050 | 130.4% | Thiếu dữ liệu upside; Tích lũy breakout (37 ngày, vol 4.6x) |
+| 165 | PLC | Dầu khí | D | 3.99 | 193.0x | 30.000 | 9.4% | Tích lũy breakout (65 ngày, vol 10.1x) |
+| 166 | PLX | Dầu khí -  | D | 3.92 | 30.5x | 62.000 | 58.7% | Tích lũy breakout (95 ngày, vol 6.4x) |
+| 167 | OIL | Dầu khí | D | 3.41 | 54.5x | 22.500 | 87.7% | Tích lũy breakout (77 ngày, vol 21.7x) |
+| 168 | BFC | Vật liệu x | D | 2.65 | 13.8x | 69.900 | 51.9% | Tích lũy breakout (98 ngày, vol 2.0x) |
 
 ---
 
-## 5. Phân nhóm theo Tier
+## 6. Phân nhóm theo Tier
 
-### Tier S — Hấp dẫn nhất (9 cổ phiếu)
+### Tier S — Hấp dẫn nhất (13 cổ phiếu)
 
-**VPB**, **CTD**, **IJC**, **DXS**, **KBC**, **AGG**, **DGC**, **VCG**, **NT2**
+**VPB**, **CTD**, **KBC**, **IJC**, **DXS**, **VCG**, **AGG**, **VIB**, **DGC**, **HAG**, **NT2**, **DDV**, **MBB**
 
-### Tier A — Tốt (48 cổ phiếu)
+### Tier A — Tốt (58 cổ phiếu)
 
-**VIB**, **HAG**, **TAL**, **DXG**, **MBB**, **ACB**, **TCB**, **GDA**, **DDV**, **HPG**, **PC1**, **HHV**, **HT1**, **HDB**, **KSB**, **NAB**, **OCB**, **NLG**, **DBC**, **ABB**, **CTI**, **TPB**, **VHM**, **ACG**, **MSH**, **CTG**, **TV2**, **BWE**, **SHB**, **QNS**, **POW**, **ANV**, **TCH**, **PHP**, **HAX**, **KDH**, **DHC**, **REE**, **SHS**, **TNG**, **VGS**, **MSB**, **NTC**, **VRE**, **CSM**, **DPG**, **NTP**, **LCG**
+**PC1**, **ACB**, **HPG**, **DXG**, **TAL**, **GDA**, **TCB**, **HHV**, **CTI**, **KSB**, **HT1**, **MSH**, **HDB**, **POW**, **NLG**, **ABB**, **TV2**, **DBC**, **TPB**, **OCB**, **ANV**, **CTG**, **NAB**, **PHP**, **QNS**, **BWE**, **SHB**, **ACG**, **VHM**, **SHS**, **HAX**, **TCH**, **REE**, **HAH**, **VRE**, **DPG**, **DHC**, **KDH**, **VGS**, **HCM**, **IDC**, **VHC**, **TNG**, **CSM**, **NTC**, **NTP**, **LCG**, **QTP**, **MWG**, **MSB**, **IDI**, **NKG**, **FPT**, **LHG**, **SIP**, **DRC**, **MIG**, **PHR**
 
-### Tier B — Trung bình khá (66 cổ phiếu)
+### Tier B — Trung bình khá (56 cổ phiếu)
 
-**FPT**, **HCM**, **IDC**, **QTP**, **HVN**, **MIG**, **IDI**, **PDR**, **NKG**, **LHG**, **BMP**, **HSG**, **SIP**, **EIB**, **VHC**, **MWG**, **DRC**, **VGC**, **VCB**, **PVS**, **EVF**, **HDC**, **SCS**, **GEX**, **PHR**, **VND**, **DPM**, **BID**, **PNJ**, **HAH**, **HHS**, **TCM**, **MSN**, **PTB**, **ITC**, **DGW**, **TRC**, **GMD**, **SAB**, **PAN**, **SZC**, **STB**, **BCM**, **CII**, **VCI**, **VIP**, **MBS**, **FMC**, **BAF**, **HTG**, **SSI**, **SSB**, **FRT**, **CTR**, **HDG**, **LAS**, **VTP**, **C4G**, **BSI**, **VCS**, **MSR**, **NVL**, **VNM**, **VIC**, **CMG**, **LPB**
+**BMP**, **EIB**, **HVN**, **HSG**, **BID**, **PDR**, **SCS**, **VGC**, **PTB**, **VND**, **EVF**, **VCB**, **GEX**, **TCM**, **PNJ**, **HDC**, **DGW**, **SZC**, **GMD**, **HHS**, **TRC**, **MSN**, **PVS**, **PAN**, **ITC**, **VCI**, **SSI**, **BCM**, **SAB**, **CII**, **FRT**, **STB**, **VIP**, **MBS**, **HDG**, **FMC**, **BAF**, **HTG**, **DPM**, **SSB**, **LAS**, **VTP**, **VNM**, **CTR**, **BSI**, **C4G**, **DPR**, **VCS**, **LPB**, **VSC**, **DSE**, **TLG**, **BVB**, **NVL**, **ND2**, **CMG**
 
-### Tier C — Trung bình (38 cổ phiếu)
+### Tier C — Trung bình (32 cổ phiếu)
 
-**DPR**, **BVB**, **ND2**, **DSE**, **TLG**, **VSC**, **PVD**, **PPC**, **CHP**, **KDC**, **CTS**, **SJS**, **VJC**, **MML**, **FOX**, **DBD**, **GEG**, **GAS**, **CSV**, **FTS**, **SAM**, **PVT**, **VPI**, **ACV**, **DIG**, **VIX**, **DCM**, **HHP**, **BVH**, **VEA**, **IMP**, **MCH**, **DVP**, **GVR**, **PVI**, **CEO**, **GEE**, **TNH**
+**PPC**, **CHP**, **MSR**, **CTS**, **KDC**, **MML**, **VIC**, **GEG**, **FOX**, **SJS**, **PVD**, **DBD**, **VJC**, **CSV**, **FTS**, **GAS**, **VPI**, **ACV**, **VIX**, **DIG**, **SAM**, **VEA**, **MCH**, **IMP**, **GVR**, **DVP**, **CEO**, **BVH**, **DCM**, **HHP**, **PVI**, **TNH**
 
-### Tier D — Kém hấp dẫn (7 cổ phiếu)
+### Tier D — Kém hấp dẫn (9 cổ phiếu)
 
-**BSR**, **SBT**, **PLX**, **KOS**, **OIL**, **PLC**, **BFC**
+**GEE**, **SBT**, **PVT**, **KOS**, **BSR**, **PLC**, **PLX**, **OIL**, **BFC**
 
 ---
 
-## 6. Phân tích theo ngành
+## 7. Phân tích theo ngành
 
-### Ngân hàng (20 CK | Điểm TB: 6.74 | TV1Y: 6.8 | TV3Y: 6.9)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| VPB | S | 7.94 | 8 | 8 | 9.1x | 27.150 |
-| VIB | A | 7.44 | 7 | 7 | 7.8x | 16.850 |
-| MBB | A | 7.38 | 7 | 8 | 8.1x | 26.950 |
-| ACB | A | 7.36 | 7 | 7 | 7.7x | 23.200 |
-| TCB | A | 7.35 | 7 | 8 | 9.4x | 32.500 |
-| HDB | A | 7.15 | 7 | 8 | 7.6x | 26.350 |
-| NAB | A | 7.13 | 7 | 6 | 5.7x | 13.650 |
-| OCB | A | 7.10 | 6 | 7 | 7.5x | 11.200 |
-| ABB | A | 7.07 | 7 | 6 | 5.2x | 13.700 |
-| TPB | A | 6.98 | 7 | 7 | 6.6x | 17.300 |
-| CTG | A | 6.89 | 7 | 7 | 8.1x | 36.400 |
-| SHB | A | 6.87 | 7 | 7 | 5.9x | 15.500 |
-| MSB | A | 6.60 | 6 | 6 | 6.5x | 11.650 |
-| EIB | B | 6.35 | 9 | 7 | 37.4x | 22.500 |
-| VCB | B | 6.30 | 6 | 7 | 14.6x | 63.000 |
-| BID | B | 6.19 | 6 | 7 | 10.2x | 45.600 |
-| STB | B | 5.97 | 8 | 7 | 21.5x | 66.700 |
-| SSB | B | 5.80 | 5 | 6 | 8.7x | 16.800 |
-| LPB | B | 5.51 | 7 | 7 | 11.1x | 43.100 |
-| BVB | C | 5.49 | 5 | 5 | 20.9x | 13.100 |
-
-### Xây dựng (5 CK | Điểm TB: 6.73 | TV1Y: 7.6 | TV3Y: 6.0)
+### Ngân hàng (20 CK | Điểm TB: 6.83 | TV1Y: 6.8 | TV3Y: 6.9)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| CTD | S | 7.85 | 9 | 7 | 11.7x | 83.800 |
-| CTI | A | 7.06 | 8 | 6 | 10.1x | 25.700 |
-| DPG | A | 6.55 | 8 | 6 | 13.6x | 45.800 |
-| LCG | A | 6.51 | 7 | 5 | 13.9x | 9.870 |
-| C4G | B | 5.69 | 6 | 6 | 27.5x | 7.500 |
+| VPB | S | 8.04 | 8 | 8 | 8.9x | 26.650 |
+| VIB | S | 7.61 | 7 | 7 | 7.9x | 16.700 |
+| MBB | S | 7.50 | 7 | 8 | 8.1x | 26.700 |
+| ACB | A | 7.47 | 7 | 7 | 7.7x | 23.300 |
+| TCB | A | 7.36 | 7 | 8 | 9.0x | 31.450 |
+| HDB | A | 7.23 | 7 | 8 | 7.4x | 25.900 |
+| ABB | A | 7.17 | 7 | 6 | 5.2x | 13.800 |
+| TPB | A | 7.09 | 7 | 7 | 6.4x | 16.850 |
+| OCB | A | 7.08 | 6 | 7 | 7.4x | 11.150 |
+| CTG | A | 7.06 | 7 | 7 | 8.1x | 35.650 |
+| NAB | A | 7.05 | 7 | 6 | 5.6x | 13.650 |
+| SHB | A | 6.94 | 7 | 7 | 5.8x | 15.400 |
+| MSB | A | 6.58 | 6 | 6 | 6.4x | 11.600 |
+| EIB | B | 6.47 | 9 | 7 | 36.6x | 22.050 |
+| BID | B | 6.44 | 6 | 7 | 10.4x | 43.550 |
+| VCB | B | 6.34 | 6 | 7 | 14.8x | 61.600 |
+| STB | B | 6.07 | 8 | 7 | 20.6x | 63.800 |
+| SSB | B | 5.94 | 5 | 6 | 8.8x | 17.000 |
+| LPB | B | 5.67 | 7 | 7 | 11.2x | 42.250 |
+| BVB | B | 5.58 | 5 | 5 | 21.1x | 12.700 |
 
-### Bất động sản CN (7 CK | Điểm TB: 6.69 | TV1Y: 6.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| IJC | S | 7.83 | 8 | 7 | 8.3x | 10.200 |
-| KBC | S | 7.72 | 9 | 7 | 13.6x | 32.800 |
-| NTC | A | 6.57 | 6 | 7 | 10.1x | 148.000 |
-| LHG | B | 6.39 | 2 | 7 | 5.0x | 29.150 |
-| SIP | B | 6.36 | 6 | 7 | 10.7x | 59.100 |
-| SZC | B | 6.01 | 5 | 7 | 17.4x | 32.150 |
-| BCM | B | 5.96 | 6 | 7 | 18.6x | 60.100 |
-
-### Bất động sản - Dịch vụ (1 CK | Điểm TB: 7.73 | TV1Y: 9.0 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| DXS | S | 7.73 | 9 | 6 | 11.5x | 6.440 |
-
-### Bất động sản (15 CK | Điểm TB: 6.06 | TV1Y: 6.7 | TV3Y: 5.9)
+### Xây dựng (5 CK | Điểm TB: 6.92 | TV1Y: 7.6 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| AGG | S | 7.66 | 10 | 6 | 6.0x | 13.900 |
-| DXG | A | 7.39 | 10 | 6 | 63.6x | 14.550 |
-| NLG | A | 7.09 | 7 | 7 | 14.4x | 25.700 |
-| VHM | A | 6.94 | 8 | 7 | 9.3x | 93.500 |
-| TCH | A | 6.78 | 9 | 5 | 34.6x | 13.950 |
-| KDH | A | 6.69 | 7 | 7 | 29.0x | 26.250 |
-| PDR | B | 6.40 | 7 | 6 | 29.4x | 15.600 |
-| HDC | B | 6.25 | 3 | 7 | 6.0x | 18.500 |
-| ITC | B | 6.10 | 5 | 5 | 20.7x | 11.350 |
-| NVL | B | 5.57 | 5 | 6 | 13.4x | 11.100 |
-| SJS | C | 5.18 | 8 | 5 | 43.1x | 51.800 |
-| VPI | C | 5.00 | 7 | 5 | 46.4x | 57.200 |
-| DIG | C | 4.96 | 4 | 6 | 14.2x | 14.050 |
-| CEO | C | 4.72 | 6 | 5 | 54.3x | 16.200 |
-| KOS | D | 4.16 | 5 | 5 | 417.7x | 36.350 |
+| CTD | S | 8.04 | 9 | 7 | 10.9x | 80.800 |
+| CTI | A | 7.32 | 8 | 6 | 10.1x | 24.300 |
+| DPG | A | 6.81 | 8 | 6 | 14.2x | 43.500 |
+| LCG | A | 6.61 | 7 | 5 | 13.6x | 9.880 |
+| C4G | B | 5.81 | 6 | 6 | 27.1x | 7.500 |
 
-### Hóa chất (2 CK | Điểm TB: 6.32 | TV1Y: 6.0 | TV3Y: 6.5)
+### Bất động sản CN (7 CK | Điểm TB: 6.83 | TV1Y: 6.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| DGC | S | 7.55 | 7 | 8 | 9.3x | 70.900 |
-| CSV | C | 5.08 | 5 | 5 | 18.1x | 32.450 |
+| KBC | S | 7.89 | 9 | 7 | 13.2x | 32.100 |
+| IJC | S | 7.88 | 8 | 7 | 8.2x | 10.200 |
+| NTC | A | 6.66 | 6 | 7 | 10.1x | 149.000 |
+| LHG | A | 6.53 | 2 | 7 | 5.0x | 28.800 |
+| SIP | A | 6.52 | 6 | 7 | 10.4x | 58.300 |
+| SZC | B | 6.27 | 5 | 7 | 16.4x | 30.400 |
+| BCM | B | 6.08 | 6 | 7 | 17.5x | 58.600 |
 
-### Xây dựng - BĐS (1 CK | Điểm TB: 7.53 | TV1Y: 6.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| VCG | S | 7.53 | 6 | 7 | 3.1x | 19.150 |
-
-### Điện (9 CK | Điểm TB: 6.18 | TV1Y: 6.7 | TV3Y: 5.9)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| NT2 | S | 7.52 | 10 | 6 | 7.3x | 28.000 |
-| TV2 | A | 6.88 | 9 | 8 | 30.6x | 39.850 |
-| BWE | A | 6.88 | 7 | 7 | 10.0x | 44.850 |
-| POW | A | 6.86 | 9 | 7 | 19.9x | 15.450 |
-| QTP | B | 6.45 | 5 | 5 | 5.8x | 13.300 |
-| ND2 | C | 5.47 | 5 | 5 | 8.1x | 0 |
-| PPC | C | 5.36 | 5 | 4 | 20.0x | 10.400 |
-| CHP | C | 5.33 | 5 | 6 | 9.9x | 28.700 |
-| HHP | C | 4.89 | 5 | 5 | 22.4x | 13.900 |
-
-### Nông nghiệp (3 CK | Điểm TB: 6.80 | TV1Y: 7.7 | TV3Y: 7.7)
+### Bất động sản - Dịch vụ (1 CK | Điểm TB: 7.78 | TV1Y: 9.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| HAG | A | 7.42 | 9 | 8 | 8.3x | 15.900 |
-| DBC | A | 7.08 | 6 | 7 | 6.4x | 24.950 |
-| BAF | B | 5.91 | 8 | 8 | 108.2x | 37.150 |
+| DXS | S | 7.78 | 9 | 6 | 11.2x | 6.420 |
 
-### Dệt may (4 CK | Điểm TB: 6.77 | TV1Y: 7.2 | TV3Y: 7.2)
+### Xây dựng - BĐS (1 CK | Điểm TB: 7.65 | TV1Y: 6.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| TAL | A | 7.40 | 10 | 9 | 20.6x | 42.000 |
-| MSH | A | 6.90 | 7 | 7 | 7.1x | 39.250 |
-| TNG | A | 6.64 | 7 | 7 | 8.2x | 26.800 |
-| TCM | B | 6.16 | 5 | 6 | 10.9x | 26.200 |
+| VCG | S | 7.65 | 6 | 7 | 3.2x | 20.050 |
 
-### Gỗ (1 CK | Điểm TB: 7.32 | TV1Y: 7.0 | TV3Y: 7.0)
+### Bất động sản (15 CK | Điểm TB: 6.09 | TV1Y: 6.7 | TV3Y: 5.9)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| GDA | A | 7.32 | 7 | 7 | 8.2x | 14.900 |
+| AGG | S | 7.63 | 10 | 6 | 5.8x | 13.450 |
+| DXG | A | 7.44 | 10 | 6 | 61.7x | 14.100 |
+| NLG | A | 7.20 | 7 | 7 | 14.2x | 26.000 |
+| VHM | A | 6.89 | 8 | 7 | 9.5x | 95.000 |
+| TCH | A | 6.84 | 9 | 5 | 33.5x | 13.800 |
+| KDH | A | 6.78 | 7 | 7 | 28.4x | 25.700 |
+| PDR | B | 6.43 | 7 | 6 | 29.5x | 15.600 |
+| HDC | B | 6.29 | 3 | 7 | 5.8x | 18.600 |
+| ITC | B | 6.11 | 5 | 5 | 20.4x | 11.350 |
+| NVL | B | 5.57 | 5 | 6 | 12.9x | 11.250 |
+| SJS | C | 5.24 | 8 | 5 | 43.1x | 50.900 |
+| VPI | C | 5.12 | 7 | 5 | 47.1x | 57.200 |
+| DIG | C | 5.01 | 4 | 6 | 13.9x | 13.550 |
+| CEO | C | 4.76 | 6 | 5 | 52.7x | 16.100 |
+| KOS | D | 4.09 | 5 | 5 | 418.3x | 36.200 |
 
-### Truyền thông - Giải trí (1 CK | Điểm TB: 7.31 | TV1Y: 9.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| DDV | A | 7.31 | 9 | 7 | 7.8x | 32.400 |
-
-### Thép (4 CK | Điểm TB: 6.66 | TV1Y: 7.5 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| HPG | A | 7.27 | 8 | 8 | 13.8x | 27.700 |
-| VGS | A | 6.62 | 6 | 6 | 7.6x | 26.200 |
-| NKG | B | 6.39 | 8 | 7 | 33.3x | 15.000 |
-| HSG | B | 6.37 | 8 | 7 | 15.3x | 15.150 |
-
-### Điện - Xây dựng (1 CK | Điểm TB: 7.25 | TV1Y: 9.0 | TV3Y: 8.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| PC1 | A | 7.25 | 9 | 8 | 12.3x | 29.200 |
-
-### Xây dựng - Hạ tầng (1 CK | Điểm TB: 7.22 | TV1Y: 7.0 | TV3Y: 6.0)
+### Hóa chất (2 CK | Điểm TB: 6.39 | TV1Y: 6.0 | TV3Y: 6.5)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| HHV | A | 7.22 | 7 | 6 | 10.1x | 11.900 |
+| DGC | S | 7.61 | 7 | 8 | 8.9x | 73.100 |
+| CSV | C | 5.17 | 5 | 5 | 16.7x | 29.900 |
 
-### Xi măng (1 CK | Điểm TB: 7.18 | TV1Y: 10.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| HT1 | A | 7.18 | 10 | 7 | 24.4x | 17.500 |
-
-### Khoáng sản - Vật liệu (1 CK | Điểm TB: 7.14 | TV1Y: 8.0 | TV3Y: 8.0)
+### Nông nghiệp (3 CK | Điểm TB: 6.91 | TV1Y: 7.7 | TV3Y: 7.7)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| KSB | A | 7.14 | 8 | 8 | 12.7x | 17.000 |
+| HAG | S | 7.56 | 9 | 8 | 8.3x | 15.550 |
+| DBC | A | 7.15 | 6 | 7 | 6.4x | 24.600 |
+| BAF | B | 6.00 | 8 | 8 | 108.7x | 37.100 |
+
+### Điện (9 CK | Điểm TB: 6.29 | TV1Y: 6.7 | TV3Y: 5.9)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| NT2 | S | 7.55 | 10 | 6 | 7.2x | 27.650 |
+| POW | A | 7.20 | 9 | 7 | 18.2x | 14.550 |
+| TV2 | A | 7.15 | 9 | 8 | 27.9x | 37.200 |
+| BWE | A | 6.94 | 7 | 7 | 10.0x | 45.450 |
+| QTP | A | 6.60 | 5 | 5 | 5.7x | 12.700 |
+| ND2 | B | 5.54 | 5 | 5 | 8.3x | 0 |
+| PPC | C | 5.44 | 5 | 4 | 19.4x | 10.200 |
+| CHP | C | 5.42 | 5 | 6 | 9.9x | 28.900 |
+| HHP | C | 4.72 | 5 | 5 | 23.4x | 13.500 |
+
+### Truyền thông - Giải trí (1 CK | Điểm TB: 7.53 | TV1Y: 9.0 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| DDV | S | 7.53 | 9 | 7 | 7.2x | 31.500 |
+
+### Điện - Xây dựng (1 CK | Điểm TB: 7.48 | TV1Y: 9.0 | TV3Y: 8.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| PC1 | A | 7.48 | 9 | 8 | 11.4x | 28.150 |
+
+### Thép (4 CK | Điểm TB: 6.81 | TV1Y: 7.5 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| HPG | A | 7.45 | 8 | 8 | 13.5x | 27.250 |
+| VGS | A | 6.77 | 6 | 6 | 7.4x | 25.700 |
+| NKG | A | 6.55 | 8 | 7 | 31.8x | 14.500 |
+| HSG | B | 6.46 | 8 | 7 | 14.8x | 14.800 |
+
+### Dệt may (4 CK | Điểm TB: 6.92 | TV1Y: 7.2 | TV3Y: 7.2)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| TAL | A | 7.41 | 10 | 9 | 21.0x | 42.100 |
+| MSH | A | 7.25 | 7 | 7 | 6.9x | 35.800 |
+| TNG | A | 6.68 | 7 | 7 | 8.0x | 24.400 |
+| TCM | B | 6.32 | 5 | 6 | 10.8x | 25.500 |
+
+### Gỗ (1 CK | Điểm TB: 7.41 | TV1Y: 7.0 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| GDA | A | 7.41 | 7 | 7 | 8.1x | 14.800 |
+
+### Xây dựng - Hạ tầng (1 CK | Điểm TB: 7.35 | TV1Y: 7.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| HHV | A | 7.35 | 7 | 6 | 10.0x | 11.800 |
+
+### Khoáng sản - Vật liệu (1 CK | Điểm TB: 7.29 | TV1Y: 8.0 | TV3Y: 8.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| KSB | A | 7.29 | 8 | 8 | 12.8x | 16.950 |
+
+### Xi măng (1 CK | Điểm TB: 7.28 | TV1Y: 10.0 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| HT1 | A | 7.28 | 10 | 7 | 24.4x | 17.100 |
+
+### Thủy sản (4 CK | Điểm TB: 6.58 | TV1Y: 6.0 | TV3Y: 6.8)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| ANV | A | 7.08 | 7 | 7 | 6.8x | 24.650 |
+| VHC | A | 6.69 | 6 | 7 | 10.0x | 59.200 |
+| IDI | A | 6.56 | 7 | 7 | 15.1x | 7.060 |
+| FMC | B | 6.01 | 4 | 6 | 7.3x | 40.700 |
+
+### Cảng biển (4 CK | Điểm TB: 5.90 | TV1Y: 5.2 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| PHP | A | 6.99 | 7 | 8 | 14.9x | 36.300 |
+| VIP | B | 6.06 | 5 | 5 | 10.4x | 12.900 |
+| VSC | B | 5.64 | 6 | 6 | 28.1x | 24.350 |
+| DVP | C | 4.89 | 3 | 5 | 8.4x | 70.500 |
+
+### Thực phẩm - Đồ uống (1 CK | Điểm TB: 6.99 | TV1Y: 7.0 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| QNS | A | 6.99 | 7 | 7 | 9.4x | 48.800 |
 
 ### Gỗ & Nội thất (1 CK | Điểm TB: 6.90 | TV1Y: 7.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| ACG | A | 6.90 | 7 | 7 | 10.6x | 35.500 |
+| ACG | A | 6.90 | 7 | 7 | 10.4x | 35.000 |
 
-### Thực phẩm - Đồ uống (1 CK | Điểm TB: 6.86 | TV1Y: 7.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| QNS | A | 6.86 | 7 | 7 | 9.4x | 48.900 |
-
-### Thủy sản (4 CK | Điểm TB: 6.37 | TV1Y: 6.0 | TV3Y: 6.8)
+### Chứng khoán (10 CK | Điểm TB: 5.95 | TV1Y: 6.3 | TV3Y: 6.6)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| ANV | A | 6.83 | 7 | 7 | 6.9x | 26.200 |
-| IDI | B | 6.40 | 7 | 7 | 15.1x | 7.090 |
-| VHC | B | 6.33 | 6 | 7 | 10.3x | 62.000 |
-| FMC | B | 5.92 | 4 | 6 | 7.5x | 40.900 |
+| SHS | A | 6.86 | 7 | 7 | 13.1x | 18.400 |
+| HCM | A | 6.75 | 7 | 7 | 16.8x | 23.350 |
+| VND | B | 6.36 | 7 | 7 | 14.2x | 18.150 |
+| VCI | B | 6.11 | 7 | 7 | 21.9x | 38.000 |
+| SSI | B | 6.09 | 7 | 8 | 16.7x | 31.500 |
+| MBS | B | 6.03 | 7 | 7 | 15.1x | 27.000 |
+| BSI | B | 5.81 | 7 | 6 | 19.5x | 37.800 |
+| CTS | C | 5.35 | 5 | 6 | 11.8x | 30.500 |
+| FTS | C | 5.16 | 6 | 6 | 27.5x | 29.800 |
+| VIX | C | 5.01 | 3 | 5 | 5.8x | 17.650 |
 
-### Cảng biển (4 CK | Điểm TB: 5.73 | TV1Y: 5.2 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| PHP | A | 6.76 | 7 | 8 | 16.1x | 38.400 |
-| VIP | B | 5.94 | 5 | 5 | 10.8x | 13.400 |
-| VSC | C | 5.41 | 6 | 6 | 30.0x | 25.600 |
-| DVP | C | 4.79 | 3 | 5 | 8.5x | 71.700 |
-
-### Ô tô (2 CK | Điểm TB: 5.78 | TV1Y: 7.5 | TV3Y: 5.5)
+### Ô tô (2 CK | Điểm TB: 5.89 | TV1Y: 7.5 | TV3Y: 5.5)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| HAX | A | 6.74 | 10 | 7 | 213.2x | 10.900 |
-| VEA | C | 4.83 | 5 | 4 | 6.2x | 34.100 |
+| HAX | A | 6.85 | 10 | 7 | 209.4x | 10.700 |
+| VEA | C | 4.93 | 5 | 4 | 6.3x | 34.100 |
 
-### Bao bì - Giấy (1 CK | Điểm TB: 6.68 | TV1Y: 5.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| DHC | A | 6.68 | 5 | 7 | 9.5x | 37.550 |
-
-### Đa ngành - Điện (2 CK | Điểm TB: 6.44 | TV1Y: 6.5 | TV3Y: 7.0)
+### Đa ngành - Điện (2 CK | Điểm TB: 6.57 | TV1Y: 6.5 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| REE | A | 6.65 | 7 | 7 | 13.8x | 64.500 |
-| GEX | B | 6.24 | 6 | 7 | 22.9x | 35.050 |
+| REE | A | 6.82 | 7 | 7 | 13.6x | 62.000 |
+| GEX | B | 6.33 | 6 | 7 | 22.0x | 35.600 |
 
-### Chứng khoán (10 CK | Điểm TB: 5.79 | TV1Y: 6.3 | TV3Y: 6.6)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| SHS | A | 6.65 | 7 | 7 | 12.2x | 18.800 |
-| HCM | B | 6.48 | 7 | 7 | 16.4x | 24.600 |
-| VND | B | 6.22 | 7 | 7 | 13.8x | 18.800 |
-| VCI | B | 5.94 | 7 | 7 | 20.6x | 40.850 |
-| MBS | B | 5.92 | 7 | 7 | 14.3x | 27.900 |
-| SSI | B | 5.85 | 7 | 8 | 16.2x | 33.700 |
-| BSI | B | 5.67 | 7 | 6 | 18.8x | 38.200 |
-| CTS | C | 5.20 | 5 | 6 | 11.3x | 31.200 |
-| FTS | C | 5.05 | 6 | 6 | 27.5x | 31.700 |
-| VIX | C | 4.95 | 3 | 5 | 6.2x | 21.100 |
-
-### Bất động sản thương mại (1 CK | Điểm TB: 6.57 | TV1Y: 5.0 | TV3Y: 7.0)
+### Vận tải biển (1 CK | Điểm TB: 6.82 | TV1Y: 6.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| VRE | A | 6.57 | 5 | 7 | 9.3x | 28.000 |
+| HAH | A | 6.82 | 6 | 7 | 8.8x | 63.000 |
 
-### Cao su - Ô tô (1 CK | Điểm TB: 6.55 | TV1Y: 8.0 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| CSM | A | 6.55 | 8 | 6 | 28.7x | 12.800 |
-
-### Nhựa (1 CK | Điểm TB: 6.52 | TV1Y: 7.0 | TV3Y: 7.0)
+### Bất động sản thương mại (1 CK | Điểm TB: 6.81 | TV1Y: 5.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| NTP | A | 6.52 | 7 | 7 | 11.0x | 63.100 |
+| VRE | A | 6.81 | 5 | 7 | 9.5x | 26.250 |
 
-### CNTT (2 CK | Điểm TB: 6.00 | TV1Y: 6.5 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| FPT | B | 6.48 | 7 | 8 | 15.8x | 85.100 |
-| CMG | B | 5.52 | 6 | 6 | 19.1x | 31.900 |
-
-### Bất động sản CN - Hạ tầng (1 CK | Điểm TB: 6.46 | TV1Y: 6.0 | TV3Y: 8.0)
+### Bao bì - Giấy (1 CK | Điểm TB: 6.80 | TV1Y: 5.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| IDC | B | 6.46 | 6 | 8 | 9.5x | 46.100 |
+| DHC | A | 6.80 | 5 | 7 | 8.9x | 36.500 |
 
-### Hàng không (2 CK | Điểm TB: 5.81 | TV1Y: 6.5 | TV3Y: 6.5)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| HVN | B | 6.45 | 6 | 6 | 8.5x | 24.750 |
-| VJC | C | 5.17 | 7 | 7 | 44.0x | 163.200 |
-
-### Bảo hiểm (3 CK | Điểm TB: 5.34 | TV1Y: 5.7 | TV3Y: 6.3)
+### Bất động sản CN - Hạ tầng (1 CK | Điểm TB: 6.70 | TV1Y: 6.0 | TV3Y: 8.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| MIG | B | 6.40 | 7 | 7 | 12.0x | 18.300 |
-| BVH | C | 4.86 | 6 | 6 | 20.4x | 80.000 |
-| PVI | C | 4.76 | 4 | 6 | 18.0x | 83.000 |
+| IDC | A | 6.70 | 6 | 8 | 8.8x | 43.300 |
 
-### Vật liệu xây dựng (2 CK | Điểm TB: 4.68 | TV1Y: 4.5 | TV3Y: 5.5)
+### Cao su - Ô tô (1 CK | Điểm TB: 6.67 | TV1Y: 8.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| BMP | B | 6.37 | 7 | 7 | 10.5x | 151.400 |
-| BFC | D | 2.98 | 2 | 4 | 14.0x | 76.100 |
+| CSM | A | 6.67 | 8 | 6 | 26.4x | 12.350 |
 
-### Bán lẻ (2 CK | Điểm TB: 6.02 | TV1Y: 7.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| MWG | B | 6.32 | 7 | 7 | 18.5x | 88.800 |
-| FRT | B | 5.72 | 7 | 7 | 35.4x | 163.800 |
-
-### Cao su - Săm lốp (1 CK | Điểm TB: 6.32 | TV1Y: 7.0 | TV3Y: 6.0)
+### Nhựa (1 CK | Điểm TB: 6.65 | TV1Y: 7.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| DRC | B | 6.32 | 7 | 6 | 20.2x | 16.000 |
+| NTP | A | 6.65 | 7 | 7 | 10.8x | 62.200 |
 
-### VLXD - BĐS CN (1 CK | Điểm TB: 6.30 | TV1Y: 6.0 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| VGC | B | 6.30 | 6 | 6 | 15.9x | 47.050 |
-
-### Dầu khí - Dịch vụ (1 CK | Điểm TB: 6.28 | TV1Y: 7.0 | TV3Y: 7.0)
+### Bán lẻ (2 CK | Điểm TB: 6.33 | TV1Y: 7.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PVS | B | 6.28 | 7 | 7 | 15.3x | 52.000 |
+| MWG | A | 6.60 | 7 | 7 | 17.8x | 82.700 |
+| FRT | B | 6.07 | 7 | 7 | 34.1x | 150.600 |
 
-### Tài chính (1 CK | Điểm TB: 6.26 | TV1Y: 6.0 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| EVF | B | 6.26 | 6 | 6 | 11.8x | 13.300 |
-
-### Logistics - Hàng không (1 CK | Điểm TB: 6.25 | TV1Y: 6.0 | TV3Y: 6.0)
+### CNTT (2 CK | Điểm TB: 6.03 | TV1Y: 6.5 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| SCS | B | 6.25 | 6 | 6 | 7.6x | 56.000 |
+| FPT | A | 6.55 | 7 | 8 | 15.3x | 81.600 |
+| CMG | B | 5.52 | 6 | 6 | 18.7x | 31.400 |
 
-### Cao su (4 CK | Điểm TB: 5.64 | TV1Y: 5.5 | TV3Y: 6.2)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| PHR | B | 6.24 | 7 | 7 | 18.2x | 65.900 |
-| TRC | B | 6.07 | 5 | 5 | 9.0x | 78.000 |
-| DPR | C | 5.50 | 4 | 6 | 13.1x | 45.800 |
-| GVR | C | 4.78 | 6 | 7 | 32.5x | 43.600 |
-
-### Hóa chất - Phân bón (3 CK | Điểm TB: 5.61 | TV1Y: 6.3 | TV3Y: 5.7)
+### Cao su - Săm lốp (1 CK | Điểm TB: 6.52 | TV1Y: 7.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| DPM | B | 6.20 | 8 | 7 | 19.9x | 30.600 |
-| LAS | B | 5.71 | 6 | 5 | 13.9x | 19.700 |
-| DCM | C | 4.92 | 5 | 5 | 13.3x | 50.000 |
+| DRC | A | 6.52 | 7 | 6 | 19.9x | 15.500 |
 
-### Bán lẻ - Trang sức (1 CK | Điểm TB: 6.19 | TV1Y: 6.0 | TV3Y: 7.0)
+### Bảo hiểm (3 CK | Điểm TB: 5.33 | TV1Y: 5.7 | TV3Y: 6.3)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PNJ | B | 6.19 | 6 | 7 | 14.6x | 120.900 |
+| MIG | A | 6.52 | 7 | 7 | 11.7x | 17.650 |
+| BVH | C | 4.76 | 6 | 6 | 19.0x | 76.600 |
+| PVI | C | 4.71 | 4 | 6 | 17.7x | 83.000 |
 
-### Vận tải biển (1 CK | Điểm TB: 6.17 | TV1Y: 6.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| HAH | B | 6.17 | 6 | 7 | 9.8x | 67.000 |
-
-### Ô tô - BĐS (1 CK | Điểm TB: 6.17 | TV1Y: 5.0 | TV3Y: 6.0)
+### Cao su (4 CK | Điểm TB: 5.86 | TV1Y: 5.5 | TV3Y: 6.2)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| HHS | B | 6.17 | 5 | 6 | 1.3x | 11.050 |
+| PHR | A | 6.52 | 7 | 7 | 16.4x | 61.200 |
+| TRC | B | 6.22 | 5 | 5 | 8.6x | 75.900 |
+| DPR | B | 5.78 | 4 | 6 | 11.9x | 42.850 |
+| GVR | C | 4.91 | 6 | 7 | 28.8x | 37.750 |
 
-### Đa ngành - Tiêu dùng (1 CK | Điểm TB: 6.13 | TV1Y: 6.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| MSN | B | 6.13 | 6 | 7 | 28.4x | 76.000 |
-
-### Gỗ - Đa ngành (1 CK | Điểm TB: 6.11 | TV1Y: 6.0 | TV3Y: 6.0)
+### Vật liệu xây dựng (2 CK | Điểm TB: 4.56 | TV1Y: 4.5 | TV3Y: 5.5)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PTB | B | 6.11 | 6 | 6 | 7.2x | 55.000 |
+| BMP | B | 6.48 | 7 | 7 | 10.1x | 151.000 |
+| BFC | D | 2.65 | 2 | 4 | 13.8x | 69.900 |
 
-### Bán lẻ - Phân phối (1 CK | Điểm TB: 6.10 | TV1Y: 7.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| DGW | B | 6.10 | 7 | 7 | 18.4x | 46.000 |
-
-### Cảng biển - Logistics (1 CK | Điểm TB: 6.05 | TV1Y: 6.0 | TV3Y: 8.0)
+### Hàng không (2 CK | Điểm TB: 5.84 | TV1Y: 6.5 | TV3Y: 6.5)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| GMD | B | 6.05 | 6 | 8 | 20.4x | 79.000 |
+| HVN | B | 6.47 | 6 | 6 | 8.4x | 24.350 |
+| VJC | C | 5.22 | 7 | 7 | 42.0x | 156.400 |
 
-### Thực phẩm - Bia (1 CK | Điểm TB: 6.04 | TV1Y: 7.0 | TV3Y: 5.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| SAB | B | 6.04 | 7 | 5 | 13.3x | 46.000 |
-
-### Nông nghiệp - Thực phẩm (1 CK | Điểm TB: 6.03 | TV1Y: 6.0 | TV3Y: 6.0)
+### Logistics - Hàng không (1 CK | Điểm TB: 6.42 | TV1Y: 6.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PAN | B | 6.03 | 6 | 6 | 10.5x | 34.300 |
+| SCS | B | 6.42 | 6 | 6 | 7.6x | 55.100 |
 
-### Hạ tầng (1 CK | Điểm TB: 5.95 | TV1Y: 5.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| CII | B | 5.95 | 5 | 7 | 74.6x | 15.750 |
-
-### Năng lượng (1 CK | Điểm TB: 5.87 | TV1Y: 5.0 | TV3Y: 5.0)
+### VLXD - BĐS CN (1 CK | Điểm TB: 6.39 | TV1Y: 6.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| HTG | B | 5.87 | 5 | 5 | 5.2x | 45.350 |
+| VGC | B | 6.39 | 6 | 6 | 15.1x | 46.000 |
 
-### Viễn thông - Hạ tầng (1 CK | Điểm TB: 5.72 | TV1Y: 6.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| CTR | B | 5.72 | 6 | 7 | 16.8x | 86.800 |
-
-### Bất động sản - Năng lượng (1 CK | Điểm TB: 5.71 | TV1Y: 5.0 | TV3Y: 6.0)
+### Gỗ - Đa ngành (1 CK | Điểm TB: 6.39 | TV1Y: 6.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| HDG | B | 5.71 | 5 | 6 | 14.3x | 28.700 |
+| PTB | B | 6.39 | 6 | 6 | 7.1x | 51.600 |
 
-### Logistics - Bưu chính (1 CK | Điểm TB: 5.70 | TV1Y: 7.0 | TV3Y: 7.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| VTP | B | 5.70 | 7 | 7 | 30.4x | 100.500 |
-
-### Đá nhân tạo (1 CK | Điểm TB: 5.64 | TV1Y: 5.0 | TV3Y: 6.0)
+### Tài chính (1 CK | Điểm TB: 6.35 | TV1Y: 6.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| VCS | B | 5.64 | 5 | 6 | 10.1x | 43.000 |
+| EVF | B | 6.35 | 6 | 6 | 11.4x | 13.600 |
 
-### Khoáng sản (1 CK | Điểm TB: 5.60 | TV1Y: 10.0 | TV3Y: 8.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| MSR | B | 5.60 | 10 | 8 | 4848.2x | 46.800 |
-
-### Thực phẩm - Sữa (1 CK | Điểm TB: 5.57 | TV1Y: 6.0 | TV3Y: 6.0)
+### Bán lẻ - Trang sức (1 CK | Điểm TB: 6.30 | TV1Y: 6.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| VNM | B | 5.57 | 6 | 6 | 14.1x | 64.900 |
+| PNJ | B | 6.30 | 6 | 7 | 13.9x | 114.500 |
 
-### Đa ngành (2 CK | Điểm TB: 5.28 | TV1Y: 6.0 | TV3Y: 6.5)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| VIC | B | 5.52 | 7 | 8 | 89.4x | 155.600 |
-| SAM | C | 5.05 | 5 | 5 | 27.7x | 6.610 |
-
-### Khác (1 CK | Điểm TB: 5.47 | TV1Y: 7.0 | TV3Y: 6.0)
+### Bán lẻ - Phân phối (1 CK | Điểm TB: 6.27 | TV1Y: 7.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| DSE | C | 5.47 | 7 | 6 | 29.8x | 24.000 |
+| DGW | B | 6.27 | 7 | 7 | 18.4x | 44.750 |
 
-### Logistics (1 CK | Điểm TB: 5.46 | TV1Y: 5.0 | TV3Y: 5.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| TLG | C | 5.46 | 5 | 5 | 11.3x | 53.400 |
-
-### Dầu khí - Khoan (1 CK | Điểm TB: 5.38 | TV1Y: 6.0 | TV3Y: 8.0)
+### Cảng biển - Logistics (1 CK | Điểm TB: 6.26 | TV1Y: 6.0 | TV3Y: 8.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PVD | C | 5.38 | 6 | 8 | 23.7x | 45.000 |
+| GMD | B | 6.26 | 6 | 8 | 19.4x | 78.000 |
 
-### Thực phẩm (2 CK | Điểm TB: 5.03 | TV1Y: 6.5 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| KDC | C | 5.26 | 7 | 5 | 27.9x | 50.600 |
-| MCH | C | 4.79 | 6 | 7 | 27.3x | 160.000 |
-
-### Thực phẩm - Thịt (1 CK | Điểm TB: 5.16 | TV1Y: 6.0 | TV3Y: 6.0)
+### Ô tô - BĐS (1 CK | Điểm TB: 6.26 | TV1Y: 5.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| MML | C | 5.16 | 6 | 6 | 21.3x | 35.300 |
+| HHS | B | 6.26 | 5 | 6 | 1.2x | 10.550 |
 
-### Bán lẻ ICT (1 CK | Điểm TB: 5.14 | TV1Y: 6.0 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| FOX | C | 5.14 | 6 | 6 | 16.5x | 72.800 |
-
-### Dược phẩm (2 CK | Điểm TB: 4.98 | TV1Y: 5.0 | TV3Y: 5.5)
+### Đa ngành - Tiêu dùng (1 CK | Điểm TB: 6.19 | TV1Y: 6.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| DBD | C | 5.14 | 5 | 5 | 17.6x | 53.900 |
-| IMP | C | 4.83 | 5 | 6 | 23.8x | 54.200 |
+| MSN | B | 6.19 | 6 | 7 | 27.8x | 73.300 |
 
-### Điện - Năng lượng tái tạo (1 CK | Điểm TB: 5.12 | TV1Y: 1.0 | TV3Y: 6.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| GEG | C | 5.12 | 1 | 6 | 9.6x | 15.700 |
-
-### Dầu khí (4 CK | Điểm TB: 4.21 | TV1Y: 4.8 | TV3Y: 5.2)
+### Dầu khí - Dịch vụ (1 CK | Điểm TB: 6.15 | TV1Y: 7.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| GAS | C | 5.12 | 6 | 7 | 26.9x | 128.700 |
-| BSR | D | 4.43 | 5 | 5 | 34.4x | 37.850 |
-| OIL | D | 3.70 | 5 | 5 | 58.5x | 23.600 |
-| PLC | D | 3.58 | 3 | 4 | 220.4x | 34.600 |
+| PVS | B | 6.15 | 7 | 7 | 14.3x | 51.000 |
 
-### Vận tải biển - Dầu khí (1 CK | Điểm TB: 5.00 | TV1Y: 5.0 | TV3Y: 6.0)
+### Nông nghiệp - Thực phẩm (1 CK | Điểm TB: 6.11 | TV1Y: 6.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PVT | C | 5.00 | 5 | 6 | 12.4x | 29.350 |
+| PAN | B | 6.11 | 6 | 6 | 10.5x | 33.600 |
 
-### Hàng không - Hạ tầng (1 CK | Điểm TB: 4.99 | TV1Y: 2.0 | TV3Y: 8.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| ACV | C | 4.99 | 2 | 8 | 16.9x | 50.800 |
-
-### Thiết bị điện (1 CK | Điểm TB: 4.63 | TV1Y: 5.0 | TV3Y: 5.0)
+### Thực phẩm - Bia (1 CK | Điểm TB: 6.07 | TV1Y: 7.0 | TV3Y: 5.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| GEE | C | 4.63 | 5 | 5 | 19.8x | 164.000 |
+| SAB | B | 6.07 | 7 | 5 | 13.2x | 45.600 |
 
-### Y tế (1 CK | Điểm TB: 4.63 | TV1Y: 4.0 | TV3Y: 5.0)
-
-| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
-|-----|------|------|------|------|-----|-----------|
-| TNH | C | 4.63 | 4 | 5 | -20.4x | 11.400 |
-
-### Thực phẩm - Đường (1 CK | Điểm TB: 4.28 | TV1Y: 5.0 | TV3Y: 5.0)
+### Hạ tầng (1 CK | Điểm TB: 6.07 | TV1Y: 5.0 | TV3Y: 7.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| SBT | D | 4.28 | 5 | 5 | 26.7x | 23.900 |
+| CII | B | 6.07 | 5 | 7 | 74.2x | 16.250 |
 
-### Dầu khí - Phân phối (1 CK | Điểm TB: 4.24 | TV1Y: 6.0 | TV3Y: 6.0)
+### Bất động sản - Năng lượng (1 CK | Điểm TB: 6.02 | TV1Y: 5.0 | TV3Y: 6.0)
 
 | Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
 |-----|------|------|------|------|-----|-----------|
-| PLX | D | 4.24 | 6 | 6 | 31.1x | 69.500 |
+| HDG | B | 6.02 | 5 | 6 | 14.8x | 27.850 |
+
+### Năng lượng (1 CK | Điểm TB: 5.98 | TV1Y: 5.0 | TV3Y: 5.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| HTG | B | 5.98 | 5 | 5 | 5.1x | 44.500 |
+
+### Hóa chất - Phân bón (3 CK | Điểm TB: 5.54 | TV1Y: 6.3 | TV3Y: 5.7)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| DPM | B | 5.96 | 8 | 7 | 19.3x | 31.150 |
+| LAS | B | 5.91 | 6 | 5 | 13.0x | 19.200 |
+| DCM | C | 4.75 | 5 | 5 | 12.9x | 49.500 |
+
+### Logistics - Bưu chính (1 CK | Điểm TB: 5.85 | TV1Y: 7.0 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| VTP | B | 5.85 | 7 | 7 | 30.3x | 97.600 |
+
+### Thực phẩm - Sữa (1 CK | Điểm TB: 5.85 | TV1Y: 6.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| VNM | B | 5.85 | 6 | 6 | 14.0x | 62.400 |
+
+### Viễn thông - Hạ tầng (1 CK | Điểm TB: 5.83 | TV1Y: 6.0 | TV3Y: 7.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| CTR | B | 5.83 | 6 | 7 | 16.6x | 84.500 |
+
+### Đá nhân tạo (1 CK | Điểm TB: 5.74 | TV1Y: 5.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| VCS | B | 5.74 | 5 | 6 | 9.9x | 42.400 |
+
+### Khác (1 CK | Điểm TB: 5.63 | TV1Y: 7.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| DSE | B | 5.63 | 7 | 6 | 31.2x | 24.300 |
+
+### Logistics (1 CK | Điểm TB: 5.58 | TV1Y: 5.0 | TV3Y: 5.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| TLG | B | 5.58 | 5 | 5 | 11.4x | 53.600 |
+
+### Khoáng sản (1 CK | Điểm TB: 5.40 | TV1Y: 10.0 | TV3Y: 8.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| MSR | C | 5.40 | 10 | 8 | 4403.6x | 46.200 |
+
+### Thực phẩm (2 CK | Điểm TB: 5.12 | TV1Y: 6.5 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| KDC | C | 5.30 | 7 | 5 | 27.9x | 50.300 |
+| MCH | C | 4.93 | 6 | 7 | 27.2x | 142.100 |
+
+### Thực phẩm - Thịt (1 CK | Điểm TB: 5.30 | TV1Y: 6.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| MML | C | 5.30 | 6 | 6 | 21.0x | 33.500 |
+
+### Đa ngành (2 CK | Điểm TB: 5.12 | TV1Y: 6.0 | TV3Y: 6.5)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| VIC | C | 5.28 | 7 | 8 | 94.8x | 156.500 |
+| SAM | C | 4.96 | 5 | 5 | 26.9x | 6.480 |
+
+### Điện - Năng lượng tái tạo (1 CK | Điểm TB: 5.27 | TV1Y: 1.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| GEG | C | 5.27 | 1 | 6 | 9.1x | 15.350 |
+
+### Bán lẻ ICT (1 CK | Điểm TB: 5.25 | TV1Y: 6.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| FOX | C | 5.25 | 6 | 6 | 15.9x | 74.500 |
+
+### Dầu khí - Khoan (1 CK | Điểm TB: 5.24 | TV1Y: 6.0 | TV3Y: 8.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| PVD | C | 5.24 | 6 | 8 | 22.6x | 42.300 |
+
+### Dược phẩm (2 CK | Điểm TB: 5.07 | TV1Y: 5.0 | TV3Y: 5.5)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| DBD | C | 5.24 | 5 | 5 | 17.2x | 53.400 |
+| IMP | C | 4.91 | 5 | 6 | 23.9x | 53.900 |
+
+### Dầu khí (4 CK | Điểm TB: 4.13 | TV1Y: 4.8 | TV3Y: 5.2)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| GAS | C | 5.14 | 6 | 7 | 26.0x | 112.100 |
+| BSR | D | 3.99 | 5 | 5 | 34.4x | 37.050 |
+| PLC | D | 3.99 | 3 | 4 | 193.0x | 30.000 |
+| OIL | D | 3.41 | 5 | 5 | 54.5x | 22.500 |
+
+### Hàng không - Hạ tầng (1 CK | Điểm TB: 5.09 | TV1Y: 2.0 | TV3Y: 8.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| ACV | C | 5.09 | 2 | 8 | 17.0x | 51.200 |
+
+### Y tế (1 CK | Điểm TB: 4.56 | TV1Y: 4.0 | TV3Y: 5.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| TNH | C | 4.56 | 4 | 5 | -19.9x | 11.400 |
+
+### Thiết bị điện (1 CK | Điểm TB: 4.45 | TV1Y: 5.0 | TV3Y: 5.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| GEE | D | 4.45 | 5 | 5 | 18.6x | 163.500 |
+
+### Thực phẩm - Đường (1 CK | Điểm TB: 4.42 | TV1Y: 5.0 | TV3Y: 5.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| SBT | D | 4.42 | 5 | 5 | 26.4x | 23.000 |
+
+### Vận tải biển - Dầu khí (1 CK | Điểm TB: 4.30 | TV1Y: 5.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| PVT | D | 4.30 | 5 | 6 | 13.0x | 30.700 |
+
+### Dầu khí - Phân phối (1 CK | Điểm TB: 3.92 | TV1Y: 6.0 | TV3Y: 6.0)
+
+| Mã | Tier | Tổng | TV1Y | TV3Y | P/E | Giá (VND) |
+|-----|------|------|------|------|-----|-----------|
+| PLX | D | 3.92 | 6 | 6 | 30.5x | 62.000 |
 
 ---
 
-## 7. Bảng xếp hạng toàn bộ
+## 8. Bảng xếp hạng toàn bộ
 
 | # | Mã | Ngành | Tier | Tổng | TV1Y | TV3Y | PE | PB | ĐL | Up | P/E | Giá |
 |---|-----|-------|------|------|------|------|----|----|----|----|-----|------|
-| 1 | VPB | Ngân hàn | S | 7.94 | 8 | 8 | 8 | 7 | 5 | 10 | 9.1 | 27.150 |
-| 2 | CTD | Xây dựng | S | 7.85 | 9 | 7 | 6 | 9 | 7 | 8 | 11.7 | 83.800 |
-| 3 | IJC | Bất động | S | 7.83 | 8 | 7 | 8 | 9 | 5 | 9 | 8.3 | 10.200 |
-| 4 | DXS | Bất động | S | 7.73 | 9 | 6 | 6 | 10 | 2 | 10 | 11.5 | 6.440 |
-| 5 | KBC | Bất động | S | 7.72 | 9 | 7 | 6 | 7 | 5 | 9 | 13.6 | 32.800 |
-| 6 | AGG | Bất động | S | 7.66 | 10 | 6 | 10 | 10 | 4 | 5 | 6.0 | 13.900 |
-| 7 | DGC | Hóa chất | S | 7.55 | 7 | 8 | 8 | 5 | 5 | 10 | 9.3 | 70.900 |
-| 8 | VCG | Xây dựng | S | 7.53 | 6 | 7 | 10 | 8 | 4 | 10 | 3.1 | 19.150 |
-| 9 | NT2 | Điện | S | 7.52 | 10 | 6 | 9 | 5 | 8 | 5 | 7.3 | 28.000 |
-| 10 | VIB | Ngân hàn | A | 7.44 | 7 | 7 | 9 | 8 | 4 | 9 | 7.8 | 16.850 |
-| 11 | HAG | Nông ngh | A | 7.42 | 9 | 8 | 8 | 6 | 5 | 6 | 8.3 | 15.900 |
-| 12 | TAL | Dệt may | A | 7.40 | 10 | 9 | 3 | 3 | 4 | 8 | 20.6 | 42.000 |
-| 13 | DXG | Bất động | A | 7.39 | 10 | 6 | 1 | 8 | 3 | 10 | 63.6 | 14.550 |
-| 14 | MBB | Ngân hàn | A | 7.38 | 7 | 8 | 8 | 6 | 6 | 8 | 8.1 | 26.950 |
-| 15 | ACB | Ngân hàn | A | 7.36 | 7 | 7 | 9 | 7 | 5 | 8 | 7.7 | 23.200 |
-| 16 | TCB | Ngân hàn | A | 7.35 | 7 | 8 | 8 | 7 | 5 | 8 | 9.4 | 32.500 |
-| 17 | GDA | Gỗ | A | 7.32 | 7 | 7 | 8 | 10 | 4 | 8 | 8.2 | 14.900 |
-| 18 | DDV | Truyền t | A | 7.31 | 9 | 7 | 9 | 4 | 8 | 5 | 7.8 | 32.400 |
-| 19 | HPG | Thép | A | 7.27 | 8 | 8 | 6 | 6 | 6 | 8 | 13.8 | 27.700 |
-| 20 | PC1 | Điện - X | A | 7.25 | 9 | 8 | 6 | 4 | 8 | 5 | 12.3 | 29.200 |
-| 21 | HHV | Xây dựng | A | 7.22 | 7 | 6 | 7 | 9 | 5 | 9 | 10.1 | 11.900 |
-| 22 | HT1 | Xi măng | A | 7.18 | 10 | 7 | 3 | 7 | 8 | 6 | 24.4 | 17.500 |
-| 23 | HDB | Ngân hàn | A | 7.15 | 7 | 8 | 9 | 5 | 6 | 7 | 7.6 | 26.350 |
-| 24 | KSB | Khoáng s | A | 7.14 | 8 | 8 | 6 | 10 | 5 | 6 | 12.7 | 17.000 |
-| 25 | NAB | Ngân hàn | A | 7.13 | 7 | 6 | 10 | 9 | 5 | 7 | 5.7 | 13.650 |
-| 26 | OCB | Ngân hàn | A | 7.10 | 6 | 7 | 9 | 9 | 5 | 8 | 7.5 | 11.200 |
-| 27 | NLG | Bất động | A | 7.09 | 7 | 7 | 5 | 9 | 2 | 10 | 14.4 | 25.700 |
-| 28 | DBC | Nông ngh | A | 7.08 | 6 | 7 | 9 | 8 | 4 | 8 | 6.4 | 24.950 |
-| 29 | ABB | Ngân hàn | A | 7.07 | 7 | 6 | 10 | 9 | 6 | 6 | 5.2 | 13.700 |
-| 30 | CTI | Xây dựng | A | 7.06 | 8 | 6 | 7 | 9 | 7 | 6 | 10.1 | 25.700 |
-| 31 | TPB | Ngân hàn | A | 6.98 | 7 | 7 | 9 | 8 | 6 | 6 | 6.6 | 17.300 |
-| 32 | VHM | Bất động | A | 6.94 | 8 | 7 | 8 | 6 | 5 | 6 | 9.3 | 93.500 |
-| 33 | ACG | Gỗ & Nội | A | 6.90 | 7 | 7 | 7 | 8 | 6 | 7 | 10.6 | 35.500 |
-| 34 | MSH | Dệt may | A | 6.90 | 7 | 7 | 9 | 4 | 7 | 7 | 7.1 | 39.250 |
-| 35 | CTG | Ngân hàn | A | 6.89 | 7 | 7 | 8 | 6 | 5 | 7 | 8.1 | 36.400 |
-| 36 | TV2 | Điện | A | 6.88 | 9 | 8 | 2 | 4 | 8 | 6 | 30.6 | 39.850 |
-| 37 | BWE | Điện | A | 6.88 | 7 | 7 | 7 | 6 | 6 | 7 | 10.0 | 44.850 |
-| 38 | SHB | Ngân hàn | A | 6.87 | 7 | 7 | 10 | 9 | 5 | 5 | 5.9 | 15.500 |
-| 39 | QNS | Thực phẩ | A | 6.86 | 7 | 7 | 8 | 5 | 7 | 7 | 9.4 | 48.900 |
-| 40 | POW | Điện | A | 6.86 | 9 | 7 | 4 | 7 | 8 | 5 | 19.9 | 15.450 |
-| 41 | ANV | Thủy sản | A | 6.83 | 7 | 7 | 9 | 5 | 5 | 7 | 6.9 | 26.200 |
-| 42 | TCH | Bất động | A | 6.78 | 9 | 5 | 2 | 8 | 3 | 9 | 34.6 | 13.950 |
-| 43 | PHP | Cảng biể | A | 6.76 | 7 | 8 | 5 | 4 | 8 | 7 | 16.1 | 38.400 |
-| 44 | HAX | Ô tô | A | 6.74 | 10 | 7 | 1 | 8 | 5 | 5 | 213.2 | 10.900 |
-| 45 | KDH | Bất động | A | 6.69 | 7 | 7 | 2 | 6 | 5 | 10 | 29.0 | 26.250 |
-| 46 | DHC | Bao bì - | A | 6.68 | 5 | 7 | 8 | 5 | 8 | 8 | 9.5 | 37.550 |
-| 47 | REE | Đa ngành | A | 6.65 | 7 | 7 | 5 | 6 | 7 | 7 | 13.8 | 64.500 |
-| 48 | SHS | Chứng kh | A | 6.65 | 7 | 7 | 6 | 7 | 4 | 7 | 12.2 | 18.800 |
-| 49 | TNG | Dệt may | A | 6.64 | 7 | 7 | 8 | 6 | 8 | 4 | 8.2 | 26.800 |
-| 50 | VGS | Thép | A | 6.62 | 6 | 6 | 9 | 7 | 5 | 7 | 7.6 | 26.200 |
-| 51 | MSB | Ngân hàn | A | 6.60 | 6 | 6 | 9 | 9 | 4 | 6 | 6.5 | 11.650 |
-| 52 | NTC | Bất động | A | 6.57 | 6 | 7 | 7 | 3 | 5 | 9 | 10.1 | 148.000 |
-| 53 | VRE | Bất động | A | 6.57 | 5 | 7 | 8 | 7 | 4 | 9 | 9.3 | 28.000 |
-| 54 | CSM | Cao su - | A | 6.55 | 8 | 6 | 2 | 9 | 6 | 7 | 28.7 | 12.800 |
-| 55 | DPG | Xây dựng | A | 6.55 | 8 | 6 | 6 | 5 | 6 | 7 | 13.6 | 45.800 |
-| 56 | NTP | Nhựa | A | 6.52 | 7 | 7 | 7 | 3 | 6 | 7 | 11.0 | 63.100 |
-| 57 | LCG | Xây dựng | A | 6.51 | 7 | 5 | 5 | 9 | 5 | 7 | 13.9 | 9.870 |
-| 58 | FPT | CNTT | B | 6.48 | 7 | 8 | 5 | 2 | 4 | 9 | 15.8 | 85.100 |
-| 59 | HCM | Chứng kh | B | 6.48 | 7 | 7 | 4 | 5 | 6 | 7 | 16.4 | 24.600 |
-| 60 | IDC | Bất động | B | 6.46 | 6 | 8 | 8 | 3 | 7 | 6 | 9.5 | 46.100 |
-| 61 | QTP | Điện | B | 6.45 | 5 | 5 | 10 | 9 | 8 | 7 | 5.8 | 13.300 |
-| 62 | HVN | Hàng khô | B | 6.45 | 6 | 6 | 8 | 1 | 4 | 10 | 8.5 | 24.750 |
-| 63 | MIG | Bảo hiểm | B | 6.40 | 7 | 7 | 6 | 6 | 6 | 5 | 12.0 | 18.300 |
-| 64 | IDI | Thủy sản | B | 6.40 | 7 | 7 | 5 | 10 | 6 | 5 | 15.1 | 7.090 |
-| 65 | PDR | Bất động | B | 6.40 | 7 | 6 | 2 | 7 | 2 | 10 | 29.4 | 15.600 |
-| 66 | NKG | Thép | B | 6.39 | 8 | 7 | 2 | 9 | 5 | 5 | 33.3 | 15.000 |
-| 67 | LHG | Bất động | B | 6.39 | 2 | 7 | 10 | 9 | 6 | 9 | 5.0 | 29.150 |
-| 68 | BMP | Vật liệu | B | 6.37 | 7 | 7 | 7 | 2 | 6 | 7 | 10.5 | 151.400 |
-| 69 | HSG | Thép | B | 6.37 | 8 | 7 | 5 | 9 | 5 | 4 | 15.3 | 15.150 |
-| 70 | SIP | Bất động | B | 6.36 | 6 | 7 | 7 | 3 | 6 | 8 | 10.7 | 59.100 |
-| 71 | EIB | Ngân hàn | B | 6.35 | 9 | 7 | 2 | 6 | 6 | 5 | 37.4 | 22.500 |
-| 72 | VHC | Thủy sản | B | 6.33 | 6 | 7 | 7 | 7 | 6 | 6 | 10.3 | 62.000 |
-| 73 | MWG | Bán lẻ | B | 6.32 | 7 | 7 | 4 | 2 | 6 | 8 | 18.5 | 88.800 |
-| 74 | DRC | Cao su - | B | 6.32 | 7 | 6 | 3 | 7 | 6 | 7 | 20.2 | 16.000 |
-| 75 | VGC | VLXD - B | B | 6.30 | 6 | 6 | 5 | 3 | 5 | 10 | 15.9 | 47.050 |
-| 76 | VCB | Ngân hàn | B | 6.30 | 6 | 7 | 5 | 4 | 5 | 9 | 14.6 | 63.000 |
-| 77 | PVS | Dầu khí  | B | 6.28 | 7 | 7 | 5 | 5 | 7 | 6 | 15.3 | 52.000 |
-| 78 | EVF | Tài chín | B | 6.26 | 6 | 6 | 6 | 8 | 8 | 5 | 11.8 | 13.300 |
-| 79 | HDC | Bất động | B | 6.25 | 3 | 7 | 10 | 7 | 2 | 10 | 6.0 | 18.500 |
-| 80 | SCS | Logistic | B | 6.25 | 6 | 6 | 9 | 2 | 7 | 7 | 7.6 | 56.000 |
-| 81 | GEX | Đa ngành | B | 6.24 | 6 | 7 | 3 | 5 | 5 | 9 | 22.9 | 35.050 |
-| 82 | PHR | Cao su | B | 6.24 | 7 | 7 | 4 | 4 | 8 | 6 | 18.2 | 65.900 |
-| 83 | VND | Chứng kh | B | 6.22 | 7 | 7 | 6 | 7 | 5 | 5 | 13.8 | 18.800 |
-| 84 | DPM | Hóa chất | B | 6.20 | 8 | 7 | 4 | 5 | 8 | 4 | 19.9 | 30.600 |
-| 85 | BID | Ngân hàn | B | 6.19 | 6 | 7 | 7 | 5 | 5 | 6 | 10.2 | 45.600 |
-| 86 | PNJ | Bán lẻ - | B | 6.19 | 6 | 7 | 5 | 2 | 8 | 7 | 14.6 | 120.900 |
-| 87 | HAH | Vận tải  | B | 6.17 | 6 | 7 | 7 | 3 | 8 | 6 | 9.8 | 67.000 |
-| 88 | HHS | Ô tô - B | B | 6.17 | 5 | 6 | 10 | 10 | 4 | 5 | 1.3 | 11.050 |
-| 89 | TCM | Dệt may | B | 6.16 | 5 | 6 | 7 | 8 | 5 | 8 | 10.9 | 26.200 |
-| 90 | MSN | Đa ngành | B | 6.13 | 6 | 7 | 2 | 2 | 5 | 10 | 28.4 | 76.000 |
-| 91 | PTB | Gỗ - Đa  | B | 6.11 | 6 | 6 | 9 | 7 | 7 | 4 | 7.2 | 55.000 |
-| 92 | ITC | Bất động | B | 6.10 | 5 | 5 | 3 | 10 | 4 | 10 | 20.7 | 11.350 |
-| 93 | DGW | Bán lẻ - | B | 6.10 | 7 | 7 | 4 | 2 | 5 | 7 | 18.4 | 46.000 |
-| 94 | TRC | Cao su | B | 6.07 | 5 | 5 | 8 | 8 | 7 | 7 | 9.0 | 78.000 |
-| 95 | GMD | Cảng biể | B | 6.05 | 6 | 8 | 3 | 3 | 8 | 6 | 20.4 | 79.000 |
-| 96 | SAB | Thực phẩ | B | 6.04 | 7 | 5 | 6 | 3 | 5 | 8 | 13.3 | 46.000 |
-| 97 | PAN | Nông ngh | B | 6.03 | 6 | 6 | 7 | 7 | 8 | 4 | 10.5 | 34.300 |
-| 98 | SZC | Bất động | B | 6.01 | 5 | 7 | 4 | 5 | 6 | 8 | 17.4 | 32.150 |
-| 99 | STB | Ngân hàn | B | 5.97 | 8 | 7 | 3 | 4 | 8 | 3 | 21.5 | 66.700 |
-| 100 | BCM | Bất động | B | 5.96 | 6 | 7 | 4 | 3 | 5 | 8 | 18.6 | 60.100 |
-| 101 | CII | Hạ tầng | B | 5.95 | 5 | 7 | 1 | 8 | 2 | 10 | 74.6 | 15.750 |
-| 102 | VCI | Chứng kh | B | 5.94 | 7 | 7 | 3 | 5 | 7 | 5 | 20.6 | 40.850 |
-| 103 | VIP | Cảng biể | B | 5.94 | 5 | 5 | 7 | 9 | 7 | 6 | 10.8 | 13.400 |
-| 104 | MBS | Chứng kh | B | 5.92 | 7 | 7 | 5 | 4 | 5 | 5 | 14.3 | 27.900 |
-| 105 | FMC | Thủy sản | B | 5.92 | 4 | 6 | 9 | 8 | 8 | 5 | 7.5 | 40.900 |
-| 106 | BAF | Nông ngh | B | 5.91 | 8 | 8 | 1 | 3 | 7 | 5 | 108.2 | 37.150 |
-| 107 | HTG | Năng lượ | B | 5.87 | 5 | 5 | 10 | 6 | 7 | 5 | 5.2 | 45.350 |
-| 108 | SSI | Chứng kh | B | 5.85 | 7 | 8 | 4 | 4 | 7 | 3 | 16.2 | 33.700 |
-| 109 | SSB | Ngân hàn | B | 5.80 | 5 | 6 | 8 | 8 | 5 | 5 | 8.7 | 16.800 |
-| 110 | FRT | Bán lẻ | B | 5.72 | 7 | 7 | 2 | 1 | 7 | 7 | 35.4 | 163.800 |
-| 111 | CTR | Viễn thô | B | 5.72 | 6 | 7 | 4 | 1 | 5 | 7 | 16.8 | 86.800 |
-| 112 | HDG | Bất động | B | 5.71 | 5 | 6 | 5 | 6 | 5 | 7 | 14.3 | 28.700 |
-| 113 | LAS | Hóa chất | B | 5.71 | 6 | 5 | 5 | 6 | 8 | 5 | 13.9 | 19.700 |
-| 114 | VTP | Logistic | B | 5.70 | 7 | 7 | 2 | 1 | 5 | 7 | 30.4 | 100.500 |
-| 115 | C4G | Xây dựng | B | 5.69 | 6 | 6 | 2 | 10 | 4 | 6 | 27.5 | 7.500 |
-| 116 | BSI | Chứng kh | B | 5.67 | 7 | 6 | 4 | 6 | 5 | 5 | 18.8 | 38.200 |
-| 117 | VCS | Đá nhân  | B | 5.64 | 5 | 6 | 7 | 7 | 5 | 5 | 10.1 | 43.000 |
-| 118 | MSR | Khoáng s | B | 5.60 | 10 | 8 | 1 | 1 | 6 | 1 | 4848.2 | 46.800 |
-| 119 | NVL | Bất động | B | 5.57 | 5 | 6 | 6 | 10 | 3 | 5 | 13.4 | 11.100 |
-| 120 | VNM | Thực phẩ | B | 5.57 | 6 | 6 | 5 | 2 | 5 | 7 | 14.1 | 64.900 |
-| 121 | VIC | Đa ngành | B | 5.52 | 7 | 8 | 1 | 1 | 7 | 5 | 89.4 | 155.600 |
-| 122 | CMG | CNTT | B | 5.52 | 6 | 6 | 4 | 4 | 4 | 7 | 19.1 | 31.900 |
-| 123 | LPB | Ngân hàn | B | 5.51 | 7 | 7 | 6 | 3 | 5 | 2 | 11.1 | 43.100 |
-| 124 | DPR | Cao su | C | 5.50 | 4 | 6 | 6 | 6 | 8 | 6 | 13.1 | 45.800 |
-| 125 | BVB | Ngân hàn | C | 5.49 | 5 | 5 | 3 | 8 | 5 | 7 | 20.9 | 13.100 |
-| 126 | ND2 | Điện | C | 5.47 | 5 | 5 | 8 | 5 | 6 | 5 | 8.1 | 0 |
-| 127 | DSE | Khác | C | 5.47 | 7 | 6 | 2 | 5 | 5 | 5 | 29.8 | 24.000 |
-| 128 | TLG | Logistic | C | 5.46 | 5 | 5 | 6 | 4 | 6 | 6 | 11.3 | 53.400 |
-| 129 | VSC | Cảng biể | C | 5.41 | 6 | 6 | 2 | 5 | 8 | 5 | 30.0 | 25.600 |
-| 130 | PVD | Dầu khí  | C | 5.38 | 6 | 8 | 3 | 7 | 6 | 3 | 23.7 | 45.000 |
-| 131 | PPC | Điện | C | 5.36 | 5 | 4 | 4 | 9 | 7 | 6 | 20.0 | 10.400 |
-| 132 | CHP | Điện | C | 5.33 | 5 | 6 | 7 | 4 | 6 | 4 | 9.9 | 28.700 |
-| 133 | KDC | Thực phẩ | C | 5.26 | 7 | 5 | 2 | 4 | 5 | 5 | 27.9 | 50.600 |
-| 134 | CTS | Chứng kh | C | 5.20 | 5 | 6 | 6 | 4 | 4 | 5 | 11.3 | 31.200 |
-| 135 | SJS | Bất động | C | 5.18 | 8 | 5 | 1 | 1 | 5 | 5 | 43.1 | 51.800 |
-| 136 | VJC | Hàng khô | C | 5.17 | 7 | 7 | 1 | 2 | 6 | 4 | 44.0 | 163.200 |
-| 137 | MML | Thực phẩ | C | 5.16 | 6 | 6 | 3 | 3 | 5 | 5 | 21.3 | 35.300 |
-| 138 | FOX | Bán lẻ I | C | 5.14 | 6 | 6 | 4 | 1 | 6 | 5 | 16.5 | 72.800 |
-| 139 | DBD | Dược phẩ | C | 5.14 | 5 | 5 | 4 | 2 | 7 | 7 | 17.6 | 53.900 |
-| 140 | GEG | Điện - N | C | 5.12 | 1 | 6 | 7 | 8 | 7 | 7 | 9.6 | 15.700 |
-| 141 | GAS | Dầu khí | C | 5.12 | 6 | 7 | 3 | 2 | 7 | 4 | 26.9 | 128.700 |
-| 142 | CSV | Hóa chất | C | 5.08 | 5 | 5 | 4 | 4 | 8 | 5 | 18.1 | 32.450 |
-| 143 | FTS | Chứng kh | C | 5.05 | 6 | 6 | 2 | 3 | 5 | 5 | 27.5 | 31.700 |
-| 144 | SAM | Đa ngành | C | 5.05 | 5 | 5 | 2 | 10 | 4 | 5 | 27.7 | 6.610 |
-| 145 | PVT | Vận tải  | C | 5.00 | 5 | 6 | 6 | 6 | 8 | 2 | 12.4 | 29.350 |
-| 146 | VPI | Bất động | C | 5.00 | 7 | 5 | 1 | 2 | 6 | 5 | 46.4 | 57.200 |
-| 147 | ACV | Hàng khô | C | 4.99 | 2 | 8 | 4 | 3 | 5 | 8 | 16.9 | 50.800 |
-| 148 | DIG | Bất động | C | 4.96 | 4 | 6 | 5 | 8 | 2 | 5 | 14.2 | 14.050 |
-| 149 | VIX | Chứng kh | C | 4.95 | 3 | 5 | 9 | 6 | 4 | 5 | 6.2 | 21.100 |
-| 150 | DCM | Hóa chất | C | 4.92 | 5 | 5 | 6 | 3 | 8 | 4 | 13.3 | 50.000 |
-| 151 | HHP | Điện | C | 4.89 | 5 | 5 | 3 | 8 | 8 | 3 | 22.4 | 13.900 |
-| 152 | BVH | Bảo hiểm | C | 4.86 | 6 | 6 | 3 | 3 | 8 | 2 | 20.4 | 80.000 |
-| 153 | VEA | Ô tô | C | 4.83 | 5 | 4 | 9 | 5 | 5 | 2 | 6.2 | 34.100 |
-| 154 | IMP | Dược phẩ | C | 4.83 | 5 | 6 | 3 | 2 | 7 | 5 | 23.8 | 54.200 |
-| 155 | MCH | Thực phẩ | C | 4.79 | 6 | 7 | 3 | 1 | 6 | 3 | 27.3 | 160.000 |
-| 156 | DVP | Cảng biể | C | 4.79 | 3 | 5 | 8 | 4 | 7 | 5 | 8.5 | 71.700 |
-| 157 | GVR | Cao su | C | 4.78 | 6 | 7 | 2 | 2 | 8 | 2 | 32.5 | 43.600 |
-| 158 | PVI | Bảo hiểm | C | 4.76 | 4 | 6 | 4 | 3 | 6 | 5 | 18.0 | 83.000 |
-| 159 | CEO | Bất động | C | 4.72 | 6 | 5 | 1 | 6 | 2 | 5 | 54.3 | 16.200 |
-| 160 | GEE | Thiết bị | C | 4.63 | 5 | 5 | 4 | 1 | 7 | 5 | 19.8 | 164.000 |
-| 161 | TNH | Y tế | C | 4.63 | 4 | 5 | 1 | 8 | 5 | 6 | -20.4 | 11.400 |
-| 162 | BSR | Dầu khí | D | 4.43 | 5 | 5 | 2 | 2 | 6 | 5 | 34.4 | 37.850 |
-| 163 | SBT | Thực phẩ | D | 4.28 | 5 | 5 | 3 | 5 | 6 | 2 | 26.7 | 23.900 |
-| 164 | PLX | Dầu khí  | D | 4.24 | 6 | 6 | 2 | 2 | 7 | 1 | 31.1 | 69.500 |
-| 165 | KOS | Bất động | D | 4.16 | 5 | 5 | 1 | 2 | 4 | 5 | 417.7 | 36.350 |
-| 166 | OIL | Dầu khí | D | 3.70 | 5 | 5 | 1 | 4 | 6 | 1 | 58.5 | 23.600 |
-| 167 | PLC | Dầu khí | D | 3.58 | 3 | 4 | 1 | 3 | 8 | 4 | 220.4 | 34.600 |
-| 168 | BFC | Vật liệu | D | 2.98 | 2 | 4 | 5 | 2 | 6 | 1 | 14.0 | 76.100 |
+| 1 | VPB | Ngân hàn | S | 8.04 | 8 | 8 | 8 | 7 | 6 | 10 | 8.9 | 26.650 |
+| 2 | CTD | Xây dựng | S | 8.04 | 9 | 7 | 7 | 9 | 8 | 8 | 10.9 | 80.800 |
+| 3 | KBC | Bất động | S | 7.89 | 9 | 7 | 6 | 7 | 6 | 10 | 13.2 | 32.100 |
+| 4 | IJC | Bất động | S | 7.88 | 8 | 7 | 8 | 9 | 5 | 9 | 8.2 | 10.200 |
+| 5 | DXS | Bất động | S | 7.78 | 9 | 6 | 6 | 10 | 3 | 10 | 11.2 | 6.420 |
+| 6 | VCG | Xây dựng | S | 7.65 | 6 | 7 | 10 | 8 | 6 | 10 | 3.2 | 20.050 |
+| 7 | AGG | Bất động | S | 7.63 | 10 | 6 | 10 | 10 | 4 | 5 | 5.8 | 13.450 |
+| 8 | VIB | Ngân hàn | S | 7.61 | 7 | 7 | 9 | 8 | 6 | 9 | 7.9 | 16.700 |
+| 9 | DGC | Hóa chất | S | 7.61 | 7 | 8 | 8 | 5 | 6 | 10 | 8.9 | 73.100 |
+| 10 | HAG | Nông ngh | S | 7.56 | 9 | 8 | 8 | 6 | 6 | 6 | 8.3 | 15.550 |
+| 11 | NT2 | Điện | S | 7.55 | 10 | 6 | 9 | 5 | 8 | 5 | 7.2 | 27.650 |
+| 12 | DDV | Truyền t | S | 7.53 | 9 | 7 | 9 | 4 | 9 | 6 | 7.2 | 31.500 |
+| 13 | MBB | Ngân hàn | S | 7.50 | 7 | 8 | 8 | 6 | 7 | 8 | 8.1 | 26.700 |
+| 14 | PC1 | Điện - X | A | 7.48 | 9 | 8 | 6 | 5 | 9 | 6 | 11.4 | 28.150 |
+| 15 | ACB | Ngân hàn | A | 7.47 | 7 | 7 | 9 | 7 | 7 | 8 | 7.7 | 23.300 |
+| 16 | HPG | Thép | A | 7.45 | 8 | 8 | 6 | 6 | 7 | 8 | 13.5 | 27.250 |
+| 17 | DXG | Bất động | A | 7.44 | 10 | 6 | 1 | 8 | 4 | 10 | 61.7 | 14.100 |
+| 18 | TAL | Dệt may | A | 7.41 | 10 | 9 | 3 | 3 | 5 | 8 | 21.0 | 42.100 |
+| 19 | GDA | Gỗ | A | 7.41 | 7 | 7 | 8 | 10 | 5 | 8 | 8.1 | 14.800 |
+| 20 | TCB | Ngân hàn | A | 7.36 | 7 | 8 | 8 | 7 | 4 | 9 | 9.0 | 31.450 |
+| 21 | HHV | Xây dựng | A | 7.35 | 7 | 6 | 7 | 9 | 6 | 9 | 10.0 | 11.800 |
+| 22 | CTI | Xây dựng | A | 7.32 | 8 | 6 | 7 | 9 | 8 | 7 | 10.1 | 24.300 |
+| 23 | KSB | Khoáng s | A | 7.29 | 8 | 8 | 6 | 9 | 7 | 6 | 12.8 | 16.950 |
+| 24 | HT1 | Xi măng | A | 7.28 | 10 | 7 | 3 | 7 | 8 | 6 | 24.4 | 17.100 |
+| 25 | MSH | Dệt may | A | 7.25 | 7 | 7 | 9 | 4 | 8 | 8 | 6.9 | 35.800 |
+| 26 | HDB | Ngân hàn | A | 7.23 | 7 | 8 | 9 | 5 | 6 | 7 | 7.4 | 25.900 |
+| 27 | POW | Điện | A | 7.20 | 9 | 7 | 4 | 7 | 9 | 6 | 18.2 | 14.550 |
+| 28 | NLG | Bất động | A | 7.20 | 7 | 7 | 5 | 9 | 3 | 10 | 14.2 | 26.000 |
+| 29 | ABB | Ngân hàn | A | 7.17 | 7 | 6 | 10 | 9 | 8 | 6 | 5.2 | 13.800 |
+| 30 | TV2 | Điện | A | 7.15 | 9 | 8 | 2 | 4 | 8 | 7 | 27.9 | 37.200 |
+| 31 | DBC | Nông ngh | A | 7.15 | 6 | 7 | 9 | 8 | 4 | 9 | 6.4 | 24.600 |
+| 32 | TPB | Ngân hàn | A | 7.09 | 7 | 7 | 9 | 8 | 7 | 6 | 6.4 | 16.850 |
+| 33 | OCB | Ngân hàn | A | 7.08 | 6 | 7 | 9 | 9 | 4 | 8 | 7.4 | 11.150 |
+| 34 | ANV | Thủy sản | A | 7.08 | 7 | 7 | 9 | 4 | 6 | 8 | 6.8 | 24.650 |
+| 35 | CTG | Ngân hàn | A | 7.06 | 7 | 7 | 8 | 6 | 7 | 7 | 8.1 | 35.650 |
+| 36 | NAB | Ngân hàn | A | 7.05 | 7 | 6 | 10 | 9 | 4 | 7 | 5.6 | 13.650 |
+| 37 | PHP | Cảng biể | A | 6.99 | 7 | 8 | 5 | 4 | 8 | 8 | 14.9 | 36.300 |
+| 38 | QNS | Thực phẩ | A | 6.99 | 7 | 7 | 8 | 5 | 8 | 7 | 9.4 | 48.800 |
+| 39 | BWE | Điện | A | 6.94 | 7 | 7 | 7 | 6 | 8 | 7 | 10.0 | 45.450 |
+| 40 | SHB | Ngân hàn | A | 6.94 | 7 | 7 | 9 | 8 | 6 | 5 | 5.8 | 15.400 |
+| 41 | ACG | Gỗ & Nội | A | 6.90 | 7 | 7 | 7 | 8 | 5 | 7 | 10.4 | 35.000 |
+| 42 | VHM | Bất động | A | 6.89 | 8 | 7 | 7 | 6 | 6 | 6 | 9.5 | 95.000 |
+| 43 | SHS | Chứng kh | A | 6.86 | 7 | 7 | 6 | 7 | 7 | 7 | 13.1 | 18.400 |
+| 44 | HAX | Ô tô | A | 6.85 | 10 | 7 | 1 | 8 | 6 | 5 | 209.4 | 10.700 |
+| 45 | TCH | Bất động | A | 6.84 | 9 | 5 | 2 | 8 | 3 | 10 | 33.5 | 13.800 |
+| 46 | REE | Đa ngành | A | 6.82 | 7 | 7 | 6 | 6 | 8 | 7 | 13.6 | 62.000 |
+| 47 | HAH | Vận tải  | A | 6.82 | 6 | 7 | 8 | 3 | 9 | 8 | 8.8 | 63.000 |
+| 48 | VRE | Bất động | A | 6.81 | 5 | 7 | 7 | 7 | 5 | 9 | 9.5 | 26.250 |
+| 49 | DPG | Xây dựng | A | 6.81 | 8 | 6 | 5 | 5 | 8 | 7 | 14.2 | 43.500 |
+| 50 | DHC | Bao bì - | A | 6.80 | 5 | 7 | 8 | 6 | 8 | 9 | 8.9 | 36.500 |
+| 51 | KDH | Bất động | A | 6.78 | 7 | 7 | 2 | 6 | 6 | 10 | 28.4 | 25.700 |
+| 52 | VGS | Thép | A | 6.77 | 6 | 6 | 9 | 7 | 6 | 7 | 7.4 | 25.700 |
+| 53 | HCM | Chứng kh | A | 6.75 | 7 | 7 | 4 | 5 | 8 | 8 | 16.8 | 23.350 |
+| 54 | IDC | Bất động | A | 6.70 | 6 | 8 | 8 | 3 | 8 | 7 | 8.8 | 43.300 |
+| 55 | VHC | Thủy sản | A | 6.69 | 6 | 7 | 7 | 7 | 8 | 7 | 10.0 | 59.200 |
+| 56 | TNG | Dệt may | A | 6.68 | 7 | 7 | 9 | 6 | 6 | 5 | 8.0 | 24.400 |
+| 57 | CSM | Cao su - | A | 6.67 | 8 | 6 | 3 | 9 | 6 | 7 | 26.4 | 12.350 |
+| 58 | NTC | Bất động | A | 6.66 | 6 | 7 | 7 | 3 | 7 | 9 | 10.1 | 149.000 |
+| 59 | NTP | Nhựa | A | 6.65 | 7 | 7 | 7 | 3 | 7 | 7 | 10.8 | 62.200 |
+| 60 | LCG | Xây dựng | A | 6.61 | 7 | 5 | 5 | 9 | 6 | 7 | 13.6 | 9.880 |
+| 61 | QTP | Điện | A | 6.60 | 5 | 5 | 10 | 9 | 8 | 7 | 5.7 | 12.700 |
+| 62 | MWG | Bán lẻ | A | 6.60 | 7 | 7 | 4 | 2 | 7 | 9 | 17.8 | 82.700 |
+| 63 | MSB | Ngân hàn | A | 6.58 | 6 | 6 | 9 | 9 | 4 | 6 | 6.4 | 11.600 |
+| 64 | IDI | Thủy sản | A | 6.56 | 7 | 7 | 5 | 10 | 7 | 5 | 15.1 | 7.060 |
+| 65 | NKG | Thép | A | 6.55 | 8 | 7 | 2 | 9 | 6 | 6 | 31.8 | 14.500 |
+| 66 | FPT | CNTT | A | 6.55 | 7 | 8 | 5 | 2 | 3 | 9 | 15.3 | 81.600 |
+| 67 | LHG | Bất động | A | 6.53 | 2 | 7 | 10 | 9 | 7 | 9 | 5.0 | 28.800 |
+| 68 | SIP | Bất động | A | 6.52 | 6 | 7 | 7 | 3 | 7 | 8 | 10.4 | 58.300 |
+| 69 | DRC | Cao su - | A | 6.52 | 7 | 6 | 3 | 8 | 8 | 7 | 19.9 | 15.500 |
+| 70 | MIG | Bảo hiểm | A | 6.52 | 7 | 7 | 6 | 6 | 7 | 5 | 11.7 | 17.650 |
+| 71 | PHR | Cao su | A | 6.52 | 7 | 7 | 4 | 4 | 8 | 7 | 16.4 | 61.200 |
+| 72 | BMP | Vật liệu | B | 6.48 | 7 | 7 | 7 | 2 | 6 | 7 | 10.1 | 151.000 |
+| 73 | EIB | Ngân hàn | B | 6.47 | 9 | 7 | 2 | 6 | 7 | 5 | 36.6 | 22.050 |
+| 74 | HVN | Hàng khô | B | 6.47 | 6 | 6 | 8 | 1 | 4 | 10 | 8.4 | 24.350 |
+| 75 | HSG | Thép | B | 6.46 | 8 | 7 | 5 | 9 | 5 | 4 | 14.8 | 14.800 |
+| 76 | BID | Ngân hàn | B | 6.44 | 6 | 7 | 7 | 5 | 7 | 7 | 10.4 | 43.550 |
+| 77 | PDR | Bất động | B | 6.43 | 7 | 6 | 2 | 7 | 3 | 10 | 29.5 | 15.600 |
+| 78 | SCS | Logistic | B | 6.42 | 6 | 6 | 9 | 2 | 8 | 7 | 7.6 | 55.100 |
+| 79 | VGC | VLXD - B | B | 6.39 | 6 | 6 | 5 | 3 | 6 | 10 | 15.1 | 46.000 |
+| 80 | PTB | Gỗ - Đa  | B | 6.39 | 6 | 6 | 9 | 7 | 9 | 4 | 7.1 | 51.600 |
+| 81 | VND | Chứng kh | B | 6.36 | 7 | 7 | 5 | 7 | 7 | 5 | 14.2 | 18.150 |
+| 82 | EVF | Tài chín | B | 6.35 | 6 | 6 | 6 | 9 | 9 | 5 | 11.4 | 13.600 |
+| 83 | VCB | Ngân hàn | B | 6.34 | 6 | 7 | 5 | 4 | 7 | 8 | 14.8 | 61.600 |
+| 84 | GEX | Đa ngành | B | 6.33 | 6 | 7 | 3 | 5 | 6 | 9 | 22.0 | 35.600 |
+| 85 | TCM | Dệt may | B | 6.32 | 5 | 6 | 7 | 8 | 6 | 8 | 10.8 | 25.500 |
+| 86 | PNJ | Bán lẻ - | B | 6.30 | 6 | 7 | 5 | 2 | 7 | 8 | 13.9 | 114.500 |
+| 87 | HDC | Bất động | B | 6.29 | 3 | 7 | 10 | 7 | 3 | 10 | 5.8 | 18.600 |
+| 88 | DGW | Bán lẻ - | B | 6.27 | 7 | 7 | 4 | 2 | 7 | 8 | 18.4 | 44.750 |
+| 89 | SZC | Bất động | B | 6.27 | 5 | 7 | 4 | 5 | 6 | 9 | 16.4 | 30.400 |
+| 90 | GMD | Cảng biể | B | 6.26 | 6 | 8 | 3 | 3 | 9 | 7 | 19.4 | 78.000 |
+| 91 | HHS | Ô tô - B | B | 6.26 | 5 | 6 | 10 | 10 | 5 | 5 | 1.2 | 10.550 |
+| 92 | TRC | Cao su | B | 6.22 | 5 | 5 | 8 | 8 | 7 | 7 | 8.6 | 75.900 |
+| 93 | MSN | Đa ngành | B | 6.19 | 6 | 7 | 2 | 2 | 6 | 10 | 27.8 | 73.300 |
+| 94 | PVS | Dầu khí  | B | 6.15 | 7 | 7 | 5 | 5 | 5 | 6 | 14.3 | 51.000 |
+| 95 | PAN | Nông ngh | B | 6.11 | 6 | 6 | 7 | 7 | 8 | 5 | 10.5 | 33.600 |
+| 96 | ITC | Bất động | B | 6.11 | 5 | 5 | 3 | 10 | 3 | 10 | 20.4 | 11.350 |
+| 97 | VCI | Chứng kh | B | 6.11 | 7 | 7 | 3 | 5 | 8 | 6 | 21.9 | 38.000 |
+| 98 | SSI | Chứng kh | B | 6.09 | 7 | 8 | 4 | 4 | 8 | 4 | 16.7 | 31.500 |
+| 99 | BCM | Bất động | B | 6.08 | 6 | 7 | 4 | 3 | 5 | 9 | 17.5 | 58.600 |
+| 100 | SAB | Thực phẩ | B | 6.07 | 7 | 5 | 6 | 3 | 6 | 8 | 13.2 | 45.600 |
+| 101 | CII | Hạ tầng | B | 6.07 | 5 | 7 | 1 | 8 | 4 | 10 | 74.2 | 16.250 |
+| 102 | FRT | Bán lẻ | B | 6.07 | 7 | 7 | 2 | 1 | 8 | 8 | 34.1 | 150.600 |
+| 103 | STB | Ngân hàn | B | 6.07 | 8 | 7 | 3 | 4 | 8 | 4 | 20.6 | 63.800 |
+| 104 | VIP | Cảng biể | B | 6.06 | 5 | 5 | 7 | 10 | 8 | 6 | 10.4 | 12.900 |
+| 105 | MBS | Chứng kh | B | 6.03 | 7 | 7 | 5 | 3 | 7 | 5 | 15.1 | 27.000 |
+| 106 | HDG | Bất động | B | 6.02 | 5 | 6 | 5 | 6 | 7 | 8 | 14.8 | 27.850 |
+| 107 | FMC | Thủy sản | B | 6.01 | 4 | 6 | 9 | 8 | 9 | 5 | 7.3 | 40.700 |
+| 108 | BAF | Nông ngh | B | 6.00 | 8 | 8 | 1 | 3 | 8 | 5 | 108.7 | 37.100 |
+| 109 | HTG | Năng lượ | B | 5.98 | 5 | 5 | 10 | 6 | 8 | 5 | 5.1 | 44.500 |
+| 110 | DPM | Hóa chất | B | 5.96 | 8 | 7 | 4 | 5 | 6 | 4 | 19.3 | 31.150 |
+| 111 | SSB | Ngân hàn | B | 5.94 | 5 | 6 | 8 | 8 | 7 | 5 | 8.8 | 17.000 |
+| 112 | LAS | Hóa chất | B | 5.91 | 6 | 5 | 6 | 6 | 9 | 5 | 13.0 | 19.200 |
+| 113 | VTP | Logistic | B | 5.85 | 7 | 7 | 2 | 1 | 6 | 7 | 30.3 | 97.600 |
+| 114 | VNM | Thực phẩ | B | 5.85 | 6 | 6 | 5 | 2 | 6 | 8 | 14.0 | 62.400 |
+| 115 | CTR | Viễn thô | B | 5.83 | 6 | 7 | 4 | 1 | 6 | 7 | 16.6 | 84.500 |
+| 116 | BSI | Chứng kh | B | 5.81 | 7 | 6 | 3 | 5 | 7 | 5 | 19.5 | 37.800 |
+| 117 | C4G | Xây dựng | B | 5.81 | 6 | 6 | 2 | 10 | 6 | 6 | 27.1 | 7.500 |
+| 118 | DPR | Cao su | B | 5.78 | 4 | 6 | 6 | 6 | 9 | 6 | 11.9 | 42.850 |
+| 119 | VCS | Đá nhân  | B | 5.74 | 5 | 6 | 7 | 7 | 6 | 5 | 9.9 | 42.400 |
+| 120 | LPB | Ngân hàn | B | 5.67 | 7 | 7 | 6 | 3 | 7 | 3 | 11.2 | 42.250 |
+| 121 | VSC | Cảng biể | B | 5.64 | 6 | 6 | 2 | 5 | 9 | 6 | 28.1 | 24.350 |
+| 122 | DSE | Khác | B | 5.63 | 7 | 6 | 2 | 5 | 8 | 5 | 31.2 | 24.300 |
+| 123 | TLG | Logistic | B | 5.58 | 5 | 5 | 6 | 4 | 8 | 6 | 11.4 | 53.600 |
+| 124 | BVB | Ngân hàn | B | 5.58 | 5 | 5 | 3 | 8 | 5 | 8 | 21.1 | 12.700 |
+| 125 | NVL | Bất động | B | 5.57 | 5 | 6 | 6 | 10 | 3 | 5 | 12.9 | 11.250 |
+| 126 | ND2 | Điện | B | 5.54 | 5 | 5 | 8 | 5 | 7 | 5 | 8.3 | 0 |
+| 127 | CMG | CNTT | B | 5.52 | 6 | 6 | 4 | 4 | 4 | 7 | 18.7 | 31.400 |
+| 128 | PPC | Điện | C | 5.44 | 5 | 4 | 4 | 9 | 8 | 6 | 19.4 | 10.200 |
+| 129 | CHP | Điện | C | 5.42 | 5 | 6 | 7 | 4 | 8 | 4 | 9.9 | 28.900 |
+| 130 | MSR | Khoáng s | C | 5.40 | 10 | 8 | 1 | 2 | 4 | 1 | 4403.6 | 46.200 |
+| 131 | CTS | Chứng kh | C | 5.35 | 5 | 6 | 6 | 3 | 7 | 5 | 11.8 | 30.500 |
+| 132 | KDC | Thực phẩ | C | 5.30 | 7 | 5 | 2 | 4 | 6 | 5 | 27.9 | 50.300 |
+| 133 | MML | Thực phẩ | C | 5.30 | 6 | 6 | 3 | 3 | 6 | 6 | 21.0 | 33.500 |
+| 134 | VIC | Đa ngành | C | 5.28 | 7 | 8 | 1 | 1 | 4 | 5 | 94.8 | 156.500 |
+| 135 | GEG | Điện - N | C | 5.27 | 1 | 6 | 8 | 8 | 8 | 7 | 9.1 | 15.350 |
+| 136 | FOX | Bán lẻ I | C | 5.25 | 6 | 6 | 5 | 1 | 7 | 5 | 15.9 | 74.500 |
+| 137 | SJS | Bất động | C | 5.24 | 8 | 5 | 1 | 1 | 6 | 5 | 43.1 | 50.900 |
+| 138 | PVD | Dầu khí  | C | 5.24 | 6 | 8 | 3 | 7 | 3 | 3 | 22.6 | 42.300 |
+| 139 | DBD | Dược phẩ | C | 5.24 | 5 | 5 | 4 | 2 | 8 | 7 | 17.2 | 53.400 |
+| 140 | VJC | Hàng khô | C | 5.22 | 7 | 7 | 1 | 2 | 5 | 5 | 42.0 | 156.400 |
+| 141 | CSV | Hóa chất | C | 5.17 | 5 | 5 | 4 | 4 | 8 | 6 | 16.7 | 29.900 |
+| 142 | FTS | Chứng kh | C | 5.16 | 6 | 6 | 2 | 3 | 7 | 5 | 27.5 | 29.800 |
+| 143 | GAS | Dầu khí | C | 5.14 | 6 | 7 | 3 | 1 | 4 | 6 | 26.0 | 112.100 |
+| 144 | VPI | Bất động | C | 5.12 | 7 | 5 | 1 | 2 | 8 | 5 | 47.1 | 57.200 |
+| 145 | ACV | Hàng khô | C | 5.09 | 2 | 8 | 4 | 3 | 6 | 8 | 17.0 | 51.200 |
+| 146 | VIX | Chứng kh | C | 5.01 | 3 | 5 | 10 | 6 | 4 | 5 | 5.8 | 17.650 |
+| 147 | DIG | Bất động | C | 5.01 | 4 | 6 | 5 | 8 | 2 | 5 | 13.9 | 13.550 |
+| 148 | SAM | Đa ngành | C | 4.96 | 5 | 5 | 3 | 10 | 3 | 5 | 26.9 | 6.480 |
+| 149 | VEA | Ô tô | C | 4.93 | 5 | 4 | 9 | 5 | 7 | 2 | 6.3 | 34.100 |
+| 150 | MCH | Thực phẩ | C | 4.93 | 6 | 7 | 2 | 1 | 5 | 4 | 27.2 | 142.100 |
+| 151 | IMP | Dược phẩ | C | 4.91 | 5 | 6 | 3 | 2 | 7 | 5 | 23.9 | 53.900 |
+| 152 | GVR | Cao su | C | 4.91 | 6 | 7 | 2 | 2 | 5 | 4 | 28.8 | 37.750 |
+| 153 | DVP | Cảng biể | C | 4.89 | 3 | 5 | 8 | 4 | 7 | 5 | 8.4 | 70.500 |
+| 154 | CEO | Bất động | C | 4.76 | 6 | 5 | 1 | 6 | 3 | 5 | 52.7 | 16.100 |
+| 155 | BVH | Bảo hiểm | C | 4.76 | 6 | 6 | 4 | 4 | 6 | 2 | 19.0 | 76.600 |
+| 156 | DCM | Hóa chất | C | 4.75 | 5 | 5 | 6 | 3 | 5 | 4 | 12.9 | 49.500 |
+| 157 | HHP | Điện | C | 4.72 | 5 | 5 | 3 | 7 | 6 | 4 | 23.4 | 13.500 |
+| 158 | PVI | Bảo hiểm | C | 4.71 | 4 | 6 | 4 | 3 | 6 | 5 | 17.7 | 83.000 |
+| 159 | TNH | Y tế | C | 4.56 | 4 | 5 | 1 | 8 | 4 | 6 | -19.9 | 11.400 |
+| 160 | GEE | Thiết bị | D | 4.45 | 5 | 5 | 4 | 1 | 4 | 5 | 18.6 | 163.500 |
+| 161 | SBT | Thực phẩ | D | 4.42 | 5 | 5 | 3 | 5 | 7 | 3 | 26.4 | 23.000 |
+| 162 | PVT | Vận tải  | D | 4.30 | 5 | 6 | 6 | 6 | 1 | 1 | 13.0 | 30.700 |
+| 163 | KOS | Bất động | D | 4.09 | 5 | 5 | 1 | 2 | 3 | 5 | 418.3 | 36.200 |
+| 164 | BSR | Dầu khí | D | 3.99 | 5 | 5 | 2 | 2 | 1 | 5 | 34.4 | 37.050 |
+| 165 | PLC | Dầu khí | D | 3.99 | 3 | 4 | 1 | 4 | 9 | 5 | 193.0 | 30.000 |
+| 166 | PLX | Dầu khí  | D | 3.92 | 6 | 6 | 2 | 2 | 3 | 1 | 30.5 | 62.000 |
+| 167 | OIL | Dầu khí | D | 3.41 | 5 | 5 | 1 | 4 | 2 | 1 | 54.5 | 22.500 |
+| 168 | BFC | Vật liệu | D | 2.65 | 2 | 4 | 5 | 2 | 1 | 1 | 13.8 | 69.900 |
 
 ---
 
-## 8. Thống kê tổng quan
+## 9. Thống kê tổng quan
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
 | Tổng số cổ phiếu | 168 |
 | Có phân tích định tính | 168 |
-| Tier S | 9 |
-| Tier A | 48 |
-| Tier B | 66 |
-| Tier C | 38 |
-| Tier D | 7 |
-| Điểm trung bình | 6.10/10 |
-| P/E trung vị (loại outlier) | 13.8x |
-| Số CK có upside >20% | 42 |
-| Số CK dưới MA200 | 75 |
+| Tier S | 13 |
+| Tier A | 58 |
+| Tier B | 56 |
+| Tier C | 32 |
+| Tier D | 9 |
+| Điểm trung bình | 6.19/10 |
+| P/E trung vị (loại outlier) | 13.6x |
+| Số CK có upside >20% | 54 |
+| Số CK dưới MA200 | 89 |
 | Số ngành | 74 |
 
 ---
 
-## 9. Lưu ý & Giới hạn
+## 10. Lưu ý & Giới hạn
 
 - **Dữ liệu định tính** (triển vọng, động lực tăng trưởng, rủi ro) được tổng hợp từ báo cáo phân tích công khai của các CTCK (MBS, ACBS, VietCap, Shinhan, MASVN, FPTS...).
 - Cổ phiếu **chưa có phân tích định tính** sẽ nhận điểm mặc định 5/10 cho triển vọng → xếp hạng có thể thay đổi khi bổ sung dữ liệu.
@@ -1111,4 +1143,4 @@ Sau đó chạy lại: `python3 generate_report_vn.py`
 
 ---
 
-*Báo cáo tự động tạo ngày 04/03/2026 bởi `generate_report_vn.py`*
+*Báo cáo tự động tạo ngày 06/03/2026 bởi `generate_report_vn.py`*

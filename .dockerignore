@@ -1,0 +1,28 @@
+# Dependencies and envs
+venv/
+.venv/
+env/
+.env
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.git/
+.gitignore
+.DS_Store
+
+# Docs and tooling (not needed in image)
+*.md
+Makefile
+.cursor*
+.vscode/
+
+# Large or irrelevant dirs
+clone_vnstock/
+*.log
+htmlcov/
+.tox/
+.nox/
+dist/
+build/

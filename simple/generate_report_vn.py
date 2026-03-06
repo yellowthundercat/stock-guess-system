@@ -12,6 +12,9 @@ Scoring dimensions:
 import csv
 from datetime import date
 from dataclasses import dataclass, field
+from pathlib import Path
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
 
 
 @dataclass
@@ -29,6 +32,7 @@ class Stock:
     lowest_monthly_change: float
     delta_ma200: float
     predict_upside: float
+    return_1w: float
     return_1m: float
     return_3m: float
     return_6m: float
@@ -40,6 +44,10 @@ class Stock:
     growth_drivers: str = ""
     key_risks: str = ""
     has_qualitative: bool = False
+    # breakout signal
+    is_breakout: bool = False
+    consolidation_days: int = 0
+    volume_ratio: float = 0.0
     # scores
     pe_score: float = 0.0
     pb_score: float = 0.0
@@ -128,35 +136,71 @@ def score_pb_cross(pb: float, percentile: float | None) -> tuple[float, list[str
     return clamp(1.0 + percentile * 9.0), flags
 
 
-def score_momentum(r1m: float, r3m: float, r6m: float, rsi: float) -> float:
+def score_momentum(r1w: float, r1m: float, r3m: float, r6m: float, rsi: float) -> float:
     weighted_return = r1m * 0.5 + r3m * 0.3 + r6m * 0.2
+
+    # Return score: peaks at 10-20% weighted return.
+    # Extreme absolute strength (>30%) is penalized — academic research shows
+    # these stocks are prone to reversal and increase portfolio volatility.
     if weighted_return < -0.20:
         ret_score = 1.0
     elif weighted_return < -0.10:
-        ret_score = 2.0 + (weighted_return + 0.20) * 20.0
+        ret_score = 1.0 + (weighted_return + 0.20) * 20.0   # 1→3
     elif weighted_return < 0.0:
-        ret_score = 4.0 + (weighted_return + 0.10) * 20.0
+        ret_score = 3.0 + (weighted_return + 0.10) * 30.0   # 3→6
     elif weighted_return < 0.10:
-        ret_score = 6.0 + weighted_return * 20.0
-    elif weighted_return < 0.25:
-        ret_score = 8.0 + (weighted_return - 0.10) * 6.67
+        ret_score = 6.0 + weighted_return * 30.0             # 6→9
+    elif weighted_return < 0.20:
+        ret_score = 9.0 + (weighted_return - 0.10) * 5.0    # 9→9.5
+    elif weighted_return < 0.30:
+        ret_score = 9.5 - (weighted_return - 0.20) * 15.0   # 9.5→8
+    elif weighted_return < 0.50:
+        ret_score = 8.0 - (weighted_return - 0.30) * 20.0   # 8→4
     else:
-        ret_score = max(6.0, 9.0 - (weighted_return - 0.25) * 10.0)
+        ret_score = max(2.0, 4.0 - (weighted_return - 0.50) * 10.0)
 
+    # RSI score: sweet spot 40-60 (healthy uptrend entry zone).
+    # >70 overbought: steep penalty (reversal risk).
+    # >80 extreme: near-minimum score.
     if rsi < 20:
         rsi_score = 2.0
     elif rsi < 30:
-        rsi_score = 3.0 + (rsi - 20) * 0.2
-    elif rsi < 45:
-        rsi_score = 5.0 + (rsi - 30) * 0.1
-    elif rsi < 55:
-        rsi_score = 6.5
+        rsi_score = 2.0 + (rsi - 20) * 0.30                # 2→5
+    elif rsi < 40:
+        rsi_score = 5.0 + (rsi - 30) * 0.35                # 5→8.5
+    elif rsi < 60:
+        rsi_score = 8.5 + (rsi - 40) * 0.05                # 8.5→9.5
     elif rsi < 70:
-        rsi_score = 6.5 + (rsi - 55) * 0.1
+        rsi_score = 9.5 - (rsi - 60) * 0.30                # 9.5→6.5
+    elif rsi < 80:
+        rsi_score = 6.5 - (rsi - 70) * 0.45                # 6.5→2
     else:
-        rsi_score = max(4.0, 8.0 - (rsi - 70) * 0.15)
+        rsi_score = max(1.0, 2.0 - (rsi - 80) * 0.10)      # 2→1
 
-    return clamp(ret_score * 0.7 + rsi_score * 0.3)
+    base = ret_score * 0.55 + rsi_score * 0.45
+
+    # Cross-penalty: overbought RSI + extreme returns = overheated stock.
+    # Multiplicative reduction caps at 25%.
+    if rsi > 70 and weighted_return > 0.20:
+        overheat = (rsi - 70) / 30.0 * (weighted_return - 0.20) / 0.30
+        base *= (1.0 - min(0.25, overheat))
+
+    # Short-term spike penalty for FA safety:
+    # A stock that jumped >5% in one week is likely chasing territory.
+    # >8% in a week is a red flag — reduce score up to 30%.
+    if r1w > 0.1:
+        spike_penalty = min(0.30, (r1w - 0.1) * 3.0)
+        base *= (1.0 - spike_penalty)
+
+    # Overextension penalty: a stock already up >25% over 3M or 6M
+    # is not a good FA entry — you're buying at elevated levels even if
+    # the recent month was flat (consolidation at highs ≠ fresh opportunity).
+    max_medium_return = max(r3m, r6m)
+    if max_medium_return > 0.25:
+        extension_penalty = min(0.40, (max_medium_return - 0.25) * 2.0)
+        base *= (1.0 - extension_penalty)
+
+    return clamp(base)
 
 
 def score_upside(upside: float) -> tuple[float, list[str]]:
@@ -211,10 +255,14 @@ def load_quantitative(csv_path: str) -> list[Stock]:
                     lowest_monthly_change=_safe_float(row.get("Lowest Monthly Change", ""), 0.0),
                     delta_ma200=_safe_float(row.get("Delta MA 200", ""), 0.0),
                     predict_upside=_safe_float(row.get("Predict Upside", ""), -1.0),
+                    return_1w=_safe_float(row.get("Return 1W", ""), 0.0),
                     return_1m=_safe_float(row.get("Return 1M", ""), 0.0),
                     return_3m=_safe_float(row.get("Return 3M", ""), 0.0),
                     return_6m=_safe_float(row.get("Return 6M", ""), 0.0),
                     rsi_14=_safe_float(row.get("RSI 14", ""), 50.0),
+                    is_breakout=row.get("Breakout", "").strip().lower() == "true",
+                    consolidation_days=int(_safe_float(row.get("Consolidation Days", ""), 0)),
+                    volume_ratio=_safe_float(row.get("Volume Ratio", ""), 0.0),
                 ))
             except (ValueError, KeyError) as e:
                 print(f"  ⚠ Bỏ qua {ticker}: {e}")
@@ -268,13 +316,16 @@ def score_all(stocks: list[Stock]) -> list[Stock]:
         s.pb_score, f = score_pb_cross(s.pb, pb_pct.get(s.ticker))
         all_flags.extend(f)
 
-        s.momentum_score = score_momentum(s.return_1m, s.return_3m, s.return_6m, s.rsi_14)
+        s.momentum_score = score_momentum(s.return_1w, s.return_1m, s.return_3m, s.return_6m, s.rsi_14)
 
         s.upside_score, f = score_upside(s.predict_upside)
         all_flags.extend(f)
 
         s.outlook_1y_score = score_outlook(s.outlook_1y)
         s.outlook_3y_score = score_outlook(s.outlook_3y)
+
+        if s.is_breakout:
+            all_flags.append(f"Tích lũy breakout ({s.consolidation_days} ngày, vol {s.volume_ratio:.1f}x)")
 
         if not s.has_qualitative:
             all_flags.append("Chưa có phân tích định tính")
@@ -302,6 +353,7 @@ def write_csv(stocks: list[Stock], path: str):
         "Growth Drivers", "Key Risks",
         "Total Score", "Outlook 1Y", "Outlook 3Y",
         "PE Score", "PB Score", "Momentum Score", "Upside Score",
+        "Breakout", "Consolidation Days", "Volume Ratio",
     ]
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -321,6 +373,9 @@ def write_csv(stocks: list[Stock], path: str):
                 "PB Score": f"{s.pb_score:.1f}",
                 "Momentum Score": f"{s.momentum_score:.1f}",
                 "Upside Score": f"{s.upside_score:.1f}",
+                "Breakout": s.is_breakout,
+                "Consolidation Days": s.consolidation_days if s.is_breakout else "",
+                "Volume Ratio": f"{s.volume_ratio:.1f}" if s.is_breakout else "",
             })
 
 
@@ -448,8 +503,29 @@ def write_markdown(stocks: list[Stock], path: str):
         w("---")
         w("")
 
-    # ── 4. Bottom 10 ─────────────────────────────────────────────────────
-    w("## 4. Bottom 10 — kém hấp dẫn nhất")
+    # ── 4. Breakout signals ──────────────────────────────────────────────
+    breakout_stocks = [s for s in stocks if s.is_breakout and s.tier in ("S", "A", "B")]
+    w("## 4. Tín hiệu Tích lũy — Breakout")
+    w("")
+    w("Cổ phiếu **Tier S/A/B** đang bứt phá sau giai đoạn tích lũy dài (≥30 ngày, biên độ <15%, volume tăng ≥1.5x).")
+    w("")
+    if not breakout_stocks:
+        w("*Hiện tại không có tín hiệu breakout nào trong nhóm S/A/B.*")
+    else:
+        w("| # | Mã | Ngành | Tier | Tổng | Tích lũy | Vol Ratio | RSI | Giá (VND) |")
+        w("|---|-----|-------|------|------|----------|-----------|-----|-----------|")
+        for i, s in enumerate(breakout_stocks, 1):
+            p = f"{int(s.current_price):,}".replace(",", ".")
+            sec = s.sector[:10] if s.sector else "—"
+            w(f"| {i} | **{s.ticker}** | {sec} | {s.tier} | {s.total_score:.2f} "
+              f"| {s.consolidation_days} ngày | {s.volume_ratio:.1f}x "
+              f"| {s.rsi_14:.0f} | {p} |")
+    w("")
+    w("---")
+    w("")
+
+    # ── 5. Bottom 10 ─────────────────────────────────────────────────────
+    w("## 5. Bottom 10 — kém hấp dẫn nhất")
     w("")
     w("| # | Mã | Ngành | Tier | Tổng | P/E | Giá | ΔMA200 | Ghi chú |")
     w("|---|-----|-------|------|------|-----|-----|--------|---------|")
@@ -465,7 +541,7 @@ def write_markdown(stocks: list[Stock], path: str):
     w("")
 
     # ── 5. Tier breakdown ────────────────────────────────────────────────
-    w("## 5. Phân nhóm theo Tier")
+    w("## 6. Phân nhóm theo Tier")
     w("")
     tier_labels = {
         "S": "Tier S — Hấp dẫn nhất",
@@ -488,7 +564,7 @@ def write_markdown(stocks: list[Stock], path: str):
     w("")
 
     # ── 6. Sector analysis ───────────────────────────────────────────────
-    w("## 6. Phân tích theo ngành")
+    w("## 7. Phân tích theo ngành")
     w("")
     sorted_sectors = sorted(sector_groups.items(),
                             key=lambda x: max(s.total_score for s in x[1]),
@@ -515,7 +591,7 @@ def write_markdown(stocks: list[Stock], path: str):
     w("")
 
     # ── 7. Full table ────────────────────────────────────────────────────
-    w("## 7. Bảng xếp hạng toàn bộ")
+    w("## 8. Bảng xếp hạng toàn bộ")
     w("")
     w("| # | Mã | Ngành | Tier | Tổng | TV1Y | TV3Y | PE | PB | ĐL | Up | P/E | Giá |")
     w("|---|-----|-------|------|------|------|------|----|----|----|----|-----|------|")
@@ -532,7 +608,7 @@ def write_markdown(stocks: list[Stock], path: str):
     w("")
 
     # ── 8. Stats ─────────────────────────────────────────────────────────
-    w("## 8. Thống kê tổng quan")
+    w("## 9. Thống kê tổng quan")
     w("")
     valid_pe = [s for s in stocks if 0 < s.pe < 200]
     avg_total = sum(s.total_score for s in stocks) / total
@@ -554,7 +630,7 @@ def write_markdown(stocks: list[Stock], path: str):
     w("")
 
     # ── 9. Disclaimer ────────────────────────────────────────────────────
-    w("## 9. Lưu ý & Giới hạn")
+    w("## 10. Lưu ý & Giới hạn")
     w("")
     w("- **Dữ liệu định tính** (triển vọng, động lực tăng trưởng, rủi ro) được tổng hợp từ báo cáo phân tích công khai của các CTCK (MBS, ACBS, VietCap, Shinhan, MASVN, FPTS...).")
     w("- Cổ phiếu **chưa có phân tích định tính** sẽ nhận điểm mặc định 5/10 cho triển vọng → xếp hạng có thể thay đổi khi bổ sung dữ liệu.")
@@ -584,10 +660,10 @@ def write_markdown(stocks: list[Stock], path: str):
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
-    quant_path = "data/companies_insight.csv"
-    qual_path  = "data/companies_qualitative.csv"
-    csv_out    = "data/stock_analysis_output_vn.csv"
-    md_out     = "docs/stock_analysis_report_vn.md"
+    quant_path = str(_SCRIPT_DIR / "data" / "companies_insight.csv")
+    qual_path  = str(_SCRIPT_DIR / "data" / "companies_qualitative.csv")
+    csv_out    = str(_SCRIPT_DIR / "data" / "stock_analysis_output_vn.csv")
+    md_out     = str(_SCRIPT_DIR / "docs" / "stock_analysis_report_vn.md")
 
     print(f"📖 Đọc dữ liệu định lượng: {quant_path}")
     stocks = load_quantitative(quant_path)
