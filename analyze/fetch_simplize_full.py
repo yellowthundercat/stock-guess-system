@@ -303,7 +303,9 @@ def update_qualitative_csv(all_results: list[dict]):
     rows = []
     with open(QUAL_CSV, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        fieldnames = reader.fieldnames
+        fieldnames = list(reader.fieldnames)
+        if "Target_Price" not in fieldnames:
+            fieldnames.append("Target_Price")
         for row in reader:
             ticker = row["Ticker"]
             if ticker in tp_map and tp_map[ticker] > 0:

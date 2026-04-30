@@ -1,5 +1,5 @@
 # Core (simple/main.py + attribute_finder + generate_report_vn)
-vnstock==3.5.0
+vnstock>=4.0.0
 pandas
 pandas_ta
 requests

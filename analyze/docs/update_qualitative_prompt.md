@@ -1,5 +1,13 @@
 Bạn là chuyên viên phân tích tài chính chứng khoán Việt Nam.
 
+## Model khuyến nghị
+
+**Claude Sonnet 4.6** (`claude-sonnet-4-6`) — balance giữa quality và cost cho task lặp lại trên 168 mã.
+
+- Cost ước tính: ~$5-15/lần chạy (4 batch × ~250K tokens input + ~30K output)
+- Alternative rẻ hơn: Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) — chấp nhận sai sót cao hơn
+- Alternative chất lượng cao hơn: Claude Opus 4.7 (`claude-opus-4-7`) — chỉ dùng khi review kỹ những quý quan trọng
+
 ## Mục tiêu
 
 Cập nhật file `../data/companies_qualitative.csv` với dữ liệu mới nhất từ các báo cáo phân tích công khai trong vòng 12 tháng gần nhất.
@@ -128,6 +136,21 @@ python3 generate_report_vn.py
 
 **Key_Risks:** Liệt kê 2-4 rủi ro chính, ngăn cách bởi dấu `;`
 
+**Lynch_Override (optional):** Override Lynch category nếu rule-based phân loại sai. Giá trị: `Fast | Stalwart | Slow | Cyclical | Turnaround | Asset`. Để trống nếu rule-based đúng. Lý do override ghi vào `Lynch_Reason`.
+
+Ví dụ override hợp lý:
+- DN có quỹ đất ngầm rất lớn vs market cap → Asset (dù P/B chưa <1)
+- DN đang tái cấu trúc với CEO mới, chưa thấy growth nhưng có catalyst → Turnaround
+- DN cyclical nhưng đang ở đầu chu kỳ phục hồi mạnh → vẫn Cyclical, ghi rõ "Cycle: Trough" trong Lynch_Reason
+
+**Cycle_Position (chỉ với Cyclical):** Vị trí trong chu kỳ ngành. Giá trị: `Trough | Early | Mid | Late | Peak`. Dùng để cảnh báo người đầu tư:
+- DN ở `Peak`: P/E thấp + biên LN cao + đơn hàng tồn kho dày → cẩn thận đảo chiều
+- DN ở `Trough`: P/E cao (hoặc lỗ) + biên LN thấp + tồn kho cạn → cơ hội đáy chu kỳ
+
+**EPS_Forecast_2026 (VND, optional):** Dự phóng EPS 2026 từ báo cáo CTCK. Lấy consensus (trung bình) nếu nhiều báo cáo, hoặc EPS dự phóng từ báo cáo mới nhất. Để trống nếu không có dữ liệu cụ thể.
+
+**EPS_Growth_Forecast_Pct (optional):** % tăng trưởng EPS dự phóng 2026 so với 2025. Cung cấp con số có thể tính toán PEG từ data này.
+
 ## Quy tắc quan trọng
 
 - Chỉ sử dụng dữ liệu công khai
@@ -169,11 +192,20 @@ stock-guess-system/
 
 ## Ví dụ output CSV
 
+Format hiện tại (giữ tương thích ngược):
 ```
-CTD,Xây dựng,9,7,135200,Backlog kỷ lục 51.600 tỷ; LN +54-61% YoY; biên LN cải thiện 3.95%; BĐS phục hồi,Biên lợi nhuận mỏng; rủi ro dự án; phụ thuộc chu kỳ BĐS
-ACB,Ngân hàng,4,7,29800,Tổng tài sản vượt 1 triệu tỷ; tín dụng +16%; CASA cải thiện; cổ tức 25%,Chi phí dự phòng tăng gấp đôi; LN 2025 giảm 7%; NIM thu hẹp; rủi ro nợ xấu BĐS
-FPT,CNTT,7,8,165000,AI và chuyển đổi số; mở rộng IT Services Nhật Mỹ EU; LN +20-25% dự phóng,Chi tiêu CNTT yếu ngắn hạn; thuế quan Mỹ; cạnh tranh từ Ấn Độ
-ABB,Ngân hàng,5,5,0,,
+Ticker,Sector,Outlook_1Y,Outlook_3Y,Growth_Drivers,Key_Risks
+CTD,Xây dựng,9,7,Backlog kỷ lục 51.600 tỷ; LN +54-61% YoY; biên LN cải thiện 3.95%; BĐS phục hồi,Biên lợi nhuận mỏng; rủi ro dự án; phụ thuộc chu kỳ BĐS
+ACB,Ngân hàng,4,7,Tổng tài sản vượt 1 triệu tỷ; tín dụng +16%; CASA cải thiện; cổ tức 25%,Chi phí dự phòng tăng gấp đôi; LN 2025 giảm 7%; NIM thu hẹp; rủi ro nợ xấu BĐS
+FPT,CNTT,7,8,AI và chuyển đổi số; mở rộng IT Services Nhật Mỹ EU; LN +20-25% dự phóng,Chi tiêu CNTT yếu ngắn hạn; thuế quan Mỹ; cạnh tranh từ Ấn Độ
+ABB,Ngân hàng,5,5,,
+```
+
+Format mở rộng (khi đã có Lynch_Override, Cycle_Position, EPS forecast):
+```
+Ticker,Sector,Outlook_1Y,Outlook_3Y,Growth_Drivers,Key_Risks,Lynch_Override,Lynch_Reason,Cycle_Position,EPS_Forecast_2026,EPS_Growth_Forecast_Pct
+HPG,Thép,7,7,Sản lượng +12%; biên LNG cải thiện theo chu kỳ; xuất khẩu phục hồi,Giá thép TQ cạnh tranh; biên mỏng; tồn kho cao,Cyclical,,Late,3500,15
+BSR,Lọc dầu,4,5,Crack spread phục hồi 2026; nâng cấp NMLD,Giá dầu yếu; cạnh tranh khu vực,Cyclical,Đang ở đáy chu kỳ crack spread,Trough,1800,180
 ```
 
 ## Phạm vi cập nhật

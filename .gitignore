@@ -163,7 +163,29 @@ cython_debug/
 .DS_Store
 .vscode/settings.json
 temp.txt
+
+# ── Stock Guess System ──────────────────────────────────────────────────────
+# Caches — regenerated automatically; see `make clean-cache`
+# (.cache = daily quant, .cache_fundamental = weekly fundamentals,
+#  .cache_simplize = Simplize summary 1-day TTL)
+simple/data/
+analyze/data/
+
+# Regenerated outputs (rebuilt from cache + scripts)
+data/companies_insight.csv
+data/companies_fundamental.csv
+data/companies_lynch.csv
+data/stock_analysis_output_vn.csv
+data/snapshots/
+
+# Generated reports
+simple/docs/stock_analysis_report_vn.md
+
+# Legacy / one-off
 simple/companies_insight.csv
 simple/signals.csv
-simple/data/
-analyze/data/reports/
+
+# NOTE: kept in git (source of truth):
+#   simple/companies.json             — universe, rebuilt quarterly
+#   data/companies_qualitative.csv    — AI-curated outlook + Lynch overrides
+#   analyze/docs/*.md                 — AI prompt files

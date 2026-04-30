@@ -2,6 +2,7 @@ import datetime
 import json
 import os
 import random
+import re
 import time
 import requests
 from attribute_finder.constant import *
@@ -42,6 +43,15 @@ if hasattr(client.ProxyConfig, "model_rebuild"):
     client.ProxyConfig.model_rebuild()
 else:
     client.ProxyConfig.update_forward_refs()
+
+# vnstock 4.x split APIs into vnstock.api.* — import lazily to avoid breaking when
+# only legacy endpoints are needed.
+try:
+    from vnstock.api.financial import Finance as _Finance40
+    from vnstock.api.company import Company as _Company40
+except Exception:
+    _Finance40 = None
+    _Company40 = None
 
 from datetime import date
 import pandas as pd
@@ -125,10 +135,57 @@ def _apply_proxy_for_vnstock():
 
 _simplize_summary_cache: dict[str, dict] = {}
 
+# Disk cache for Simplize summary — shared across processes (daily fetch + weekly
+# fundamentals fetch + quarterly universe rebuild all hit /api/company/summary).
+# Summary contains live price + 10D volume, so TTL = 1 day is appropriate.
+_SIMPLIZE_DISK_CACHE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    'simple', 'data', '.cache_simplize',
+)
+_SIMPLIZE_DISK_TTL_SECONDS = 86_400  # 1 day
+
+
+def _simplize_disk_path(symbol: str) -> str:
+    return os.path.join(_SIMPLIZE_DISK_CACHE, f'{symbol}.json')
+
+
+def _load_simplize_disk(symbol: str) -> dict | None:
+    p = _simplize_disk_path(symbol)
+    if not os.path.exists(p):
+        return None
+    if (time.time() - os.path.getmtime(p)) > _SIMPLIZE_DISK_TTL_SECONDS:
+        return None
+    try:
+        import json as _json
+        with open(p, 'r') as f:
+            return _json.load(f)
+    except Exception:
+        return None
+
+
+def _save_simplize_disk(symbol: str, data: dict):
+    try:
+        import json as _json
+        os.makedirs(_SIMPLIZE_DISK_CACHE, exist_ok=True)
+        p = _simplize_disk_path(symbol)
+        tmp = p + '.tmp'
+        with open(tmp, 'w') as f:
+            _json.dump(data, f, default=str)
+        os.replace(tmp, p)
+    except Exception as e:
+        logger.error(f'_save_simplize_disk {symbol} failed: {e}')
+
 
 def _get_simplize_summary(symbol: str) -> dict:
+    # 1. In-memory cache (fastest, per-process)
     if symbol in _simplize_summary_cache:
         return _simplize_summary_cache[symbol]
+    # 2. Disk cache (shared across processes, TTL 1 day)
+    cached = _load_simplize_disk(symbol)
+    if cached is not None:
+        _simplize_summary_cache[symbol] = cached
+        return cached
+    # 3. Network
     resp = requests.get(
         f"{SIMPLIZE_SUMMARY_URL}/{symbol}",
         headers=_SIMPLIZE_HEADERS,
@@ -138,6 +195,7 @@ def _get_simplize_summary(symbol: str) -> dict:
     resp.raise_for_status()
     data = resp.json().get('data') or {}
     _simplize_summary_cache[symbol] = data
+    _save_simplize_disk(symbol, data)
     return data
 
 def retry(func):
@@ -186,10 +244,35 @@ def get_company_average_volume(symbol: str) -> float:
     vol = float(data.get('volume10dAvg') or 0)
     price = float(data.get('priceClose') or 0)
     return (vol * price) / 1_000_000
-    
+
+
+def get_company_free_float(symbol: str) -> float:
+    """Free float % from Simplize summary. Returns 0 if missing."""
+    data = _get_simplize_summary(symbol)
+    return float(data.get('freeFloatRate') or 0)
+
+
 @retry
-def get_company_list(min_equity: float, min_volume: float) -> list[str]:
+def get_company_list(
+    min_equity: float = 1000,
+    min_volume: float = 100,
+    min_free_float: float = 2.0,
+) -> list[str]:
+    """
+    Build the tradeable universe by filtering all listed symbols.
+
+    Defaults tuned for ~1B VND portfolio, 1-2 year horizon:
+      - min_equity:     1000 tỷ VND book equity (skip micro-caps)
+      - min_volume:     100 triệu VND/day (10-day avg trading value)
+      - min_free_float: 2% (skip locked-up state-owned companies)
+
+    Tune callers' params to match portfolio size:
+      - 100M-500M portfolio:  min_volume=50,  min_free_float=1
+      - 1B portfolio:         min_volume=100, min_free_float=2  (default)
+      - >5B portfolio:        min_volume=500, min_free_float=5
+    """
     result = []
+    skipped = {'equity': 0, 'volume': 0, 'free_float': 0, 'error': 0}
     api = _get_kbs_stock_api()
     companies = api.listing.all_symbols()
     for _, row in companies.iterrows():
@@ -197,18 +280,39 @@ def get_company_list(min_equity: float, min_volume: float) -> list[str]:
         try:
             equity = get_company_equity(symbol)
             if equity < min_equity:
+                skipped['equity'] += 1
                 continue
             average_volume = get_company_average_volume(symbol)
             if average_volume < min_volume:
+                skipped['volume'] += 1
+                continue
+            free_float = get_company_free_float(symbol)
+            if free_float < min_free_float:
+                skipped['free_float'] += 1
                 continue
         except Exception as e:
             logger.error(f"cannot load company {symbol} ", e)
+            skipped['error'] += 1
             continue
-        print(symbol, equity, average_volume)
-            
+        print(f'{symbol}  equity={equity:.0f}B  vol={average_volume:.0f}M/d  ff={free_float:.1f}%')
         result.append(symbol)
 
+    print(f'\nUniverse: {len(result)} stocks. Skipped: '
+          f"equity={skipped['equity']}, volume={skipped['volume']}, "
+          f"free_float={skipped['free_float']}, error={skipped['error']}")
     return result
+
+# VN stock tickers: 3 chars (most), occasionally 4 (e.g. SHB1, MSH).
+# Funds also hold corporate bonds (CII425021, DSE125018) — filter those out.
+_STOCK_TICKER = re.compile(r'^[A-Z][A-Z0-9]{2,3}$')
+
+
+def _is_stock_ticker(symbol: str) -> bool:
+    """True if symbol looks like a VN stock (not bond/warrant/derivative)."""
+    if not isinstance(symbol, str):
+        return False
+    return bool(_STOCK_TICKER.match(symbol.strip()))
+
 
 # by fund and vn100
 @retry
@@ -220,7 +324,8 @@ def get_invested_companies() -> dict[str, int]:
         api = _get_kbs_stock_api()
         companies = list(api.listing.symbols_by_group('VN100'))
         for c in companies:
-            result[c] = 1
+            if _is_stock_ticker(c):
+                result[c] = 1
     except Exception as e:
         logger.error("get_invested_companies: VN100 load failed, skipping", e)
 
@@ -228,6 +333,7 @@ def get_invested_companies() -> dict[str, int]:
     fund_col = 'short_name' if hasattr(funds, 'columns') and 'short_name' in funds.columns else (funds.columns[0] if hasattr(funds, 'columns') else None)
     if fund_col is None:
         return result
+    skipped_non_stocks = set()
     for f in funds[fund_col]:
         try:
             top_companies = fund.details.top_holding(f)
@@ -237,7 +343,13 @@ def get_invested_companies() -> dict[str, int]:
         if 'stock_code' not in top_companies.columns:
             continue
         for c in top_companies['stock_code']:
+            if not _is_stock_ticker(c):
+                skipped_non_stocks.add(c)
+                continue
             result[c] = result.get(c, 0) + 1
+    if skipped_non_stocks:
+        logger.info(f'get_invested_companies: skipped {len(skipped_non_stocks)} non-stock '
+                    f'holdings (bonds/warrants): {sorted(skipped_non_stocks)[:5]}...')
     return result
 
 def _extract_pe_pb(ratio_df, source='KBS'):
@@ -497,3 +609,248 @@ def manual_load_quote(symbol: str, date_begin: datetime.datetime, date_end: date
                 continue
             raise
     raise ConnectionError(f"All sources rate-limited (429) for {symbol}")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Phase 1+2: Fundamentals + VN-specific overview
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Mapping from KBS Finance.ratio item_id → our column name. Only the ones we use.
+_KBS_RATIO_FIELDS = {
+    'roe_trailling':            'ROE_TTM',
+    'roa_trailling':            'ROA_TTM',
+    'gross_profit_margin':      'Gross_Margin',
+    'net_profit_margin':        'Net_Margin',
+    'ebitda_net_revenue':       'EBITDA_Margin',
+    'debt_to_equity':           'Debt_to_Equity',
+    'liabilities_to_assets':    'Liab_to_Assets',
+    'current_ratio':            'Current_Ratio',
+    'quick_ratio':              'Quick_Ratio',
+    'interest_coverage':        'Interest_Coverage',
+    'cash_return_to_assets':    'CFO_to_Assets',
+    'cash_return_on_equity':    'CFO_to_Equity',
+    'accrual_ratio_cf':         'CFO_to_Revenue',
+    'cash_to_income_2':         'CFO_to_Operating_Income',
+    'inventory_turnover':       'Inventory_Turnover',
+    'days_of_sales_outstanding':'Days_Sales_Outstanding',
+    'ev_ebitda':                'EV_EBITDA',
+    'beta':                     'Beta',
+    'dividend_yield':           'Dividend_Yield',
+    'trailing_eps':             'EPS_TTM',
+    'book_value_per_share_bvps':'BVPS',
+}
+
+# Growth metrics — KBS labels these differently (item_id is the metric being grown,
+# values are the % growth). We only pick the ones we need.
+_KBS_GROWTH_FIELDS = {
+    'net_revenue':                              'Revenue_Growth_TTM',
+    'profit_after_tax_for_shareholders_of_the_parent_company': 'NetProfit_Growth_TTM',
+    'profit_before_tax':                        'PBT_Growth_TTM',
+    'gross_profit':                             'GrossProfit_Growth_TTM',
+    'owners_equity':                            'Equity_Growth_TTM',
+    'liabilities':                              'Liabilities_Growth_TTM',
+}
+
+
+def _first_numeric(row, data_cols):
+    """Return the first non-NaN numeric value from a row across data_cols."""
+    for c in data_cols:
+        v = row.get(c)
+        if v is None:
+            continue
+        try:
+            f = float(v)
+            if pd.notna(f):
+                return f
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _extract_kbs_ratio_row(ratio_df, item_id):
+    """Find the latest value for a KBS ratio item_id."""
+    rows = ratio_df[ratio_df['item_id'] == item_id]
+    if rows.empty:
+        return None
+    data_cols = [c for c in ratio_df.columns if c not in ('item', 'item_id')]
+    # Data cols are ordered most-recent-first by KBS API
+    return _first_numeric(rows.iloc[0], data_cols)
+
+
+@retry
+def get_company_fundamentals(symbol: str) -> dict:
+    """
+    Pull fundamental ratios from KBS (preferred) and Simplize summary (fallback /
+    enrichment). Returns a flat dict ready to be turned into a CSV row.
+
+    All values are Python floats or None.
+    """
+    out = {'Company': symbol}
+
+    # 1. KBS Finance.ratio — most ratios
+    if _Finance40 is not None:
+        try:
+            fin = _Finance40(symbol=symbol, source='KBS', show_log=False)
+            ratio = fin.ratio(period='quarter', lang='en')
+            if ratio is not None and not ratio.empty:
+                for kbs_id, col_name in _KBS_RATIO_FIELDS.items():
+                    val = _extract_kbs_ratio_row(ratio, kbs_id)
+                    out[col_name] = val
+                for kbs_id, col_name in _KBS_GROWTH_FIELDS.items():
+                    val = _extract_kbs_ratio_row(ratio, kbs_id)
+                    out[col_name] = val
+        except Exception as e:
+            logger.error(f"get_company_fundamentals {symbol}: KBS ratio failed", e)
+
+    # 2. Simplize summary — quality scores + market cap + free float + recommend count
+    try:
+        s = _get_simplize_summary(symbol)
+        # Valuation snapshots — useful for stocks not in companies_insight.csv
+        # (i.e. extended universe but not in invested/extended dict)
+        out['P_E_Snapshot']         = float(s.get('peRatio') or 0) or None
+        out['P_B_Snapshot']         = float(s.get('pbRatio') or 0) or None
+        out['Price_Snapshot']       = float(s.get('priceClose') or 0) or None
+        out['Market_Cap']           = float(s.get('marketCap') or 0) or None
+        out['Free_Float_Pct']       = float(s.get('freeFloatRate') or 0) or None
+        out['Outstanding_Shares']   = float(s.get('outstandingSharesValue') or 0) or None
+        out['Sector_Simplize']      = s.get('bcEconomicSectorName')
+        out['Industry_Group']       = s.get('bcIndustryGroupCode')
+        out['Recommendation_Count'] = int(s.get('noOfRecommendations') or 0)
+        out['Quality_Score_SP']     = s.get('companyQuality')
+        out['Financial_Health_SP']  = s.get('financialHealthPoint')
+        out['Growth_Score_SP']      = s.get('growthPoint')
+        out['Valuation_Score_SP']   = s.get('valuationPoint')
+        out['Dividend_Score_SP']    = s.get('dividendPoint')
+        out['Performance_Score_SP'] = s.get('passPerformancePoint')
+        out['Risk_Level']           = s.get('overallRiskLevel')
+        out['TA_Signal_1d']         = s.get('taSignal1d')
+        # All percentage-style metrics stored in percent units (27 = 27%)
+        # Simplize returns growth/ROE/yield as % already — no division needed.
+        if not out.get('NetProfit_Growth_TTM'):
+            out['NetProfit_Growth_TTM'] = s.get('netIncomeLtmGrowth')
+        if not out.get('Revenue_Growth_TTM'):
+            out['Revenue_Growth_TTM'] = s.get('revenueLtmGrowth')
+        out['NetProfit_5Y_CAGR']  = s.get('netIncome5yGrowth')
+        out['Revenue_5Y_CAGR']    = s.get('revenue5yGrowth')
+        if not out.get('ROE_TTM'):
+            out['ROE_TTM'] = s.get('roe')
+        if not out.get('ROA_TTM'):
+            out['ROA_TTM'] = s.get('roa')
+        # KBS dividend_yield is unreliable (often 0.02 absolute) — prefer Simplize
+        sp_div = s.get('dividendYieldCurrent')
+        if sp_div is not None:
+            out['Dividend_Yield'] = sp_div
+        if not out.get('EV_EBITDA'):
+            out['EV_EBITDA'] = s.get('evEbitdaRatio')
+        if not out.get('Beta'):
+            out['Beta'] = s.get('beta5y')
+    except Exception as e:
+        logger.error(f"get_company_fundamentals {symbol}: Simplize summary failed", e)
+
+    return out
+
+
+@retry
+def get_company_overview(symbol: str) -> dict:
+    """
+    VN-specific market data from VCI Company.overview:
+      market_cap, foreign room, liquidity, sector, free float, target price.
+    """
+    out = {'Company': symbol}
+    if _Company40 is None:
+        return out
+    try:
+        co = _Company40(symbol=symbol, source='VCI', show_log=False)
+        ov = co.overview()
+        if ov is None or ov.empty:
+            return out
+        row = ov.iloc[0].to_dict()
+
+        out['Market_Cap_VCI']          = row.get('market_cap')
+        out['Issue_Share']             = row.get('issue_share')
+        out['Sector_VCI']              = row.get('sector')
+        out['ICB_Code_L2']             = row.get('icb_code_lv2')
+        out['ICB_Code_L4']             = row.get('icb_code_lv4')
+        out['Foreign_Pct']             = row.get('foreigner_percentage')
+        out['Foreign_Max_Pct']         = row.get('maximum_foreign_percentage')
+        out['State_Pct']               = row.get('state_percentage')
+        out['Free_Float_VCI']          = row.get('free_float_percentage')
+        out['Avg_Match_Value_1M_VND']  = row.get('average_match_value1_month')
+        out['Avg_Match_Vol_1M']        = row.get('average_match_volume1_month')
+        out['Highest_1Y']              = row.get('highest_price1_year')
+        out['Lowest_1Y']               = row.get('lowest_price1_year')
+        out['Target_Price_VCI']        = row.get('target_price')
+        out['Rating_VCI']              = row.get('rating')
+        out['Upside_VCI']              = row.get('upside_to_target_percent')
+        out['Dividend_Per_Share']      = row.get('dividend_per_share_tsr')
+        out['Listing_Date']            = row.get('listing_date')
+        out['Is_Bank']                 = row.get('is_bank')
+        # Foreign room remaining = max - current (negative means already over)
+        max_pct = row.get('maximum_foreign_percentage')
+        cur_pct = row.get('foreigner_percentage')
+        if max_pct is not None and cur_pct is not None:
+            try:
+                out['Foreign_Room_Remaining_Pct'] = float(max_pct) - float(cur_pct)
+            except (TypeError, ValueError):
+                out['Foreign_Room_Remaining_Pct'] = None
+    except Exception as e:
+        logger.error(f"get_company_overview {symbol}: failed", e)
+    return out
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Phase 4 helper: list all CTCK reports for a symbol from Simplize
+# (used to extract Buy/Hold/Sell counts and target ranges)
+# ─────────────────────────────────────────────────────────────────────────────
+
+@retry
+def get_recommendation_consensus(symbol: str, lookback_days: int = 365) -> dict:
+    """Aggregate Buy/Hold/Sell counts and target price stats from CTCK reports."""
+    out = {
+        'Buy_Count': 0, 'Hold_Count': 0, 'Sell_Count': 0,
+        'Target_Price_Avg': 0.0, 'Target_Price_High': 0.0, 'Target_Price_Low': 0.0,
+        'Latest_Report_Date': '',
+    }
+    try:
+        params = {"ticker": symbol, "isWl": "false", "page": 0, "size": 30}
+        resp = requests.get(SIMPLIZE_URL, params=params, proxies=_get_proxies(), timeout=15)
+        if resp.status_code != 200:
+            return out
+        data = resp.json().get('data') or []
+        cur = date.today()
+        targets = []
+        latest = None
+        for row in data:
+            issue_str = row.get('issueDate')
+            if not issue_str:
+                continue
+            try:
+                issue = datetime.datetime.strptime(issue_str, "%d/%m/%Y").date()
+            except ValueError:
+                continue
+            if (cur - issue).days > lookback_days:
+                continue
+            if latest is None or issue > latest:
+                latest = issue
+            rec = (row.get('recommend') or '').upper()
+            if 'BUY' in rec or 'MUA' in rec or 'OUTPERFORM' in rec or 'O-PF' in rec:
+                out['Buy_Count'] += 1
+            elif 'SELL' in rec or 'BAN' in rec or 'BÁN' in rec or 'UNDERPERFORM' in rec:
+                out['Sell_Count'] += 1
+            else:
+                out['Hold_Count'] += 1
+            tp = row.get('targetPrice')
+            if tp:
+                try:
+                    targets.append(float(tp))
+                except (TypeError, ValueError):
+                    pass
+        if targets:
+            out['Target_Price_Avg']  = round(sum(targets) / len(targets), 2)
+            out['Target_Price_High'] = round(max(targets), 2)
+            out['Target_Price_Low']  = round(min(targets), 2)
+        if latest:
+            out['Latest_Report_Date'] = latest.isoformat()
+    except Exception as e:
+        logger.error(f"get_recommendation_consensus {symbol}: failed", e)
+    return out

@@ -21,7 +21,16 @@ def store_company_list():
         old_extended_company = data['extended_company']
 
     invested_company = get_invested_companies()
-    all_company = get_company_list(min_equity=1000, min_volume=0.5)
+    # Universe filter — tuned for ~1B VND portfolio, 1-2 year horizon.
+    #   min_equity     = 1000 tỷ VND book equity   (skip micro-caps)
+    #   min_volume     = 100 triệu VND/day         (need ≥100M/d to enter/exit a 50M position)
+    #   min_free_float = 2 %                       (skip locked-up state-owned)
+    # Adjust if portfolio size differs (see docstring of get_company_list).
+    all_company = get_company_list(
+        min_equity=1000,
+        min_volume=100,
+        min_free_float=2.0,
+    )
 
     extended_company = []
     for c in all_company:
