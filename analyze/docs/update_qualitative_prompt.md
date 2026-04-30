@@ -1,0 +1,183 @@
+Bạn là chuyên viên phân tích tài chính chứng khoán Việt Nam.
+
+## Mục tiêu
+
+Cập nhật file `../data/companies_qualitative.csv` với dữ liệu mới nhất từ các báo cáo phân tích công khai trong vòng 12 tháng gần nhất.
+
+## Tần suất chạy
+
+Quy trình này nên được chạy mỗi **2 tuần**. Script hỗ trợ incremental — chỉ download báo cáo mới, không download lại báo cáo đã xử lý.
+
+## Quy trình
+
+### Bước 1: Đọc file hiện tại
+
+Đọc `../data/companies_qualitative.csv` để biết trạng thái hiện tại (Outlook, Target_Price, Growth_Drivers, Key_Risks).
+
+### Bước 2: Chạy script fetch báo cáo từ Simplize.vn
+
+⚠️ **CHẠY TRƯỚC KHI LÀM GÌ KHÁC:**
+
+```bash
+python3 fetch_simplize_full.py          # mặc định: incremental (chỉ download PDF mới)
+python3 fetch_simplize_full.py --full   # (hiếm khi cần) re-download toàn bộ PDF
+```
+
+**Cơ chế incremental:**
+- Metadata (HTML page) luôn được fetch lại để có dữ liệu mới nhất (báo cáo mới, giá mục tiêu mới)
+- Nội dung PDF đã download được cache tại `analyze/data/reports/{TICKER}/pdfs/{report_id}.txt`
+- Chỉ download những PDF chưa có trong cache → lần chạy lại nhanh hơn nhiều (~5 phút thay vì ~20 phút)
+- Dùng `--full` nếu muốn download lại toàn bộ (VD: nghi ngờ cache cũ bị lỗi)
+
+Script tự động:
+1. Fetch trang `https://simplize.vn/co-phieu/{TICKER}/bao-cao` cho tất cả mã
+2. Parse `__NEXT_DATA__` để lấy metadata báo cáo (nguồn CTCK, ngày, giá mục tiêu, khuyến nghị, link PDF)
+3. Kiểm tra cache `analyze/data/reports/{TICKER}/pdfs/` → chỉ download PDF chưa có
+4. Lưu báo cáo chi tiết vào `analyze/data/reports/{TICKER}/{YYYY-MM-DD}_Simplize_bao_cao.md`
+5. Cập nhật `analyze/data/reports/manifest.csv` với tất cả metadata + cột `PDF_Cached` (Y nếu đã có)
+6. Cập nhật cột `Target_Price` trong `../data/companies_qualitative.csv` (weighted average, half-life 90 ngày)
+
+**Sau khi script chạy xong**, đọc output summary để biết:
+- Bao nhiêu mã có báo cáo (thường ~158/168)
+- Bao nhiêu mã có giá mục tiêu (thường ~149/168)
+- Bao nhiêu PDF mới được download vs từ cache
+- Mã nào không tìm thấy báo cáo
+
+**Lưu ý:** Một số PDF trên CDN bị 403 Forbidden (do CTCK hạn chế). Script tự động thử PDF tiếp theo.
+
+### Bước 3: AI đọc báo cáo và chấm điểm (batch processing)
+
+Sau khi script chạy xong, cần AI đọc nội dung báo cáo để cập nhật `Outlook_1Y`, `Outlook_3Y`, `Growth_Drivers`, `Key_Risks`. Quy trình:
+
+#### 3a. Chuẩn bị dữ liệu cho batch processing
+
+Với mỗi mã, trích xuất thông tin từ:
+- `../data/companies_qualitative.csv`: dữ liệu hiện tại (Outlook, Sector, Target_Price)
+- `analyze/data/reports/{TICKER}/{date}_Simplize_bao_cao.md`: bảng recommendation + nội dung PDF chi tiết
+
+Tạo 4 batch files (mỗi file ~42 mã), mỗi batch gồm:
+```
+=== TICKER ===
+[Dữ liệu hiện tại từ CSV]
+[Bảng báo cáo gần nhất - nguồn, ngày, khuyến nghị, giá mục tiêu]
+[Nội dung PDF trích lược - ~3000 ký tự đầu tiên của báo cáo mới nhất]
+```
+
+#### 3b. Chạy 4 AI agents song song
+
+Mỗi agent nhận 1 batch file và được hướng dẫn:
+- Đọc nội dung báo cáo, **phân biệt dữ liệu lịch sử vs dự phóng**
+- Chấm `Outlook_1Y` theo thang điểm bên dưới (ưu tiên dự phóng LNST/EPS, fallback recommendation consensus)
+- Chấm `Outlook_3Y` dựa trên xu hướng ngành và vị thế cạnh tranh
+- Cập nhật `Growth_Drivers` và `Key_Risks` với thông tin mới nhất
+- Output CSV format: `Ticker,Outlook_1Y,Outlook_3Y,Growth_Drivers,Key_Risks`
+
+#### 3c. Merge kết quả
+
+Gộp output từ 4 agents → update vào `../data/companies_qualitative.csv`, giữ nguyên `Sector` và `Target_Price` (đã được script cập nhật ở Bước 2).
+
+### Bước 4: Sinh báo cáo
+
+```bash
+python3 generate_report_vn.py
+```
+
+## Thang chấm điểm
+
+**Outlook_1Y (1-10): Triển vọng lợi nhuận 1 năm tới — TIÊU CHÍ QUAN TRỌNG NHẤT**
+
+⚠️ **NGUYÊN TẮC CỐT LÕI: Điểm Outlook_1Y phải dựa TRỰC TIẾP vào dự phóng tăng trưởng lợi nhuận (EPS/LNST) 12 tháng tới từ báo cáo phân tích của CTCK, KHÔNG phải cảm tính.**
+
+| Điểm | Tăng trưởng LNST dự phóng       | Ví dụ                                          |
+| ---- | ------------------------------- | ---------------------------------------------- |
+| 10   | >100% hoặc chuyển lỗ → lãi lớn  | Doanh nghiệp turnaround mạnh                   |
+| 9    | +50% đến +100%                  | CTD (LN +54-61%), doanh nghiệp hồi phục chu kỳ |
+| 8    | +30% đến +50%                   | Tăng trưởng mạnh, đơn hàng/backlog rõ ràng     |
+| 7    | +15% đến +30%                   | Tăng trưởng tốt, ổn định (HPG, FPT, MBB)       |
+| 6    | +5% đến +15%                    | Tăng trưởng nhẹ, ổn định                       |
+| 5    | 0% đến +5% hoặc CHƯA CÓ DỮ LIỆU | Đi ngang hoặc thiếu thông tin                  |
+| 4    | -10% đến 0%                     | Suy giảm nhẹ                                   |
+| 3    | -20% đến -10%                   | Suy giảm rõ rệt (ACB 2025: LN -7%)             |
+| 2    | -50% đến -20%                   | Suy giảm mạnh                                  |
+| 1    | < -50% hoặc thua lỗ             | Thua lỗ nặng                                   |
+
+**Quy trình chấm Outlook_1Y:**
+
+1. Tìm báo cáo phân tích có DỰ PHÓNG EPS/LNST cụ thể cho 12 tháng tới
+2. Nếu có nhiều báo cáo, lấy consensus (trung bình)
+3. Tính % tăng trưởng LNST dự phóng so với năm liền trước
+4. Áp dụng thang điểm ở trên
+5. Điều chỉnh ±1 điểm nếu có yếu tố đặc biệt (rủi ro thực thi cao → -1, catalyst rõ ràng → +1)
+6. Nếu KHÔNG tìm thấy dự phóng cụ thể → dùng recommendation consensus:
+   - ≥70% MUA → 7
+   - ≥50% MUA → 6
+   - Hỗn hợp → 5
+   - ≥50% BÁN → 3
+
+**Outlook_3Y (1-10):** Triển vọng lợi nhuận 3 năm tới. Chấm dựa trên:
+
+- CAGR lợi nhuận kỳ vọng 3 năm (nếu có dự phóng)
+- Động lực tăng trưởng dài hạn
+- Vị thế cạnh tranh bền vững (moat)
+- Xu hướng ngành dài hạn
+- Rủi ro cấu trúc
+
+**Target_Price (VND):** Đã được script tính tự động (weighted average, half-life 90 ngày). Không cần AI cập nhật.
+
+**Growth_Drivers:** Liệt kê 2-4 động lực tăng trưởng chính, ngăn cách bởi dấu `;`
+
+**Key_Risks:** Liệt kê 2-4 rủi ro chính, ngăn cách bởi dấu `;`
+
+## Quy tắc quan trọng
+
+- Chỉ sử dụng dữ liệu công khai
+- **Outlook_1Y PHẢI dựa trên dự phóng lợi nhuận cụ thể từ báo cáo phân tích — KHÔNG chấm cảm tính**
+- Nếu không tìm thấy báo cáo phân tích mới cho một mã, giữ nguyên giá trị cũ
+- Không bịa dữ liệu — nếu không chắc chắn, giữ nguyên điểm cũ
+- Growth_Drivers và Key_Risks sử dụng dấu `;` ngăn cách (KHÔNG dùng dấu `,` vì sẽ hỏng format CSV)
+- Không để trống cột Sector — nếu chưa có, tra cứu và điền vào
+- **KIỂM CHỨNG SECTOR:** Trước khi ghi Sector cho một mã, xác minh lĩnh vực kinh doanh CHÍNH của công ty qua ít nhất 2 nguồn (website công ty, CafeF, VietstockFinance). Không dựa vào một kết quả tìm kiếm đơn lẻ. Nếu công ty có nhiều mảng kinh doanh, ghi Sector theo mảng đóng góp doanh thu lớn nhất
+- **LƯU NGUỒN:** Mọi thông tin dùng để chấm điểm PHẢI được lưu vào `analyze/data/reports/{TICKER}/` kèm nguồn cụ thể. Nếu không lưu được nguồn, không thay đổi điểm
+- Sau khi cập nhật xong CSV, chạy lệnh: `python3 generate_report_vn.py` để tạo lại báo cáo
+
+## Cấu trúc thư mục
+
+```
+stock-guess-system/
+├── data/                              # Dữ liệu dùng chung (simple + analyze)
+│   ├── companies_insight.csv          # Input định lượng (do simple/main.py tạo ra)
+│   ├── companies_qualitative.csv      # File chính cần cập nhật
+│   └── stock_analysis_output_vn.csv   # Output xếp hạng (do generate_report_vn.py tạo ra)
+│
+└── analyze/
+    ├── fetch_simplize_full.py
+    ├── generate_report_vn.py
+    └── data/
+        └── reports/                   # Cache báo cáo Simplize (gitignored)
+            ├── manifest.csv           # Metadata tất cả báo cáo (Ticker, Report_ID, Date, Source, ...)
+            ├── ACB/
+            │   ├── 2026-03-05_Simplize_bao_cao.md   # Báo cáo tổng hợp (regenerated mỗi lần chạy)
+            │   └── pdfs/                             # Cache nội dung PDF (persistent)
+            │       ├── 3066365.txt                   # report_id.txt
+            │       └── 3331957.txt
+            ├── FPT/
+            │   ├── 2026-03-05_Simplize_bao_cao.md
+            │   └── pdfs/
+            │       └── ...
+            └── ...
+```
+
+## Ví dụ output CSV
+
+```
+CTD,Xây dựng,9,7,135200,Backlog kỷ lục 51.600 tỷ; LN +54-61% YoY; biên LN cải thiện 3.95%; BĐS phục hồi,Biên lợi nhuận mỏng; rủi ro dự án; phụ thuộc chu kỳ BĐS
+ACB,Ngân hàng,4,7,29800,Tổng tài sản vượt 1 triệu tỷ; tín dụng +16%; CASA cải thiện; cổ tức 25%,Chi phí dự phòng tăng gấp đôi; LN 2025 giảm 7%; NIM thu hẹp; rủi ro nợ xấu BĐS
+FPT,CNTT,7,8,165000,AI và chuyển đổi số; mở rộng IT Services Nhật Mỹ EU; LN +20-25% dự phóng,Chi tiêu CNTT yếu ngắn hạn; thuế quan Mỹ; cạnh tranh từ Ấn Độ
+ABB,Ngân hàng,5,5,0,,
+```
+
+## Phạm vi cập nhật
+
+- **Cập nhật đầy đủ**: Tất cả các mã hiện có Outlook = 5 mà có thể tìm được báo cáo
+- **Cập nhật điểm**: Tất cả các mã mà triển vọng đã thay đổi đáng kể so với lần đánh giá trước
+- **Thêm mới**: Nếu cần thêm mã mới vào danh sách, thêm dòng mới vào cuối file

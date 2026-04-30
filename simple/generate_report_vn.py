@@ -22,9 +22,7 @@ class Stock:
     ticker: str
     # quantitative
     pe: float
-    avg_pe: float
     pb: float
-    avg_pb: float
     fund_count: int
     analysis_target: float
     current_price: float
@@ -245,9 +243,7 @@ def load_quantitative(csv_path: str) -> list[Stock]:
                 stocks.append(Stock(
                     ticker=ticker,
                     pe=float(row["P/E"]),
-                    avg_pe=float(row["AVG P/E"]),
                     pb=float(row["P/B"]),
-                    avg_pb=float(row["AVG P/B"]),
                     fund_count=int(row["Fund"]),
                     analysis_target=_safe_float(row.get("Analysis", ""), 0.0),
                     current_price=_safe_float(row.get("Current Price", ""), 0.0),
@@ -474,8 +470,8 @@ def write_markdown(stocks: list[Stock], path: str):
         w(f"|----------|---------|")
         w(f"| Tier / Tổng điểm | **{s.tier}** / **{s.total_score:.2f}**/10 |")
         w(f"| Giá hiện tại | {p} VND |")
-        w(f"| P/E hiện tại / TB dài hạn | {s.pe:.1f}x / {s.avg_pe:.1f}x |")
-        w(f"| P/B hiện tại / TB dài hạn | {s.pb:.2f} / {s.avg_pb:.2f} |")
+        w(f"| P/E | {s.pe:.1f}x |")
+        w(f"| P/B | {s.pb:.2f} |")
         w(f"| Delta MA200 | {s.delta_ma200:.1%} |")
         up_str = f"{s.predict_upside:.1%}" if s.predict_upside > -1 else "N/A"
         w(f"| Upside dự phóng | {up_str} |")
@@ -660,9 +656,9 @@ def write_markdown(stocks: list[Stock], path: str):
 # ── Main ─────────────────────────────────────────────────────────────────────
 
 def main():
-    quant_path = str(_SCRIPT_DIR / "data" / "companies_insight.csv")
-    qual_path  = str(_SCRIPT_DIR / "data" / "companies_qualitative.csv")
-    csv_out    = str(_SCRIPT_DIR / "data" / "stock_analysis_output_vn.csv")
+    quant_path = str(_SCRIPT_DIR.parent / "data" / "companies_insight.csv")
+    qual_path  = str(_SCRIPT_DIR.parent / "data" / "companies_qualitative.csv")
+    csv_out    = str(_SCRIPT_DIR.parent / "data" / "stock_analysis_output_vn.csv")
     md_out     = str(_SCRIPT_DIR / "docs" / "stock_analysis_report_vn.md")
 
     print(f"📖 Đọc dữ liệu định lượng: {quant_path}")
