@@ -178,8 +178,6 @@ data/companies_lynch.csv
 data/stock_analysis_output_vn.csv
 data/snapshots/
 
-# Generated reports
-simple/docs/stock_analysis_report_vn.md
 
 # Legacy / one-off
 simple/companies_insight.csv

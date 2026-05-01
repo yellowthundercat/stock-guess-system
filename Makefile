@@ -1,4 +1,4 @@
-.PHONY: help install daily weekly biweekly quarterly fetch fundamentals lynch report snapshot update-companies clean-cache ai-qualitative ai-lynch ai-cycle ai-list
+.PHONY: help install daily weekly biweekly quarterly fetch fundamentals lynch report update-companies clean-cache clean-backtest backtest backtest-fetch ai-qualitative ai-lynch ai-cycle ai-list
 
 .DEFAULT_GOAL := help
 
@@ -9,12 +9,18 @@ help:
 	@echo ""
 	@echo "Periodic targets:"
 	@echo "  daily       — T2-T6 sau 16h: giá, momentum, target px (~5 phút)"
-	@echo "  weekly      — T7 sáng: + fundamentals, Lynch, snapshot (~10 phút)"
+	@echo "  weekly      — T7 sáng: + fundamentals, Lynch (~10 phút)"
 	@echo "  biweekly    — CN (mỗi 2 tuần): + báo cáo CTCK + AI batch (manual)"
 	@echo "  quarterly   — Sau BCTC: + refresh universe (~15 phút)"
 	@echo ""
 	@echo "Individual:"
-	@echo "  fetch | fundamentals | lynch | report | snapshot | update-companies"
+	@echo "  fetch | fundamentals | lynch | report | update-companies"
+	@echo "  (snapshot is auto-saved by 'report' — no separate target needed)"
+	@echo ""
+	@echo "Backtest (Phase 1, technical-only):"
+	@echo "  backtest-fetch  — build 4y price cache (~3-5 phút lần đầu)"
+	@echo "  backtest        — run sim, in summary"
+	@echo "  python simple/backtest.py run --detail   # per-month detail"
 	@echo ""
 	@echo "AI tasks (manual — paste prompt vào Claude/GPT/etc):"
 	@echo "  ai-list           — list all AI tasks + prompt files"
@@ -35,8 +41,8 @@ install:
 daily: fetch report
 	@echo "✓ Daily run complete"
 
-# Weekly — Saturday morning
-weekly: fundamentals lynch fetch report snapshot
+# Weekly — Saturday morning (snapshot auto-saved by report target)
+weekly: fundamentals lynch fetch report
 	@echo "✓ Weekly run complete"
 
 # Biweekly — Sunday (every 2 weeks): triggers manual AI workflow
@@ -61,7 +67,7 @@ biweekly: weekly
 	@echo " (ai-lynch chạy quarterly — không cần biweekly)"
 
 # Quarterly — after BCTC publication (~45 days after quarter end)
-quarterly: update-companies fundamentals lynch fetch report snapshot
+quarterly: update-companies fundamentals lynch fetch report
 	@echo ""
 	@echo "═══════════════════════════════════════════════════════════════════"
 	@echo " QUARTERLY — script tasks done. Next: AI updates for new universe."
@@ -93,9 +99,6 @@ lynch:
 
 report:
 	cd simple && python generate_report_vn.py
-
-snapshot:
-	cd simple && python snapshot_weekly.py
 
 update-companies:
 	cd simple && python update_companies.py
@@ -233,8 +236,20 @@ ai-cycle:
 		echo " ⚠ Prompt file missing!"; exit 1; \
 	fi
 
+# ─── Backtest (Phase 1) ──────────────────────────────────────────────────────
+
+backtest-fetch:
+	cd simple && python backtest.py fetch
+
+backtest:
+	cd simple && python backtest.py run --output ../data/backtest_phase1.csv
+
 # ─── Maintenance ─────────────────────────────────────────────────────────────
 
 clean-cache:
 	rm -rf simple/data/.cache simple/data/.cache_fundamental
-	@echo "✓ Caches cleared"
+	@echo "✓ Caches cleared (backtest cache preserved — use clean-backtest to clear)"
+
+clean-backtest:
+	rm -rf simple/data/.cache_backtest
+	@echo "✓ Backtest cache cleared"

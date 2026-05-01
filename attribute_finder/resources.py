@@ -472,15 +472,26 @@ def get_price_momentum(symbol: str, price_df: pd.DataFrame = None) -> tuple[floa
 
 
 @retry
-def get_accumulation_breakout(symbol: str, price_df: pd.DataFrame = None) -> tuple[bool, int, float]:
+def get_accumulation_breakout(symbol: str, price_df: pd.DataFrame = None,
+                              delta_ma200: float = None) -> tuple[float, int, float]:
     """
-    Detects accumulation-then-breakout pattern.
-    Returns (is_breakout, consolidation_days, volume_ratio).
+    Detects accumulation-then-breakout pattern. Returns continuous quality score.
 
-    Logic:
-      1. Find the longest recent consolidation window (price range <15%)
-      2. Check if current price broke above that range's high
-      3. Confirm with volume surge (recent avg > 1.5x the consolidation avg)
+    Returns (breakout_score, consolidation_days, volume_ratio):
+      - breakout_score: 1.0–10.0 setup quality
+          • 8–10: ideal breakout (just broke pivot + strong volume + fresh + uptrend)
+          • 6–8 : decent setup but missing 1-2 confirmations
+          • 5   : neutral (no consolidation found, or far from pivot)
+          • <5  : below MA200 / stale / weak volume (worse than neutral)
+      - consolidation_days: longest qualifying flat window (≥30 days)
+      - volume_ratio: max single-day vol in last 5d / consol avg
+
+    Logic (5 weighted factors, none decisive alone):
+      1. Pivot break quality (35%): how close to ideal entry zone vs pivot
+      2. Volume confirmation (30%): max-day spike OR avg ratio
+      3. Recency (15%): fresh < 5d > stale
+      4. MA200 trend filter (15%): above MA200 = Stage 2; below = Stage 4
+      5. Consolidation quality (5%): longer window = more conviction
     """
     if price_df is None or price_df.empty:
         current_date = pd.Timestamp.today().normalize()
@@ -488,7 +499,7 @@ def get_accumulation_breakout(symbol: str, price_df: pd.DataFrame = None) -> tup
         price_df = manual_load_quote(symbol, start_date.to_pydatetime(), current_date.to_pydatetime(), '1D')
 
     if price_df.empty or len(price_df) < 60:
-        return False, 0, 0.0
+        return 5.0, 0, 0.0
 
     closes = price_df[CLOSE]
     highs = price_df[HIGH]
@@ -498,8 +509,8 @@ def get_accumulation_breakout(symbol: str, price_df: pd.DataFrame = None) -> tup
     pre_breakout = closes.iloc[:-5]
     best_consol_days = 0
     best_consol_end = -1
-    range_threshold = 0.15
-    drift_threshold = 0.05  # net move must be <5% to count as truly flat
+    range_threshold = 0.13   # tightened from 0.15 — less noise
+    drift_threshold = 0.05
 
     for end_idx in range(len(pre_breakout) - 1, 29, -1):
         for start_idx in range(end_idx - 30, max(-1, end_idx - 120), -1):
@@ -516,30 +527,64 @@ def get_accumulation_breakout(symbol: str, price_df: pd.DataFrame = None) -> tup
         if best_consol_days >= 30:
             break
 
+    # No consolidation found → neutral score (no signal either way)
     if best_consol_days < 30:
-        return False, 0, 0.0
+        return 5.0, 0, 0.0
 
     consol_start = best_consol_end - best_consol_days + 1
     consol_high = highs.iloc[consol_start:best_consol_end + 1].max()
-    broke_above = current_price > consol_high
-
-    # Recency: consolidation must have ended within the last 10 trading days.
-    # A breakout from weeks ago is stale — the easy entry has passed.
-    days_since_end = len(closes) - 5 - best_consol_end
-    is_recent = days_since_end <= 15
-
-    # Proximity: price shouldn't have run away from the breakout level (>10%).
-    # If it already moved far above, you're chasing, not catching a breakout.
-    price_above_consol = (current_price - consol_high) / consol_high if consol_high > 0 else 0
-    is_near = price_above_consol < 0.10
-
     consol_avg_vol = volumes.iloc[consol_start:best_consol_end + 1].mean()
-    recent_avg_vol = volumes.iloc[-5:].mean()
-    volume_ratio = recent_avg_vol / consol_avg_vol if consol_avg_vol > 0 else 0.0
 
-    is_breakout = broke_above and volume_ratio > 1.5 and is_recent and is_near
+    # ── Component qualities (each 0.0-1.0) ───────────────────────────────
+    # 1. Pivot break: distance from consol_high
+    pivot_pct = (current_price - consol_high) / consol_high if consol_high > 0 else 0
+    if   pivot_pct < -0.05:   pivot_q = 0.20  # well below — no break
+    elif pivot_pct < 0:       pivot_q = 0.50  # testing pivot
+    elif pivot_pct < 0.05:    pivot_q = 1.00  # ideal entry zone
+    elif pivot_pct < 0.12:    pivot_q = 0.80  # extended a bit
+    elif pivot_pct < 0.25:    pivot_q = 0.55  # chasing
+    else:                     pivot_q = 0.30  # too late
 
-    return is_breakout, best_consol_days, round(volume_ratio, 2)
+    # 2. Volume: combine avg ratio + max-day spike (less strict — either works)
+    avg_vol_5d = volumes.iloc[-5:].mean()
+    max_vol_5d = volumes.iloc[-5:].max()
+    avg_ratio = avg_vol_5d / consol_avg_vol if consol_avg_vol > 0 else 0
+    spike_ratio = max_vol_5d / consol_avg_vol if consol_avg_vol > 0 else 0
+    vol_signal = max(spike_ratio / 2.5, avg_ratio / 1.8)  # normalize each to 1.0
+    if   vol_signal >= 1.0:   vol_q = 1.00   # spike >2.5x or avg >1.8x
+    elif vol_signal >= 0.7:   vol_q = 0.75   # spike >1.75x or avg >1.25x
+    elif vol_signal >= 0.5:   vol_q = 0.50
+    else:                     vol_q = 0.25
+
+    # 3. Recency
+    days_since_end = len(closes) - 5 - best_consol_end
+    if   days_since_end <= 5:   recency_q = 1.00
+    elif days_since_end <= 10:  recency_q = 0.75
+    elif days_since_end <= 20:  recency_q = 0.50
+    elif days_since_end <= 30:  recency_q = 0.30
+    else:                       recency_q = 0.15
+
+    # 4. MA200 (trend filter, less strict — penalty not gate)
+    if delta_ma200 is None:
+        ma_q = 0.50    # unknown → neutral, don't penalize
+    elif delta_ma200 > 0.10:    ma_q = 1.00   # well above
+    elif delta_ma200 > 0:       ma_q = 0.80
+    elif delta_ma200 > -0.05:   ma_q = 0.50   # near MA200
+    elif delta_ma200 > -0.15:   ma_q = 0.30   # below
+    else:                       ma_q = 0.10   # well below — likely stage 4
+
+    # 5. Consolidation quality (longer = better, capped at 60d)
+    consol_q = min(1.0, best_consol_days / 60)
+
+    # ── Weighted score 1.0–10.0 ──────────────────────────────────────────
+    raw = (pivot_q   * 0.35
+         + vol_q     * 0.30
+         + recency_q * 0.15
+         + ma_q      * 0.15
+         + consol_q  * 0.05)
+    score = round(1.0 + raw * 9.0, 2)
+
+    return score, best_consol_days, round(spike_ratio, 2)
 
 
 @retry

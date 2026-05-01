@@ -83,7 +83,8 @@ def _fetch_one_company(c: str, invested_company: dict) -> dict | None:
         recommend = round(get_recommend_price(c, price), 2)
         predict = round((recommend - price) / price, 4)
         return_1m, return_3m, return_6m, rsi_14, return_1w = get_price_momentum(c, price_df=price_df)
-        is_breakout, consol_days, vol_ratio = get_accumulation_breakout(c, price_df=price_df)
+        breakout_score, consol_days, vol_ratio = get_accumulation_breakout(
+            c, price_df=price_df, delta_ma200=delta_ma_200)
         return {
             'Company': c,
             'P/E': round(pe, 2),
@@ -100,7 +101,7 @@ def _fetch_one_company(c: str, invested_company: dict) -> dict | None:
             'Return 3M': round(return_3m, 4),
             'Return 6M': round(return_6m, 4),
             'RSI 14': round(rsi_14, 2),
-            'Breakout': is_breakout,
+            'Breakout': breakout_score,
             'Consolidation Days': consol_days,
             'Volume Ratio': vol_ratio,
         }
@@ -166,8 +167,8 @@ def store_company_insight():
     df = df[[
         'Company', 'P/E', 'P/B', 'Fund', 'Analysis', 'Current Price',
         'Lowest Weekly Change', 'Lowest Monthly Change', 'Delta MA 200', 'Predict Upside',
-        'Return 1W', 'Return 1M', 'Return 3M', 'Return 6M', 'RSI 14',
-        'Breakout', 'Consolidation Days', 'Volume Ratio',
+        'RSI 14', 'Breakout', 'Consolidation Days', 'Volume Ratio',
+        'Return 1W', 'Return 1M', 'Return 3M', 'Return 6M',
     ]]
     df.to_csv(company_insight_file_name, index=False)
     print(f'Saved {len(df)} companies to {company_insight_file_name}')

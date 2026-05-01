@@ -12,7 +12,7 @@ Bạn là chuyên viên phân tích cổ phiếu Việt Nam, chuyên áp dụng 
 
 ## Tiền điều kiện (chạy trước)
 
-⚠ **Nên chạy `make ai-qualitative` TRƯỚC** task này. Lý do:
+⚠ **Nên chạy `/ai-qualitative` TRƯỚC** task này. Lý do:
 
 - Lynch review dùng `Outlook_1Y/3Y`, `Growth_Drivers`, `Key_Risks` từ `companies_qualitative.csv` để phán đoán nuanced.
 - Outlook tươi giúp:
@@ -116,12 +116,53 @@ NLG,Bất động sản,7,7,Bàn giao Mizuki Park 2026...,Pháp lý chậm,Asset
 - **Conservative**: nếu phân vân giữa 2 categories, giữ rule-based.
 - **Limit**: chỉ review những mã có thể có sai sót (Asset hidden, Cyclical nhầm Fast, Turnaround). Mã rõ ràng thì skip.
 
-## Thứ tự ưu tiên (mỗi quý chỉ review ~30-50 mã)
+## Thứ tự ưu tiên + override rules cụ thể (mỗi quý ~30-50 mã)
 
-1. **Tier S/A** mà đang Lynch=Unknown → bắt buộc cần phân loại đúng
-2. **Real Estate / Construction** đang Lynch=Cyclical → có phải Asset Play không?
-3. **Đang Fast Grower** với 5Y CAGR >50% → có phải base effect không?
-4. **Đang Turnaround** → có thực sự có catalyst hay chỉ base effect?
+### 1. Tier S/A có Lynch=Unknown (đọc `stock_analysis_output_vn.csv`) — bắt buộc fix
+
+### 2. Real Estate / KCN có Lynch=Cyclical — có thể là Asset Play nếu có quỹ đất lớn
+
+### 3. Lynch=Asset (rule P/B<0.9) — phân biệt _hidden assets_ vs _lợi nhuận kém_
+
+- P/B thấp + ROE thấp + CAGR âm = công ty xấu đang ở đáy chu kỳ → override **Cyclical**
+- P/B thấp + quỹ đất/tài sản cụ thể được analyst đề cập → giữ Asset
+
+### 4. Lynch=Fast — kiểm tra 4 lỗi thường gặp
+
+- **5Y CAGR thấp (<15%) hoặc âm** dù TTM cao → base effect, không phải Fast thật:
+  - Securities firms (SSI, MBS, HCM, VND, ...) → **Cyclical** (market-cycle, không bao giờ là Fast)
+  - Seafood / livestock (ANV, IDI, FMC, ...) → **Cyclical** (commodity-price cycle)
+  - Shipping, freight (PVT, ...) → **Cyclical** (freight-rate cycle)
+  - Power plants với CAGR <10% (NT2, BWE-non-utility, ...) → **Cyclical** hoặc **Stalwart**
+- **5Y CAGR 8–15% + mô hình trưởng thành** → override **Stalwart** thay vì Fast
+  - Water utility độc quyền (BWE), consumer market leader (MWG, TLG), insurance #1 (PVI)
+- **CAGR cao từ đáy gần phá sản** → override **Turnaround** thay vì Fast (vd: HAG)
+- **Rule bug DivYield**: nếu DivYield ≥4% nhưng CAGR ≥20% + ROE cao → override **Fast** (rule classify Slow nhầm trước khi check CAGR — vd: BMP)
+
+### 5. Lynch=Stalwart — check 2 lỗi
+
+- Thermal/hydro power với LNST biến động lớn → **Cyclical** (vd: QTP, PPC)
+- Airline/transport vừa thoát ngưỡng phá sản → **Turnaround** (vd: HVN)
+
+### 6. Lynch=Turnaround — có catalyst thực sự hay chỉ cycle recovery?
+
+- Securities firms → **Cyclical** (market cycle)
+- Utilities (hydro/gas) → **Cyclical** (El Nino/LNG cycle)
+- Cement / Paper / Fertilizer / Steel → **Cyclical** (commodity price)
+
+### 7. Lynch=Slow — check xem có phải Slow thật không
+
+- Livestock/heo (BAF, DBC) → **Cyclical** (pig cycle biên độ lớn)
+- Infrastructure monopoly với ROE cao (SCS, ...) → **Stalwart**
+
+### 8. Lynch=Unknown — phân loại theo fundamental
+
+- Securities firms (SHS, DSE, BSI, CTS, ...) → **Cyclical**
+- Bank đang tái cơ cấu nợ xấu (STB, ...) → **Turnaround**
+- Pharma/healthcare ổn định → **Stalwart**
+- Livestock/nông nghiệp → **Cyclical**
+
+### 9. Holding companies (VIC, MSN, REE, GEX, ...) — Asset Play khi có công ty con niêm yết hoặc tiền mặt lớn
 
 Sau khi cập nhật xong, chạy:
 ```bash

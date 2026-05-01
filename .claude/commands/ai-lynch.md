@@ -2,7 +2,7 @@
 name: ai-lynch
 description: Review phân loại Peter Lynch (Fast/Stalwart/Slow/Cyclical/Turnaround/Asset), override khi rule-based sai. Quarterly task. Opus 4.7 — judgment-heavy.
 argument-hint: "[ticker] | [--sector <name>] | --priority"
-allowed-tools: [Read, Edit, Glob, Grep, Bash(python simple/classify_lynch.py:*), Bash(python simple/generate_report_vn.py:*), Bash(make report:*), Bash(ls:*), Bash(wc:*)]
+allowed-tools: [Read, Edit, Glob, Grep, Bash(python3:*), Bash(python simple/classify_lynch.py:*), Bash(python simple/generate_report_vn.py:*), Bash(make report:*), Bash(ls:*), Bash(wc:*), Bash(head:*), Bash(grep:*), Bash(cp:*)]
 model: claude-opus-4-7
 ---
 
@@ -36,13 +36,11 @@ Parse `$ARGUMENTS`:
 
 ### Bước 2: Áp dụng priority filter
 
-Nếu user pass `$ARGUMENTS = ""` hoặc `--priority`, tập trung review:
+Nếu user pass `$ARGUMENTS = ""` hoặc `--priority`, áp dụng 9 mục priority + override rules cụ thể (Securities → Cyclical, BAF/DBC → Cyclical, BWE/MWG/TLG/PVI → Stalwart, Holding cos → Asset, ...) theo prompt file:
 
-1. **Tier S/A có Lynch=Unknown** (đọc `stock_analysis_output_vn.csv`) — bắt buộc fix
-2. **Real Estate / Construction có Lynch=Cyclical** — có thể là Asset Play (quỹ đất ngầm)
-3. **Lynch=Fast với 5Y CAGR > 50%** — có thể là base effect, kiểm tra last 2 years
-4. **Lynch=Turnaround** — có catalyst thực sự (CEO mới, restructuring, ...) hay chỉ base effect?
-5. **Holding companies** (VIC, MSN, REE, ...) — thường là Asset Play khi có công ty con niêm yết
+@analyze/docs/lynch_review_prompt.md (mục "Thứ tự ưu tiên + override rules cụ thể")
+
+Nếu pass cụ thể `<TICKER>` hoặc `--sector <name>`, skip filter và đi thẳng vào Bước 3 cho mã/sector đó.
 
 ### Bước 3: Đánh giá từng mã
 
@@ -61,10 +59,11 @@ Với mỗi mã trong priority list:
 
 ### Bước 4: Update qualitative CSV
 
-Edit `data/companies_qualitative.csv`:
+Dùng `python3` để update `data/companies_qualitative.csv` (pandas xử lý CSV an toàn hơn Edit trực tiếp):
 - Set `Lynch_Override` = giá trị đúng (Fast | Stalwart | Slow | Cyclical | Turnaround | Asset)
 - Set `Lynch_Reason` = lý do ngắn gọn + nguồn (vd: "Quỹ đất Bình Chánh 681ha định giá NAV ~2.2x market cap, BVSC 12/2025")
 - KHÔNG đổi các cột khác
+- Nếu đã có override từ lần trước, chỉ ghi đè khi có lý do mới tốt hơn
 
 ### Bước 5: Re-generate
 

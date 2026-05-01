@@ -14,9 +14,9 @@ Bạn là chuyên viên phân tích chu kỳ ngành, áp dụng nguyên lý củ
 
 ## Tiền điều kiện (chạy trước)
 
-⚠ **Quarterly**: nên chạy `make ai-lynch` TRƯỚC task này — Lynch_Override có thể đổi vài mã từ Cyclical → Asset Play, hoặc ngược lại. Cycle position nên áp dụng cho danh sách Cyclical đã được AI confirm.
+⚠ **Quarterly**: nên chạy `/ai-lynch` TRƯỚC task này — Lynch_Override có thể đổi vài mã từ Cyclical → Asset Play, hoặc ngược lại. Cycle position nên áp dụng cho danh sách Cyclical đã được AI confirm.
 
-⚠ **Biweekly**: chỉ cần chạy sau ai-qualitative (Lynch không thay đổi nhanh giữa các kỳ).
+⚠ **Biweekly**: chỉ cần chạy sau `/ai-qualitative` (Lynch không thay đổi nhanh giữa các kỳ).
 
 Lọc danh sách Cyclical:
 - Trước hết check `Lynch_Override` trong `data/companies_qualitative.csv`
@@ -86,6 +86,7 @@ Cyclical phải đảo ngược logic PE thông thường:
 | **Hàng không** (VJC, HVN) | Lượng khách quốc tế; giá nhiên liệu |
 | **Hóa chất** (DPM, DCM, DGC) | Giá ure/NPK; tỷ giá; giá khí đầu vào |
 | **Xây dựng** (CTD, HHV) | Backlog; đầu tư công; chu kỳ BĐS |
+| **Auto & Parts** (CSM, ...) | EV transition; giá cao su; chu kỳ ô tô |
 
 ## Format output
 
@@ -103,6 +104,25 @@ Nếu có thay đổi quan trọng vs kỳ trước, ghi vào `Lynch_Reason`:
 ```
 HPG: Cycle_Position=Late, Reason="Margin gộp 13.85% gần đỉnh 5 năm; Q4/2025 sản lượng đỉnh; lãi suất TQ giảm sẽ giảm spread"
 ```
+
+⚠ **Kỹ thuật ghi Lynch_Reason**: append `Cycle=...` vào cuối field hiện có — đừng overwrite. Nếu đã có `Cycle=` cũ thì xóa phần đó trước:
+```python
+parts = [p for p in existing.split(';') if 'Cycle=' not in p]
+existing = '; '.join(p.strip() for p in parts if p.strip())
+row['Lynch_Reason'] = (existing + '; ' + reason) if existing else reason
+```
+
+⚠ **Cycle_Position column**: có thể chưa tồn tại trong CSV. Kiểm tra và thêm động vào headers nếu cần trước khi ghi lại file.
+
+## Check diff trước khi kết thúc
+
+**Bắt buộc** — trước khi chạy `make report`, query lại và tìm mã Cyclical còn sót `Cycle_Position` rỗng:
+
+```python
+missing = [t for t in cyclicals if not qual[t].get('Cycle_Position')]
+```
+
+Nếu `missing` không rỗng → thường do Lynch labels vừa được cập nhật sau khi bắt đầu task. Assess các mã đó trước khi kết thúc.
 
 ## Quy tắc
 
@@ -130,4 +150,5 @@ Chemicals             — DPM, DCM, DGC, BFC, CSV, DDV, LAS, LIX
 Real Estate           — DXG, NLG, KDH, KBC, NVL, AGG, DIG, IDC, BCM
 Construction & Mat    — CTD, HHV, HT1, BMP, NTP, BCC, PLC
 Travel & Leisure      — VJC, HVN, ACV, SGN
+Auto & Parts          — CSM
 ```

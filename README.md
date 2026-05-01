@@ -52,8 +52,8 @@ Hệ thống có **2 universe** với chiến lược fetch khác nhau (hybrid):
 │             → Lynch category (rule-based) + reason                       │
 │             → data/companies_lynch.csv                                   │
 │                                                                          │
-│             simple/snapshot_weekly.py                                    │
-│             → data/snapshots/YYYY-WW.csv (cho revision tracking)         │
+│             (snapshot tự lưu khi `make report`:                          │
+│              → data/snapshots/YYYY-WW.csv cho revision tracking)         │
 │                                                                          │
 │  Quarter :  simple/update_companies.py                                   │
 │             → simple/companies.json (refresh universe từ VN100 + funds)  │
@@ -124,7 +124,7 @@ make report             # ~10 giây — sinh báo cáo
 Hoặc chạy gộp:
 
 ```bash
-make weekly   # = fundamentals + lynch + fetch + report + snapshot
+make weekly   # = fundamentals + lynch + fetch + report (snapshot tự lưu)
 ```
 
 ---
@@ -134,14 +134,14 @@ make weekly   # = fundamentals + lynch + fetch + report + snapshot
 | Tần suất | Lệnh | Cập nhật | Thời gian | Số mã |
 |----------|------|----------|-----------|-------|
 | **Hàng ngày** (T2-T6, sau 16:00) | `make daily` | giá, RSI, momentum, target price, breakout | ~5 phút | 180 (active) |
-| **Hàng tuần** (T7 sáng) | `make weekly` | + fundamentals, market cap, foreign room, Lynch, snapshot | ~22 phút | 400 (tracked) |
+| **Hàng tuần** (T7 sáng) | `make weekly` | + fundamentals, market cap, foreign room, Lynch | ~22 phút | 400 (tracked) |
 | **Mỗi 2 tuần** (CN) | `make biweekly` | + báo cáo CTCK mới + AI batch process outlook | ~30 phút (manual) | 180 (active) |
 | **Hàng quý** (sau BCTC) | `make quarterly` | + refresh company universe, sector P/E baseline | ~25 phút | 400 (tracked) |
 
 ### Workflow quarterly (sau BCTC ~45 ngày)
 
 ```bash
-make quarterly          # 1. Universe + fundamentals + lynch + fetch + report + snapshot (~25 phút)
+make quarterly          # 1. Universe + fundamentals + lynch + fetch + report (~25 phút)
 make ai-qualitative     # 2. AI update outlook (~$10, Sonnet 4.6) — INDEPENDENT, chạy trước
 make ai-lynch           # 3. AI review classification (~$4, Opus 4.7) — dùng outlook từ bước 2
 make ai-cycle           # 4. AI update cycle position (~$3, Sonnet 4.6) — chỉ Cyclical từ bước 3
@@ -365,8 +365,7 @@ stock-guess-system/
 │   ├── update_companies.py             ← Quarterly: refresh universe
 │   ├── update_fundamentals.py          ← Weekly: fundamentals + VN-specific
 │   ├── classify_lynch.py               ← Weekly: phân loại Lynch (rule-based)
-│   ├── snapshot_weekly.py              ← Weekly: lock state cho revision
-│   ├── generate_report_vn.py           ← Scoring engine + báo cáo MD
+│   ├── generate_report_vn.py           ← Scoring engine + báo cáo MD (auto-save snapshot)
 │   ├── data/
 │   │   ├── .cache/                     ← Daily fetch cache (gitignored)
 │   │   └── .cache_fundamental/         ← Weekly fetch cache (gitignored)
@@ -376,9 +375,10 @@ stock-guess-system/
 ├── analyze/                            ← AI layer (báo cáo CTCK + outlook)
 │   ├── fetch_simplize_full.py          ← Download báo cáo CTCK
 │   ├── docs/
-│   │   ├── update_qualitative_prompt.md ← Hướng dẫn AI batch process
-│   │   ├── analyze_vn.md
-│   │   └── stock_analysis_report_vn.md  ← (link tới simple/docs)
+│   │   ├── update_qualitative_prompt.md ← Hướng dẫn AI biweekly outlook
+│   │   ├── lynch_review_prompt.md       ← Hướng dẫn AI quarterly Lynch override
+│   │   ├── cycle_position_prompt.md     ← Hướng dẫn AI biweekly cycle position
+│   │   └── analyze_vn.md
 │   └── data/
 │       └── reports/                    ← PDF cache + manifest (gitignored)
 │
@@ -495,8 +495,28 @@ NLG,Bất động sản,6,7,Quỹ đất 7M m² > market cap,Pháp lý chậm,As
 | `companies_fundamental.csv missing` | Chạy `make fundamentals` trước |
 | Outlook = N/A cho nhiều mã | Chạy AI batch process (xem biweekly workflow) |
 | Lynch = Unknown | Mã thiếu `NetProfit_5Y_CAGR` hoặc `NetProfit_Growth_TTM`. Fundamentals chưa đủ. |
-| Score Revision = 0 cho mọi mã | Chưa có snapshot tuần trước. Chạy `make snapshot` 1 lần, tuần sau sẽ có Δ. |
+| Score Revision = 0 cho mọi mã | Chưa có snapshot tuần trước. Snapshot tự lưu sau mỗi `make report` — tuần sau sẽ có Δ. |
 | Cache stale | `make clean-cache` rồi chạy lại |
+
+---
+
+## Convention ngôn ngữ
+
+Hệ thống dùng song ngữ có chủ đích — không phải lẫn lộn:
+
+| Layer | Ngôn ngữ | Lý do |
+|-------|----------|-------|
+| **CSV column names** (`ROE_TTM`, `Foreign_Room_Remaining_Pct`, `Outlook_1Y`) | English | Chuẩn data engineering, AI tools/code dễ xử lý |
+| **Lynch categories** (Fast/Stalwart/Cyclical/Slow/Turnaround/Asset) | English | Technical terms, chuẩn quốc tế |
+| **Cycle positions** (Trough/Early/Mid/Late/Peak) | English | Same |
+| **Tier** (S/A/B/C/D/X) | English | Standard rating notation |
+| **Sector raw** (trong fundamental.csv: `Sector_VCI`) | English | VCI API trả English; scoring engine grouping dùng cái này |
+| **Sector display** (báo cáo MD) | Vietnamese | User-friendly, dễ đọc |
+| **Báo cáo MD prose, headers** | Vietnamese | User-facing |
+| **Code comments / docstrings** | English | Convention Python |
+| **AI prompts** | Vietnamese chính + English technical terms | Match VI user + EN data |
+
+Translation map ở [generate_report_vn.py:78](simple/generate_report_vn.py#L78) (`SECTOR_VI` dict). Thêm sector mới vào dict này khi VCI cập nhật taxonomy.
 
 ---
 

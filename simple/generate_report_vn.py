@@ -32,6 +32,7 @@ Lynch adjustments (multiplicative on final score):
 """
 
 import csv
+import shutil
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -49,30 +50,66 @@ MD_OUT        = Path(__file__).resolve().parent / 'docs' / 'stock_analysis_repor
 
 # ─── Weights ─────────────────────────────────────────────────────────────────
 WEIGHTS = {
-    # Quality (25%)
-    'q_roe':          0.07,
-    'q_growth':       0.07,
+    # Quality (22%)
+    'q_roe':          0.06,
+    'q_growth':       0.06,
     'q_margin':       0.04,
     'q_debt':         0.03,
     'q_dividend':     0.02,
-    'q_liquidity':    0.02,
-    # Valuation (20%)
-    'v_pe_sector':    0.08,
-    'v_pe_history':   0.05,
+    'q_liquidity':    0.01,
+    # Valuation (18%)
+    'v_pe_sector':    0.07,
+    'v_pe_history':   0.04,
     'v_pb':           0.04,
     'v_peg':          0.03,
-    # Outlook (35%)
-    'o_1y':           0.20,
-    'o_3y':           0.10,
-    'o_revision':     0.05,
-    # Cash flow / Momentum (15%)
-    'm_foreign':      0.05,
-    'm_momentum':     0.07,
+    # Outlook (25%)
+    'o_1y':           0.13,
+    'o_3y':           0.08,
+    'o_revision':     0.04,
+    # Catalyst & Structural Risk (13%) — forward events + meta-threats
+    'catalyst':       0.08,
+    'risk':           0.05,    # higher score = lower structural risk
+    # Cash flow / Momentum (17%)
+    'm_foreign':      0.04,
+    'm_momentum':     0.08,
     'm_breakout':     0.03,
+    'm_relative':     0.02,    # rank within sector by 3M return
     # Upside (5%)
     'upside':         0.05,
 }
 assert abs(sum(WEIGHTS.values()) - 1.0) < 1e-6, f'Weights sum != 1.0: {sum(WEIGHTS.values())}'
+
+# VCI sector (English, used for grouping & scoring) → Vietnamese for display.
+# Add new VCI sectors here as needed; unmapped sectors fall through unchanged.
+SECTOR_VI = {
+    'Banks':                       'Ngân hàng',
+    'Real Estate':                 'Bất động sản',
+    'Basic Resources':             'Nguyên vật liệu',
+    'Oil & Gas':                   'Dầu khí',
+    'Food & Beverage':             'Thực phẩm & Đồ uống',
+    'Construction & Materials':    'Xây dựng & Vật liệu',
+    'Travel & Leisure':            'Du lịch & Giải trí',
+    'Financial Services':          'Dịch vụ tài chính',
+    'Industrial Goods & Services': 'Hàng & DV công nghiệp',
+    'Utilities':                   'Tiện ích',
+    'Chemicals':                   'Hóa chất',
+    'Personal & Household Goods':  'Hàng tiêu dùng cá nhân',
+    'Health Care':                 'Y tế',
+    'Insurance':                   'Bảo hiểm',
+    'Automobiles & Parts':         'Ô tô & Phụ tùng',
+    'Retail':                      'Bán lẻ',
+    'Technology':                  'Công nghệ',
+    'Media':                       'Truyền thông',
+    'Telecommunications':          'Viễn thông',
+}
+
+
+def sector_vi(sector_en: str) -> str:
+    """Translate VCI English sector to Vietnamese for report display."""
+    if not sector_en:
+        return '—'
+    return SECTOR_VI.get(sector_en.strip(), sector_en)
+
 
 TIER_THRESHOLDS = [
     (8.0, 'S'),
@@ -99,7 +136,7 @@ class Stock:
     return_3m: float = 0.0
     return_6m: float = 0.0
     rsi_14: float = 50.0
-    is_breakout: bool = False
+    breakout_score: float = 5.0   # 1-10 quality score (5=neutral, 8+=strong breakout)
     consolidation_days: int = 0
     volume_ratio: float = 0.0
     # fundamentals
@@ -134,10 +171,16 @@ class Stock:
     growth_drivers: str = ''
     key_risks: str = ''
     has_qualitative: bool = False
+    eps_growth_forecast_pct: float | None = None  # forward LNST growth %, used for PEG
+    catalyst_score: float | None = None         # 1-10, forward events not in EPS
+    catalyst_reason: str = ''
+    structural_risk_score: float | None = None  # 1-10, higher = safer (less disruption risk)
+    structural_risk_reason: str = ''
     # Lynch
     lynch_category: str = 'Unknown'
     lynch_reason: str = ''
     lynch_overridden: bool = False  # True if AI overrode rule-based
+    cycle_position: str = ''        # Trough/Early/Mid/Late/Peak (from ai-cycle)
     # revision (week-over-week)
     prev_total_score: float = 0.0
     prev_outlook_1y: int = 0
@@ -158,15 +201,21 @@ class Stock:
     o_1y_s: float = 5.0
     o_3y_s: float = 5.0
     o_revision_s: float = 5.0
+    catalyst_s: float = 5.0
+    risk_s: float = 5.0
     m_foreign_s: float = 5.0
     m_momentum_s: float = 5.0
     m_breakout_s: float = 5.0
+    m_relative_s: float = 5.0
     upside_s: float = 5.0
     # final
     base_score: float = 0.0
     lynch_multiplier: float = 1.0
+    divergence_multiplier: float = 1.0
     total_score: float = 0.0
     tier: str = 'D'
+    alert: str = ''           # '' | 'WATCH' | 'STOP LOSS' — tách rời khỏi conviction score
+    alert_reason: str = ''
     flags: list = field(default_factory=list)
 
 
@@ -215,7 +264,13 @@ def load_quantitative(path: Path) -> dict[str, Stock]:
             s.return_3m = _f(row.get('Return 3M'), 0) or 0
             s.return_6m = _f(row.get('Return 6M'), 0) or 0
             s.rsi_14 = _f(row.get('RSI 14'), 50) or 50
-            s.is_breakout = str(row.get('Breakout', '')).strip().lower() == 'true'
+            # Breakout column: float 1-10 (new format) or 'True'/'False' (legacy)
+            br = row.get('Breakout', '')
+            br_str = str(br).strip().lower()
+            if br_str in ('true', 'false'):  # legacy bool format
+                s.breakout_score = 8.5 if br_str == 'true' else 5.0
+            else:
+                s.breakout_score = _f(br, 5.0) or 5.0
             s.consolidation_days = _i(row.get('Consolidation Days'))
             s.volume_ratio = _f(row.get('Volume Ratio'), 0) or 0
             out[t] = s
@@ -276,6 +331,10 @@ def merge_qualitative(stocks: dict[str, Stock], path: Path):
             s.outlook_3y = _i(row.get('Outlook_3Y'))
             s.growth_drivers = (row.get('Growth_Drivers') or '').strip()
             s.key_risks = (row.get('Key_Risks') or '').strip()
+            # Prefer Simplize recency-weighted target price over VCI simple average
+            simplize_tp = _f(row.get('Target_Price'))
+            if simplize_tp and simplize_tp > 0:
+                s.target_price_avg = simplize_tp
             sec = (row.get('Sector') or '').strip()
             if sec and not s.sector_vi:
                 s.sector_vi = sec
@@ -289,12 +348,24 @@ def merge_qualitative(stocks: dict[str, Stock], path: Path):
                     s.lynch_reason = f'(AI override) {lynch_reason}'
             cycle = (row.get('Cycle_Position') or '').strip()
             if cycle:
+                s.cycle_position = cycle
                 s.lynch_reason = (s.lynch_reason + f' | Cycle: {cycle}').strip(' |')
             eps_fc = _f(row.get('EPS_Forecast_2026'))
             if eps_fc:
                 # Use as forward EPS for refined PEG / upside if needed
                 pass
             s.has_qualitative = bool(s.outlook_1y or s.outlook_3y)
+            eps_g = _f(row.get('EPS_Growth_Forecast_Pct'))
+            if eps_g is not None and -100 < eps_g < 2000:
+                s.eps_growth_forecast_pct = eps_g
+            cat_s = _f(row.get('Catalyst_Score'))
+            if cat_s is not None and 1 <= cat_s <= 10:
+                s.catalyst_score = cat_s
+            s.catalyst_reason = (row.get('Catalyst_Reason') or '').strip()
+            risk_s = _f(row.get('Structural_Risk_Score'))
+            if risk_s is not None and 1 <= risk_s <= 10:
+                s.structural_risk_score = risk_s
+            s.structural_risk_reason = (row.get('Structural_Risk_Reason') or '').strip()
 
 
 def merge_lynch(stocks: dict[str, Stock], path: Path):
@@ -346,11 +417,18 @@ def merge_previous_snapshot(stocks: dict[str, Stock]):
 # ─── Scoring helpers ─────────────────────────────────────────────────────────
 
 def percentile_map(values: list[tuple[str, float]], lower_is_better: bool = False) -> dict[str, float]:
-    """Return ticker → percentile (0-1, higher=better)."""
+    """Return ticker → percentile (0-1) where 1.0 = best, 0 = worst.
+
+    The first item after sorting receives percentile 1.0, so we sort so that
+    the BEST value comes first:
+      - higher_is_better (default, e.g. ROE):    sort DESCENDING (highest first)
+      - lower_is_better (e.g. P/E, D/E):         sort ASCENDING  (lowest first)
+    """
     valid = [(t, v) for t, v in values if v is not None]
     if not valid:
         return {}
-    valid.sort(key=lambda x: x[1], reverse=lower_is_better)
+    # reverse=True → descending; we want descending when higher_is_better
+    valid.sort(key=lambda x: x[1], reverse=not lower_is_better)
     n = len(valid)
     return {t: (n - 1 - rank) / max(1, n - 1) for rank, (t, _) in enumerate(valid)}
 
@@ -429,6 +507,12 @@ def score_quality(stocks: list[Stock]):
             else:          s.q_dividend_s = 10.0
         s.q_liquidity_s = liq_score(s.avg_liquidity_vnd)
 
+    # Cyclical/Turnaround: CAGR5/TTM oscillates with cycle — misleading as quality signal.
+    # Neutralize to 5.0; cycle timing is captured in score_outlook via Cycle_Position.
+    for s in stocks:
+        if s.lynch_category in ('Cyclical', 'Turnaround'):
+            s.q_growth_s = 5.0
+
 
 # ─── Valuation scoring ───────────────────────────────────────────────────────
 
@@ -453,19 +537,41 @@ def score_valuation(stocks: list[Stock]):
     # P/E vs cross-sectional (used as proxy for "vs history" since we don't have time series yet)
     cross_pe_pct = percentile_map([(s.ticker, s.pe) for s in stocks if 0 < s.pe < 200], lower_is_better=True)
 
-    # PEG = P/E / growth (only for Fast/Stalwart-style companies with positive earnings & growth)
+    # PEG = P/E / forward growth rate
+    # Growth rate hierarchy (most to least reliable):
+    #   1. eps_growth_forecast_pct  — AI-extracted 2026F forecast from CTCK reports
+    #   2. netprofit_5y_cagr        — stable historical; avoid base-effect spikes
+    #   3. netprofit_growth_ttm     — last resort, capped at 50%
+    # Skip Cyclical/Turnaround/Slow/Asset: TTM/CAGR is mean-reversion, not structural
+    _PEG_SKIP = {'Cyclical', 'Turnaround', 'Slow', 'Asset'}
     for s in stocks:
-        if 0 < s.pe < 200 and s.netprofit_growth_ttm and s.netprofit_growth_ttm > 5:
-            peg = s.pe / s.netprofit_growth_ttm
-            # PEG <0.5 = great (10), 1 = fair (7), 1.5 = expensive (4), >2 = bad (1)
-            if peg < 0.5: peg_s = 10.0
-            elif peg < 1.0: peg_s = 7.0 + (1.0 - peg) * 6.0    # 1.0→7, 0.5→10
-            elif peg < 1.5: peg_s = 4.0 + (1.5 - peg) * 6.0    # 1.5→4, 1.0→7
-            elif peg < 2.0: peg_s = 1.0 + (2.0 - peg) * 6.0    # 2.0→1, 1.5→4
-            else: peg_s = 1.0
-            s.v_peg_s = clamp(peg_s)
-        else:
+        if s.lynch_category in _PEG_SKIP or not (0 < s.pe < 200):
             s.v_peg_s = 5.0
+            continue
+
+        g = None
+        # 1. Forward forecast (most accurate — anchored to analyst estimates)
+        if s.eps_growth_forecast_pct is not None and s.eps_growth_forecast_pct > 2:
+            g = min(s.eps_growth_forecast_pct, 80.0)  # cap at 80% — extreme turnaround-like growth
+        # 2. 5Y CAGR (stable, avoids single-year base effects)
+        elif s.netprofit_5y_cagr and s.netprofit_5y_cagr > 5:
+            g = min(s.netprofit_5y_cagr, 60.0)
+        # 3. TTM growth (last resort, capped tightly)
+        elif s.netprofit_growth_ttm and s.netprofit_growth_ttm > 5:
+            g = min(s.netprofit_growth_ttm, 40.0)
+
+        if not g:
+            s.v_peg_s = 5.0
+            continue
+
+        peg = s.pe / g
+        # PEG <0.5 = great (10), 1 = fair (7), 1.5 = expensive (4), >2 = bad (1)
+        if peg < 0.5: peg_s = 10.0
+        elif peg < 1.0: peg_s = 7.0 + (1.0 - peg) * 6.0
+        elif peg < 1.5: peg_s = 4.0 + (1.5 - peg) * 6.0
+        elif peg < 2.0: peg_s = 1.0 + (2.0 - peg) * 6.0
+        else: peg_s = 1.0
+        s.v_peg_s = clamp(peg_s)
 
         # Penalize negative P/E (loss-making) heavily
         if s.pe <= 0:
@@ -489,21 +595,80 @@ def score_valuation(stocks: list[Stock]):
 # ─── Outlook scoring ─────────────────────────────────────────────────────────
 
 def score_outlook(stocks: list[Stock]):
+    # Cycle_Position → Outlook_1Y score for Cyclical stocks.
+    # Lynch: don't use EPS for cyclicals — use where they are in the cycle.
+    _CYCLE_SCORE = {'Trough': 9.0, 'Early': 8.0, 'Mid': 6.0, 'Late': 4.0, 'Peak': 2.0}
+
     for s in stocks:
-        s.o_1y_s = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
+        cat = s.lynch_category
+
+        # ── Cyclical: Cycle_Position is the primary 1Y signal ──────────────
+        if cat == 'Cyclical':
+            cp = s.cycle_position
+            if cp in _CYCLE_SCORE:
+                raw_1y = _CYCLE_SCORE[cp]
+                # EPS forward nudges ±0.5 as confirmation only — never overrides
+                eps = s.eps_growth_forecast_pct
+                if eps is not None:
+                    if eps > 30 and cp in ('Trough', 'Early'):
+                        raw_1y = min(10.0, raw_1y + 0.5)
+                    elif eps < -20 and cp in ('Mid', 'Late', 'Peak'):
+                        raw_1y = max(1.0, raw_1y - 0.5)
+            else:
+                # No Cycle_Position set — fall back to AI outlook but cap at 7
+                raw_1y = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
+                raw_1y = min(raw_1y, 7.0)
+                s.flags.append('Cyclical: thiếu Cycle_Position — dùng AI outlook, cap 7')
+
+        # ── Turnaround: EPS recovery + quality gate ──────────────────────
+        elif cat == 'Turnaround':
+            raw_1y = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
+            # Quality gate: turnaround needs real financial improvement, not just EPS bounce
+            roe_ok = (s.roe or 0) >= 5.0
+            debt_ok = s.is_bank or (s.debt_to_equity is None) or (s.debt_to_equity < 3.0)
+            if not roe_ok or not debt_ok:
+                raw_1y = min(raw_1y, 7.0)
+                s.flags.append('Turnaround: chất lượng yếu — cap Outlook_1Y ≤ 7')
+
+        # ── Asset Play: P/B drives value, EPS is secondary ───────────────
+        elif cat == 'Asset':
+            raw_1y = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
+            raw_1y = min(raw_1y, 7.0)  # forward EPS not the primary signal
+
+        # ── Fast / Stalwart / Slow / Unknown: standard EPS-based ─────────
+        else:
+            raw_1y = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
+
+        # ── Analyst consensus cap (applies to all categories) ────────────
+        total_recs = s.buy_count + s.hold_count + s.sell_count
+        if total_recs >= 1:
+            buy_ratio = s.buy_count / total_recs
+            sell_ratio = s.sell_count / total_recs
+            if s.target_price_avg > 0 and s.current_price > 0:
+                target_up = (s.target_price_avg - s.current_price) / s.current_price
+            else:
+                target_up = None
+
+            if s.buy_count == 0 and sell_ratio == 0:
+                raw_1y = min(raw_1y, 7.0)
+                if target_up is not None and target_up < 0.05:
+                    raw_1y = min(raw_1y, 6.5)
+            elif sell_ratio > 0.5:
+                raw_1y = min(raw_1y, 5.0)
+            elif buy_ratio < 0.25 and sell_ratio > 0.25:
+                raw_1y = max(1.0, raw_1y - 1.0)
+
+        s.o_1y_s = raw_1y
         s.o_3y_s = clamp(float(s.outlook_3y)) if s.outlook_3y > 0 else 5.0
-        # Revision: prior outlook vs current
+
+        # Revision: week-over-week outlook change
         if s.prev_outlook_1y > 0 and s.outlook_1y > 0:
             s.outlook_revision = s.outlook_1y - s.prev_outlook_1y
-            # +2 = very positive, 0 = neutral, -2 = bad. Map to 1-10 with neutral=5.
             s.o_revision_s = clamp(5.0 + s.outlook_revision * 1.5)
         elif s.prev_total_score > 0:
-            # Use total score change as proxy
-            delta = s.total_score - s.prev_total_score  # may be 0 here, set later
-            s.score_revision = delta
-            s.o_revision_s = 5.0  # placeholder; recompute below
+            s.o_revision_s = 5.0
         else:
-            s.o_revision_s = 5.0  # no history yet
+            s.o_revision_s = 5.0
 
 
 # ─── Cash flow / Momentum scoring ────────────────────────────────────────────
@@ -555,12 +720,106 @@ def score_momentum_block(stocks: list[Stock]):
             base *= (1.0 - min(0.40, (max_med - 0.25) * 2.0))
         s.m_momentum_s = clamp(base)
 
-        # Breakout: bonus if recent + healthy volume
-        if s.is_breakout:
-            s.m_breakout_s = 8.0 + min(2.0, (s.volume_ratio - 1.5))
-            s.flags.append(f'Breakout ({s.consolidation_days}d, vol {s.volume_ratio:.1f}x)')
-        else:
-            s.m_breakout_s = 5.0
+        # Breakout score (1-10) used directly. Flag emitted only for strong setups.
+        s.m_breakout_s = clamp(s.breakout_score)
+        if s.breakout_score >= 8.0:
+            s.flags.append(f'🚀 Breakout mạnh ({s.breakout_score:.1f}/10, {s.consolidation_days}d, vol {s.volume_ratio:.1f}x)')
+        elif s.breakout_score >= 6.5:
+            s.flags.append(f'Setup breakout ({s.breakout_score:.1f}/10, {s.consolidation_days}d)')
+        elif s.breakout_score < 4.0:
+            s.flags.append(f'⚠ Phá vùng tích lũy yếu ({s.breakout_score:.1f}/10)')
+
+    # Relative strength: rank within sector by 3M return — captures market wisdom
+    by_sector: dict[str, list[Stock]] = {}
+    for s in stocks:
+        by_sector.setdefault(s.sector or 'Other', []).append(s)
+    for sec, group in by_sector.items():
+        if len(group) < 3:
+            for s in group:
+                s.m_relative_s = 5.0
+            continue
+        ranked = sorted(group, key=lambda x: x.return_3m, reverse=True)
+        n = len(ranked)
+        for i, s in enumerate(ranked):
+            # Top → 9-10, middle → 5, bottom → 1-2
+            pct = 1.0 - (i / max(1, n - 1))
+            s.m_relative_s = clamp(1.0 + pct * 9.0)
+
+
+def score_catalyst_and_risk(stocks: list[Stock]):
+    """Catalyst & Structural Risk: load from qualitative CSV. Default 5 (neutral).
+    - catalyst_score: forward events not yet in EPS (10=imminent + concrete + large)
+    - structural_risk_score: meta-threats (10=safe, 1=existential disruption)
+    """
+    for s in stocks:
+        s.catalyst_s = clamp(s.catalyst_score) if s.catalyst_score is not None else 5.0
+        s.risk_s = clamp(s.structural_risk_score) if s.structural_risk_score is not None else 5.0
+
+
+def apply_divergence_detector(stocks: list[Stock]):
+    """Multipliers that adjust for analyst-vs-market signals & catalyst-risk interaction.
+    Applied AFTER base_score + lynch_multiplier, BEFORE final clamp.
+    """
+    for s in stocks:
+        mult = 1.0
+
+        # Analyst-Market divergence: bullish AI/analyst score but market selling
+        # → market is processing risk that hasn't appeared in reports yet
+        if s.outlook_1y >= 8 and s.return_6m < -0.20:
+            mult *= 0.85
+            s.flags.append(f'⚠ Phân kỳ analyst-market mạnh (1Y={s.outlook_1y}, 6M={s.return_6m:.0%})')
+        elif s.outlook_1y >= 8 and s.return_6m < -0.10:
+            mult *= 0.92
+            s.flags.append(f'⚠ Phân kỳ analyst-market (1Y={s.outlook_1y}, 6M={s.return_6m:.0%})')
+
+        # Catalyst-Risk convergence: catalyst tốt nhưng có structural threat
+        if s.catalyst_score and s.catalyst_score >= 8 and s.structural_risk_score and s.structural_risk_score <= 4:
+            mult *= 0.93
+            s.flags.append('⚠ Catalyst mạnh nhưng structural risk cao')
+
+        # Strong conviction: FA + catalyst + market đồng thuận
+        if (s.outlook_1y >= 8
+            and s.catalyst_score and s.catalyst_score >= 7
+            and s.return_3m > 0.10):
+            mult *= 1.05
+            s.flags.append('🎯 Conviction mạnh (FA + catalyst + market)')
+
+        # Story bear: risk cao + market bán mạnh → meta-thesis đang hiện thực
+        if s.structural_risk_score and s.structural_risk_score <= 3 and s.return_6m < -0.10:
+            mult *= 0.90
+            s.flags.append('⚠ Structural risk thực hiện (risk thấp + market bán)')
+
+        s.divergence_multiplier = mult
+
+
+def compute_alerts(stocks: list[Stock]):
+    """Tín hiệu nguy hiểm thuần technical — KHÔNG ảnh hưởng total_score (conviction).
+    Mục đích: cảnh báo user xem xét stop loss/giảm position cho mã đang nắm,
+    tách rời khỏi judgment "có nên mua mới không".
+
+    Levels:
+    - STOP LOSS: tín hiệu đảo chiều mạnh, recommend exit hoặc trim
+    - WATCH:     early warning, monitor sát tuần tới
+    """
+    for s in stocks:
+        late_med = max(s.return_3m, s.return_6m)
+        # Tier 1: STOP LOSS — đảo chiều rõ rệt
+        if s.return_1m < -0.05 and late_med > 0.20:
+            s.alert = 'STOP LOSS'
+            s.alert_reason = f'R1M {s.return_1m:+.0%} sau R3M/R6M +{late_med*100:.0f}% — đảo chiều'
+        elif s.structural_risk_score and s.structural_risk_score <= 3 and s.return_6m < -0.15:
+            s.alert = 'STOP LOSS'
+            s.alert_reason = f'Structural risk thực hiện (R6M {s.return_6m:.0%}, risk={s.structural_risk_score:.0f})'
+        # Tier 2: WATCH — early warning
+        elif s.return_1m < -0.03 and late_med > 0.20:
+            s.alert = 'WATCH'
+            s.alert_reason = f'R1M {s.return_1m:+.0%} sau +{late_med*100:.0f}% — momentum chậm lại'
+        elif s.return_1m < 0 and late_med > 0.30:
+            s.alert = 'WATCH'
+            s.alert_reason = f'R1M {s.return_1m:+.0%} sau +{late_med*100:.0f}% — có thể đỉnh'
+        elif s.return_1w < -0.07:
+            s.alert = 'WATCH'
+            s.alert_reason = f'R1W {s.return_1w:+.0%} — biến động mạnh tuần qua'
 
 
 def score_upside(stocks: list[Stock]):
@@ -588,21 +847,33 @@ def apply_lynch_adjustments(stocks: list[Stock]):
         cat = s.lynch_category
 
         if cat == 'Cyclical':
-            # Margin trend & growth signal where in cycle
-            margin_low = (s.gross_margin or 0) < 15
-            ttm_negative = (s.netprofit_growth_ttm or 0) < -20
-            cagr_negative = (s.netprofit_5y_cagr or 0) < 0
-            # Trough signs: bad recent earnings + low margin → likely near bottom
-            if (ttm_negative or cagr_negative) and margin_low:
-                mult *= 1.10
-                s.flags.append('Cyclical near trough — margin/growth depressed')
-            # Peak signs: very high margin + strong recent profits + low PE
-            margin_high = (s.gross_margin or 0) > 25
-            ttm_strong = (s.netprofit_growth_ttm or 0) > 40
-            low_pe = 0 < s.pe < 7
-            if margin_high and ttm_strong and low_pe:
+            cp = s.cycle_position
+            if cp == 'Trough':
+                mult *= 1.12
+                s.flags.append('Cyclical Trough — tích lũy')
+            elif cp == 'Early':
+                mult *= 1.08
+                s.flags.append('Cyclical Early — phục hồi')
+            elif cp == 'Late':
+                mult *= 0.90
+                s.flags.append('Cyclical Late — giảm tỷ trọng')
+            elif cp == 'Peak':
                 mult *= 0.75
-                s.flags.append('⚠ Cyclical near peak — margin/PE/growth all elevated')
+                s.flags.append('⚠ Cyclical Peak — bán')
+            # Mid: mult = 1.0 (neutral/hold), no flag needed
+            elif not cp:
+                # Fallback heuristic when Cycle_Position not set
+                margin_low = (s.gross_margin or 0) < 15
+                cagr_negative = (s.netprofit_5y_cagr or 0) < 0
+                if cagr_negative and margin_low:
+                    mult *= 1.05
+                    s.flags.append('Cyclical: heuristic trough (thiếu Cycle_Position)')
+                margin_high = (s.gross_margin or 0) > 25
+                ttm_strong = (s.netprofit_growth_ttm or 0) > 40
+                low_pe = 0 < s.pe < 7
+                if margin_high and ttm_strong and low_pe:
+                    mult *= 0.80
+                    s.flags.append('⚠ Cyclical: heuristic peak (thiếu Cycle_Position)')
 
         elif cat == 'Fast':
             # PEG bonus already in score; extra small boost if very high quality growth
@@ -717,6 +988,7 @@ def score_all(stocks_dict: dict[str, Stock]) -> list[Stock]:
     score_quality(stocks)
     score_valuation(stocks)
     score_outlook(stocks)
+    score_catalyst_and_risk(stocks)
     score_momentum_block(stocks)
     score_upside(stocks)
 
@@ -735,16 +1007,20 @@ def score_all(stocks_dict: dict[str, Stock]) -> list[Stock]:
             s.o_1y_s         * WEIGHTS['o_1y'],
             s.o_3y_s         * WEIGHTS['o_3y'],
             s.o_revision_s   * WEIGHTS['o_revision'],
+            s.catalyst_s     * WEIGHTS['catalyst'],
+            s.risk_s         * WEIGHTS['risk'],
             s.m_foreign_s    * WEIGHTS['m_foreign'],
             s.m_momentum_s   * WEIGHTS['m_momentum'],
             s.m_breakout_s   * WEIGHTS['m_breakout'],
+            s.m_relative_s   * WEIGHTS['m_relative'],
             s.upside_s       * WEIGHTS['upside'],
         ])
 
     apply_lynch_adjustments(stocks)
+    apply_divergence_detector(stocks)
 
     for s in stocks:
-        s.total_score = clamp(s.base_score * s.lynch_multiplier, 1.0, 10.0)
+        s.total_score = clamp(s.base_score * s.lynch_multiplier * s.divergence_multiplier, 1.0, 10.0)
         s.score_revision = s.total_score - s.prev_total_score if s.prev_total_score > 0 else 0.0
         # Assign tier
         for thresh, label in TIER_THRESHOLDS:
@@ -756,6 +1032,7 @@ def score_all(stocks_dict: dict[str, Stock]) -> list[Stock]:
             s.flags.append('Chưa có phân tích định tính')
 
     apply_tradability_filters(stocks)
+    compute_alerts(stocks)
 
     stocks.sort(key=lambda s: s.total_score, reverse=True)
     return stocks
@@ -764,16 +1041,34 @@ def score_all(stocks_dict: dict[str, Stock]) -> list[Stock]:
 # ─── Output ──────────────────────────────────────────────────────────────────
 
 def write_csv(stocks: list[Stock], path: Path):
+    # User-friendly field order — flow theo cách user đọc & quyết định.
+    # Quality fundamentals (ROE, CAGR, D/E) ở gần cuối vì đã được tổng hợp
+    # trong scores; chỉ cần raw values khi muốn verify chi tiết.
     fields = [
-        'Ticker', 'Sector', 'Lynch', 'Tier', 'Total Score', 'Base Score', 'Lynch Mult',
-        'Score Revision', 'Outlook 1Y', 'Outlook 3Y', 'Outlook Revision',
-        'ROE TTM', 'NetProfit Growth TTM', 'NetProfit 5Y CAGR', 'D/E',
-        'P/E', 'P/B', 'PEG Score', 'Dividend Yield',
-        'Market Cap (B VND)', 'Foreign Room', 'Liquidity (B VND/day)',
-        'Buy/Hold/Sell', 'Target Price Avg', 'Current Price',
-        'Q ROE', 'Q Growth', 'Q Margin', 'Q Debt', 'Q Liquidity',
-        'V PE Sector', 'V PB', 'M Foreign', 'M Momentum',
+        # 1. Identity
+        'Ticker', 'Sector', 'Lynch', 'Cycle',
+        # 2. Verdict (bottom line — kết luận cuối cùng)
+        'Tier', 'Total Score', 'Alert', 'Alert Reason', 'Score Revision',
+        # 3. Price & target
+        'Current Price', 'Target Price Avg', 'Upside %',
+        # 4. Outlook (forward-looking)
+        'Outlook 1Y', 'Outlook 3Y', 'EPS Growth %', 'Outlook Revision',
+        # 5. Catalyst & Risk (forward events + meta-threats)
+        'Catalyst Score', 'Catalyst Reason', 'Risk Score', 'Risk Reason',
+        # 6. Valuation
+        'P/E', 'P/B', 'PEG Score',
+        # 7. Story (narrative)
         'Growth Drivers', 'Key Risks', 'Flags',
+        # 8. Tradability
+        'Market Cap (B VND)', 'Liquidity (B VND/day)', 'Foreign Room',
+        # 9. Quality fundamentals (raw — để verify chi tiết)
+        'ROE TTM', 'NetProfit 5Y CAGR', 'NetProfit Growth TTM', 'D/E', 'Dividend Yield',
+        # 10. Score breakdown (debug — score components)
+        'Base Score', 'Lynch Mult', 'Divergence Mult',
+        'Q ROE', 'Q Growth', 'Q Margin', 'Q Debt', 'Q Liquidity',
+        'V PE Sector', 'V PB', 'M Foreign', 'M Momentum', 'M Breakout', 'M Relative',
+        # 11. Analyst consensus (less important — at the end)
+        'Buy', 'Hold', 'Sell',
     ]
     with open(path, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=fields)
@@ -781,33 +1076,62 @@ def write_csv(stocks: list[Stock], path: Path):
         for s in stocks:
             mc_b = s.market_cap / 1e9 if s.market_cap else 0
             liq_b = s.avg_liquidity_vnd / 1e9 if s.avg_liquidity_vnd else 0
-            fr = f'{s.foreign_room_remaining*100:.1f}%' if s.foreign_room_remaining is not None else '—'
+            # Numeric values only (no %, no +, no thousand separators) so Excel/Sheets sort numerically.
+            fr = f'{s.foreign_room_remaining*100:.2f}' if s.foreign_room_remaining is not None else ''
+            upside = ''
+            if s.target_price_avg > 0 and s.current_price > 0:
+                upside = f'{(s.target_price_avg/s.current_price - 1)*100:.2f}'
             w.writerow({
+                # 1. Identity
                 'Ticker':              s.ticker,
                 'Sector':              s.sector or s.sector_vi or '',
                 'Lynch':               s.lynch_category + ('*' if s.lynch_overridden else ''),
+                'Cycle':               s.cycle_position or '',
+                # 2. Verdict
                 'Tier':                s.tier,
                 'Total Score':         f'{s.total_score:.2f}',
-                'Base Score':          f'{s.base_score:.2f}',
-                'Lynch Mult':          f'{s.lynch_multiplier:.2f}',
-                'Score Revision':      f'{s.score_revision:+.2f}' if s.score_revision else '0.00',
+                'Alert':               s.alert,
+                'Alert Reason':        s.alert_reason,
+                'Score Revision':      f'{s.score_revision:.2f}' if s.score_revision else '0',
+                # 3. Price & Consensus
+                'Current Price':       f'{s.current_price:.0f}',
+                'Target Price Avg':    f'{s.target_price_avg:.0f}' if s.target_price_avg else '',
+                'Upside %':            upside,
+                'Buy':                 s.buy_count,
+                'Hold':                s.hold_count,
+                'Sell':                s.sell_count,
+                # 4. Outlook
                 'Outlook 1Y':          s.outlook_1y or '',
                 'Outlook 3Y':          s.outlook_3y or '',
-                'Outlook Revision':    f'{s.outlook_revision:+d}' if s.outlook_revision else '',
+                'EPS Growth %':        f'{s.eps_growth_forecast_pct:.1f}' if s.eps_growth_forecast_pct is not None else '',
+                'Outlook Revision':    f'{s.outlook_revision}' if s.outlook_revision else '',
+                # 5. Catalyst & Risk
+                'Catalyst Score':      f'{s.catalyst_score:.0f}' if s.catalyst_score is not None else '',
+                'Catalyst Reason':     s.catalyst_reason,
+                'Risk Score':          f'{s.structural_risk_score:.0f}' if s.structural_risk_score is not None else '',
+                'Risk Reason':         s.structural_risk_reason,
+                # 6. Quality fundamentals
                 'ROE TTM':             f'{s.roe:.1f}' if s.roe is not None else '',
-                'NetProfit Growth TTM':f'{s.netprofit_growth_ttm:.1f}' if s.netprofit_growth_ttm is not None else '',
                 'NetProfit 5Y CAGR':   f'{s.netprofit_5y_cagr:.1f}' if s.netprofit_5y_cagr is not None else '',
+                'NetProfit Growth TTM':f'{s.netprofit_growth_ttm:.1f}' if s.netprofit_growth_ttm is not None else '',
                 'D/E':                 f'{s.debt_to_equity:.1f}' if s.debt_to_equity is not None else ('bank' if s.is_bank else ''),
+                'Dividend Yield':      f'{s.dividend_yield:.1f}' if s.dividend_yield is not None else '',
+                # 7. Valuation
                 'P/E':                 f'{s.pe:.1f}',
                 'P/B':                 f'{s.pb:.2f}',
                 'PEG Score':           f'{s.v_peg_s:.1f}',
-                'Dividend Yield':      f'{s.dividend_yield:.1f}' if s.dividend_yield is not None else '',
-                'Market Cap (B VND)':  f'{mc_b:,.0f}',
+                # 8. Story
+                'Growth Drivers':      s.growth_drivers,
+                'Key Risks':           s.key_risks,
+                'Flags':               '; '.join(s.flags) if s.flags else '',
+                # 9. Tradability
+                'Market Cap (B VND)':  f'{mc_b:.0f}',
+                'Liquidity (B VND/day)':f'{liq_b:.1f}',
                 'Foreign Room':        fr,
-                'Liquidity (B VND/day)':f'{liq_b:,.1f}',
-                'Buy/Hold/Sell':       f'{s.buy_count}/{s.hold_count}/{s.sell_count}',
-                'Target Price Avg':    f'{s.target_price_avg:,.0f}' if s.target_price_avg else '',
-                'Current Price':       f'{s.current_price:,.0f}',
+                # 10. Score breakdown
+                'Base Score':          f'{s.base_score:.2f}',
+                'Lynch Mult':          f'{s.lynch_multiplier:.2f}',
+                'Divergence Mult':     f'{s.divergence_multiplier:.2f}',
                 'Q ROE':               f'{s.q_roe_s:.1f}',
                 'Q Growth':            f'{s.q_growth_s:.1f}',
                 'Q Margin':            f'{s.q_margin_s:.1f}',
@@ -817,9 +1141,8 @@ def write_csv(stocks: list[Stock], path: Path):
                 'V PB':                f'{s.v_pb_s:.1f}',
                 'M Foreign':           f'{s.m_foreign_s:.1f}',
                 'M Momentum':          f'{s.m_momentum_s:.1f}',
-                'Growth Drivers':      s.growth_drivers,
-                'Key Risks':           s.key_risks,
-                'Flags':               '; '.join(s.flags) if s.flags else '',
+                'M Breakout':          f'{s.m_breakout_s:.1f}',
+                'M Relative':          f'{s.m_relative_s:.1f}',
             })
 
 
@@ -834,7 +1157,8 @@ def write_markdown(stocks: list[Stock], path: Path):
     for s in stocks:
         tier_groups[s.tier].append(s)
         lynch_groups.setdefault(s.lynch_category, []).append(s)
-        sec = s.sector or s.sector_vi or 'Chưa phân loại'
+        # Display in VI; grouping key uses VI to avoid splitting same logical sector
+        sec = sector_vi(s.sector) if s.sector else (s.sector_vi or 'Chưa phân loại')
         sector_groups.setdefault(sec, []).append(s)
 
     L = []
@@ -905,7 +1229,7 @@ def write_markdown(stocks: list[Stock], path: Path):
     w('|---|-----|-------|-------|------|------|--------|------|-----|-----------|-----|-----|---------|')
     rankable = [s for s in stocks if s.tier != 'X']
     for i, s in enumerate(rankable[:20], 1):
-        sec = (s.sector or '—')[:10]
+        sec = sector_vi(s.sector)[:12] if s.sector else '—'
         rev = f'{s.score_revision:+.2f}' if s.score_revision else '—'
         roe = f'{s.roe:.0f}%' if s.roe is not None else '—'
         gr = f'{s.netprofit_growth_ttm:+.0f}%' if s.netprofit_growth_ttm is not None else '—'
@@ -922,7 +1246,7 @@ def write_markdown(stocks: list[Stock], path: Path):
     w('')
     for i, s in enumerate(rankable[:10], 1):
         p = f"{int(s.current_price):,}".replace(',', '.')
-        w(f'### {i}. {s.ticker} — {s.sector or "—"}')
+        w(f'### {i}. {s.ticker} — {sector_vi(s.sector)}')
         w('')
         w(f'**Tier {s.tier}** — Tổng điểm **{s.total_score:.2f}/10** (base {s.base_score:.2f} × Lynch {s.lynch_multiplier:.2f})')
         w(f'**Lynch Category:** {s.lynch_category} — {s.lynch_reason}')
@@ -978,7 +1302,7 @@ def write_markdown(stocks: list[Stock], path: Path):
             w('|-----|-------|------|------|--------|-----------|---------|-----|----------------|')
             for s in group_sorted[:25]:
                 pos = '⚠ Peak?' if any('peak' in fl.lower() for fl in s.flags) else ('Trough?' if any('trough' in fl.lower() for fl in s.flags) else 'Mid')
-                w(f'| **{s.ticker}** | {(s.sector or "—")[:12]} | {s.tier} | {s.total_score:.2f} '
+                w(f'| **{s.ticker}** | {sector_vi(s.sector)[:14]} | {s.tier} | {s.total_score:.2f} '
                   f'| {(f"{s.gross_margin:.1f}%" if s.gross_margin else "—")} '
                   f'| {(f"{s.netprofit_growth_ttm:+.0f}%" if s.netprofit_growth_ttm is not None else "—")} '
                   f'| {(f"{s.netprofit_5y_cagr:+.1f}%" if s.netprofit_5y_cagr is not None else "—")} '
@@ -987,7 +1311,7 @@ def write_markdown(stocks: list[Stock], path: Path):
             w('| Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |')
             w('|-----|-------|------|------|------|-----|-----------|-----|----------|')
             for s in group_sorted[:25]:
-                w(f'| **{s.ticker}** | {(s.sector or "—")[:12]} | {s.tier} | {s.total_score:.2f} '
+                w(f'| **{s.ticker}** | {sector_vi(s.sector)[:14]} | {s.tier} | {s.total_score:.2f} '
                   f'| {s.outlook_1y or "—"} '
                   f'| {(f"{s.roe:.0f}%" if s.roe is not None else "—")} '
                   f'| {(f"{s.netprofit_growth_ttm:+.0f}%" if s.netprofit_growth_ttm is not None else "—")} '
@@ -1135,6 +1459,19 @@ def main():
     print('💾 Writing CSV')
     write_csv(ranked, CSV_OUT)
 
+    # Save snapshot for week-over-week revision tracking next run.
+    # Same-week reruns overwrite (last run = baseline for next week).
+    iso_year, iso_week, _ = date.today().isocalendar()
+    SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    snapshot_path = SNAPSHOT_DIR / f'{iso_year}-W{iso_week:02d}.csv'
+    shutil.copy(CSV_OUT, snapshot_path)
+    # Prune snapshots older than 52 weeks
+    snaps = sorted(SNAPSHOT_DIR.glob('*.csv'))
+    if len(snaps) > 52:
+        for old in snaps[:-52]:
+            old.unlink()
+    print(f'📸 Snapshot: {snapshot_path.name}')
+
     print('📝 Writing Markdown')
     MD_OUT.parent.mkdir(parents=True, exist_ok=True)
     write_markdown(ranked, MD_OUT)
@@ -1148,6 +1485,36 @@ def main():
     for i, s in enumerate(rankable[:10], 1):
         rev = f' Δ{s.score_revision:+.2f}' if s.score_revision else ''
         print(f'  {i:2d}. {s.ticker:<5} [{s.lynch_category[:5]:<5}] {s.tier} {s.total_score:.2f}{rev}  ({s.sector[:15]})')
+
+    # Stop-loss alerts: liệt kê mọi mã có alert (đặc biệt là mã user đang nắm)
+    alerts = [s for s in ranked if s.alert]
+    if alerts:
+        stop_loss = [s for s in alerts if s.alert == 'STOP LOSS']
+        watch = [s for s in alerts if s.alert == 'WATCH']
+        print(f'\n🚨 Cảnh báo nguy hiểm — không ảnh hưởng score nhưng cần chú ý:')
+        if stop_loss:
+            print(f'  STOP LOSS ({len(stop_loss)} mã):')
+            for s in stop_loss[:10]:
+                print(f'    • {s.ticker:<5} [{s.tier}] {s.alert_reason}')
+        if watch:
+            print(f'  WATCH ({len(watch)} mã):')
+            for s in watch[:10]:
+                print(f'    • {s.ticker:<5} [{s.tier}] {s.alert_reason}')
+
+    # Sector concentration check: nếu S+A có ≥4 mã cùng sector → warn
+    # VN có vài đợt sector-wide crash (BĐS Q3/24, cao su Q1/25, thép Q3/23) — concentration risk thực sự
+    top_picks = [s for s in ranked if s.tier in ('S', 'A')]
+    if top_picks:
+        sec_groups: dict[str, list] = {}
+        for s in top_picks:
+            sec = sector_vi(s.sector) if s.sector else 'Chưa phân loại'
+            sec_groups.setdefault(sec, []).append(s.ticker)
+        crowded = {sec: tickers for sec, tickers in sec_groups.items() if len(tickers) >= 4}
+        if crowded:
+            print(f'\n⚠️  Sector concentration warning (S+A picks):')
+            for sec, tickers in sorted(crowded.items(), key=lambda x: -len(x[1])):
+                print(f'   • {sec}: {len(tickers)} mã ({", ".join(tickers)})')
+            print('   → Cân nhắc giảm exposure 1 sector hoặc thêm mã defensive khác sector')
 
 
 if __name__ == '__main__':

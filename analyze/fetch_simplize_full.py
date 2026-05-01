@@ -37,7 +37,7 @@ MANIFEST_CSV = REPORTS_DIR / "manifest.csv"
 
 TOP_N_PDF = 2          # download top N most recent PDFs per ticker
 MAX_PDF_PAGES = 6      # parse first N pages of each PDF
-HALF_LIFE_DAYS = 90    # for target price weighting
+HALF_LIFE_DAYS = 60    # for target price weighting (60d: ~3 months, 180d: ~15% weight)
 MAX_WORKERS = 8        # parallel fetches
 REQUEST_TIMEOUT = 30
 TODAY = datetime.now()
