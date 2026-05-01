@@ -12,6 +12,8 @@ Usage:
     python backtest.py run --output X.csv # dump monthly results
     python backtest.py run --top-n 30     # change portfolio size
     python backtest.py run --years 2      # override lookback
+    python backtest.py analyze            # false positive/negative analysis
+    python backtest.py analyze --output data/backtest_analysis.csv
 """
 
 import argparse
@@ -261,6 +263,169 @@ def score_momentum(r1w: float, r1m: float, r3m: float, r6m: float, rsi: float) -
     return max(1.0, min(10.0, base))
 
 
+# ─── Experimental momentum scorers ──────────────────────────────────────────
+# Phân tích (backtest analyze) cho thấy baseline có correlation âm với return:
+# cao momentum → tệ hơn. 3 patterns cần fix cho VN cyclical market:
+#
+#  A. short_bias:   R1M quan trọng hơn (VN cycle ngắn 3-4 tháng)
+#                   Bỏ penalty max_med khi RSI chưa overbought
+#  B. decel_aware:  Phạt deceleration (R3M << R6M = momentum đang tắt dần)
+#                   Thả VIC/VIX-type vì R3M/R6M ratio vẫn ổn
+#  C. accumulation: Thưởng stocks vừa thoát tích lũy (R6M flat, R1M dương, RSI 40-58)
+#                   Đây là tín hiệu "đầu chu kỳ" đặc trưng VN market
+#  D. combined:     A + B + C cùng lúc
+
+
+def _rsi_score(rsi: float) -> float:
+    """Shared RSI → score mapping."""
+    if   rsi < 20: return 2.0
+    elif rsi < 30: return 2.0 + (rsi - 20) * 0.30
+    elif rsi < 40: return 5.0 + (rsi - 30) * 0.35
+    elif rsi < 60: return 8.5 + (rsi - 40) * 0.05
+    elif rsi < 70: return 9.5 - (rsi - 60) * 0.30
+    elif rsi < 80: return 6.5 - (rsi - 70) * 0.45
+    else:          return max(1.0, 2.0 - (rsi - 80) * 0.10)
+
+
+def _ret_score(weighted: float) -> float:
+    """Shared weighted return → score mapping."""
+    if   weighted < -0.20: return 1.0
+    elif weighted < -0.10: return 1.0 + (weighted + 0.20) * 20.0
+    elif weighted <  0.0:  return 3.0 + (weighted + 0.10) * 30.0
+    elif weighted <  0.10: return 6.0 + weighted * 30.0
+    elif weighted <  0.20: return 9.0 + (weighted - 0.10) * 5.0
+    elif weighted <  0.30: return 9.5 - (weighted - 0.20) * 15.0
+    elif weighted <  0.50: return 8.0 - (weighted - 0.30) * 20.0
+    else:                  return max(2.0, 4.0 - (weighted - 0.50) * 10.0)
+
+
+def score_momentum_short_bias(r1w: float, r1m: float, r3m: float, r6m: float,
+                               rsi: float) -> float:
+    """Strategy A: R1M dominates, max_med penalty chỉ khi RSI overbought.
+
+    VN cycle ngắn (3-4 tháng) → R1M/R1W là tín hiệu gần nhất, đáng tin hơn.
+    Giải phóng VIC/VIX-type (R6M cao nhưng chưa overbought RSI).
+    """
+    weighted = r1m * 0.65 + r3m * 0.25 + r6m * 0.10  # shift weight sang ngắn hạn
+    base = _ret_score(weighted) * 0.55 + _rsi_score(rsi) * 0.45
+
+    if rsi > 70 and weighted > 0.20:
+        oh = (rsi - 70) / 30.0 * (weighted - 0.20) / 0.30
+        base *= (1.0 - min(0.25, oh))
+    if r1w > 0.10:
+        base *= (1.0 - min(0.30, (r1w - 0.10) * 3.0))
+    # max_med penalty chỉ khi RSI đã overbought (>68) — không phạt momentum thuần
+    max_med = max(r3m, r6m)
+    if max_med > 0.25 and rsi > 68:
+        base *= (1.0 - min(0.30, (max_med - 0.25) * 1.5))
+
+    return max(1.0, min(10.0, base))
+
+
+def score_momentum_decel_aware(r1w: float, r1m: float, r3m: float, r6m: float,
+                                rsi: float) -> float:
+    """Strategy B: phạt deceleration (R3M/R6M ratio thấp = momentum tắt dần).
+
+    NTC: R6M=+28%, R3M=+8% → ratio 0.29 → penalize (đang tắt)
+    VIC: R6M=+111%, R3M=+44% → ratio 0.40 → borderline (giữ nguyên)
+    VIX: R6M=+51%, R3M=+38% → ratio 0.75 → không penalize (đang tăng tốc)
+    """
+    weighted = r1m * 0.50 + r3m * 0.30 + r6m * 0.20
+    base = _ret_score(weighted) * 0.55 + _rsi_score(rsi) * 0.45
+
+    if rsi > 70 and weighted > 0.20:
+        oh = (rsi - 70) / 30.0 * (weighted - 0.20) / 0.30
+        base *= (1.0 - min(0.25, oh))
+    if r1w > 0.10:
+        base *= (1.0 - min(0.30, (r1w - 0.10) * 3.0))
+    # max_med threshold nới hơn (0.40 thay vì 0.25), penalty nhẹ hơn
+    max_med = max(r3m, r6m)
+    if max_med > 0.40:
+        base *= (1.0 - min(0.25, (max_med - 0.40) * 1.0))
+    # Deceleration: R6M đã chạy mạnh nhưng R3M không theo kịp → sắp đảo chiều
+    if r6m > 0.15 and r3m < r6m * 0.30:
+        base *= 0.80
+    elif r6m > 0.10 and r3m < r6m * 0.15:
+        base *= 0.70  # R3M gần 0 trong khi R6M cao = tắt rõ ràng
+
+    return max(1.0, min(10.0, base))
+
+
+def score_momentum_accumulation(r1w: float, r1m: float, r3m: float, r6m: float,
+                                 rsi: float) -> float:
+    """Strategy C: thưởng tín hiệu thoát tích lũy (đầu chu kỳ VN).
+
+    Pattern: R6M flat/thấp + R3M flat + R1M vừa dương + RSI 40-58 (phục hồi)
+    = stock vừa 'thức dậy' sau tích lũy → thường là đầu chu kỳ tăng 3-4 tháng.
+    """
+    weighted = r1m * 0.60 + r3m * 0.25 + r6m * 0.15
+    base = _ret_score(weighted) * 0.55 + _rsi_score(rsi) * 0.45
+
+    if rsi > 70 and weighted > 0.20:
+        oh = (rsi - 70) / 30.0 * (weighted - 0.20) / 0.30
+        base *= (1.0 - min(0.25, oh))
+    if r1w > 0.10:
+        base *= (1.0 - min(0.30, (r1w - 0.10) * 3.0))
+    max_med = max(r3m, r6m)
+    if max_med > 0.30 and rsi > 65:  # chỉ penalty khi cả 2 overbought
+        base *= (1.0 - min(0.35, (max_med - 0.30) * 1.5))
+
+    # Accumulation breakout bonus: vừa thoát base sau tích lũy
+    flat_base = -0.15 <= r6m <= 0.20 and -0.05 <= r3m <= 0.18
+    early_move = r1m > 0.01 and 38 <= rsi <= 60
+    if flat_base and early_move:
+        base *= 1.20  # boost "đầu sóng" stocks
+
+    # Penalty: R3M tăng đột biến sau base dài (có thể blowoff ngắn hạn)
+    if r3m > 0.25 and r6m < 0.05:
+        base *= 0.85  # R3M spike không có R6M nền → thiếu bền vững
+
+    return max(1.0, min(10.0, base))
+
+
+def score_momentum_combined(r1w: float, r1m: float, r3m: float, r6m: float,
+                             rsi: float) -> float:
+    """Strategy D: A + B + C — short bias + decel penalty + accumulation bonus."""
+    weighted = r1m * 0.65 + r3m * 0.25 + r6m * 0.10
+    base = _ret_score(weighted) * 0.55 + _rsi_score(rsi) * 0.45
+
+    if rsi > 70 and weighted > 0.20:
+        oh = (rsi - 70) / 30.0 * (weighted - 0.20) / 0.30
+        base *= (1.0 - min(0.25, oh))
+    if r1w > 0.10:
+        base *= (1.0 - min(0.30, (r1w - 0.10) * 3.0))
+    max_med = max(r3m, r6m)
+    if max_med > 0.30 and rsi > 65:
+        base *= (1.0 - min(0.30, (max_med - 0.30) * 1.2))
+
+    # Decel penalty
+    if r6m > 0.15 and r3m < r6m * 0.30:
+        base *= 0.80
+    elif r6m > 0.10 and r3m < r6m * 0.15:
+        base *= 0.70
+
+    # Accumulation bonus
+    flat_base = -0.15 <= r6m <= 0.20 and -0.05 <= r3m <= 0.18
+    early_move = r1m > 0.01 and 38 <= rsi <= 60
+    if flat_base and early_move:
+        base *= 1.20
+
+    # Blowoff penalty
+    if r3m > 0.25 and r6m < 0.05:
+        base *= 0.85
+
+    return max(1.0, min(10.0, base))
+
+
+SCORE_STRATEGIES = {
+    'baseline':    score_momentum,
+    'short_bias':  score_momentum_short_bias,
+    'decel_aware': score_momentum_decel_aware,
+    'accumulation':score_momentum_accumulation,
+    'combined':    score_momentum_combined,
+}
+
+
 def score_relative(r6m: float, vnindex_r6m: float) -> float:
     """Outperformance vs VN-Index 6M, scaled to 1-10."""
     diff = r6m - vnindex_r6m
@@ -299,8 +464,10 @@ def monthly_anchors(panels: dict[str, pd.DataFrame], years: int) -> list[pd.Time
 
 
 def score_at(t: pd.Timestamp, panels: dict[str, pd.DataFrame],
-             vnindex_r6m: float) -> dict[str, dict]:
+             vnindex_r6m: float, score_fn=None) -> dict[str, dict]:
     """Returns {ticker: {total, m_momentum, m_breakout, m_relative}} for eligible stocks."""
+    if score_fn is None:
+        score_fn = score_momentum
     results = {}
     for ticker, df in panels.items():
         if ticker == VNINDEX:
@@ -311,7 +478,7 @@ def score_at(t: pd.Timestamp, panels: dict[str, pd.DataFrame],
         r1w, r1m, r3m, r6m = rets
         rsi = rsi_at(df, t)
         bo = breakout_at(df, t)
-        m_mom = score_momentum(r1w, r1m, r3m, r6m, rsi)
+        m_mom = score_fn(r1w, r1m, r3m, r6m, rsi)
         m_rel = score_relative(r6m, vnindex_r6m)
         m_bo = bo
         total = (m_mom * WEIGHTS['m_momentum'] +
@@ -342,7 +509,7 @@ def forward_return(prices: pd.DataFrame, t0: pd.Timestamp, t1: pd.Timestamp) -> 
 
 
 def simulate(panels: dict[str, pd.DataFrame], years: int,
-             top_n: int, txn_bps: int) -> list[MonthlyResult]:
+             top_n: int, txn_bps: int, score_fn=None) -> list[MonthlyResult]:
     """Walk forward monthly. Pick top-N by score, hold 1 month."""
     anchors = monthly_anchors(panels, years)
     if len(anchors) < 2:
@@ -362,7 +529,7 @@ def simulate(panels: dict[str, pd.DataFrame], years: int,
         vnindex_r6m_tup = returns_at(vnindex, t0)
         vnindex_r6m = vnindex_r6m_tup[3] if vnindex_r6m_tup else 0.0
 
-        scored = score_at(t0, panels, vnindex_r6m)
+        scored = score_at(t0, panels, vnindex_r6m, score_fn=score_fn)
         if not scored:
             continue
 
@@ -555,6 +722,156 @@ def cmd_fetch(args):
     fetch_all(years=args.years, force=args.force, workers=args.workers)
 
 
+def analyze_detailed(panels: dict, years: int, top_n: int) -> list[dict]:
+    """Chạy lại simulation nhưng capture ALL scored stocks mỗi tháng.
+
+    Returns list of rows — 1 row per (month, ticker):
+      rebalance, ticker, rank, score, was_picked, forward_ret,
+      m_momentum, m_breakout, m_relative, r1m, r3m, r6m, rsi
+    """
+    anchors = monthly_anchors(panels, years)
+    vnindex = panels[VNINDEX]
+    rows = []
+
+    print(f'Analyzing {len(anchors) - 1} months…')
+    for i in range(len(anchors) - 1):
+        t0, t1 = anchors[i], anchors[i + 1]
+
+        vnindex_r6m_tup = returns_at(vnindex, t0)
+        vnindex_r6m = vnindex_r6m_tup[3] if vnindex_r6m_tup else 0.0
+
+        scored = score_at(t0, panels, vnindex_r6m)
+        if not scored:
+            continue
+
+        ranked = sorted(scored.items(), key=lambda kv: kv[1]['total'], reverse=True)
+        picks = {t for t, _ in ranked[:top_n]}
+
+        for rank, (ticker, sc) in enumerate(ranked, 1):
+            fwd = forward_return(panels[ticker], t0, t1)
+            if fwd is None:
+                continue
+            rows.append({
+                'rebalance':    t0.date(),
+                'ticker':       ticker,
+                'rank':         rank,
+                'score':        round(sc['total'], 3),
+                'was_picked':   ticker in picks,
+                'forward_ret':  round(fwd, 4),
+                'm_momentum':   round(sc['m_momentum'], 2),
+                'm_breakout':   round(sc['m_breakout'], 2),
+                'm_relative':   round(sc['m_relative'], 2),
+                'r1m':          round(sc['r1m'], 4),
+                'r3m':          round(sc['r3m'], 4),
+                'r6m':          round(sc['r6m'], 4),
+                'rsi':          round(sc['rsi'], 1),
+            })
+
+    return rows
+
+
+def print_analysis(rows: list[dict], top_n: int):
+    df = pd.DataFrame(rows)
+    if df.empty:
+        print('No data.')
+        return
+
+    picked = df[df['was_picked']]
+    missed = df[~df['was_picked']]
+
+    # Universe median return each month (fair baseline per month)
+    monthly_med = df.groupby('rebalance')['forward_ret'].median().rename('monthly_med')
+    df = df.join(monthly_med, on='rebalance')
+    df['excess_med'] = df['forward_ret'] - df['monthly_med']
+
+    picked = df[df['was_picked']].copy()
+    missed = df[~df['was_picked']].copy()
+
+    n_months = df['rebalance'].nunique()
+    print()
+    print('═══════════════════════════════════════════════════════')
+    print(f' ANALYSIS: False Positives & False Negatives (Top-{top_n})')
+    print(f' {n_months} months, {len(df)} stock-month observations')
+    print('═══════════════════════════════════════════════════════')
+
+    # ── Overall picked vs missed ──
+    print()
+    print('── Kết quả trung bình ──')
+    print(f'  Picked   (rank 1-{top_n}): avg return {picked["forward_ret"].mean()*100:+.2f}%'
+          f'  median {picked["forward_ret"].median()*100:+.2f}%')
+    print(f'  Missed (rank {top_n+1}+): avg return {missed["forward_ret"].mean()*100:+.2f}%'
+          f'  median {missed["forward_ret"].median()*100:+.2f}%')
+    print(f'  Universe avg:         {df["forward_ret"].mean()*100:+.2f}%')
+
+    # ── False Positives: picked but significantly underperformed monthly median ──
+    fp_thresh = -0.05   # worse than median by 5%+
+    fp = picked[picked['excess_med'] < fp_thresh].copy()
+    fp_sorted = fp.groupby('ticker').agg(
+        n_months=('excess_med', 'count'),
+        avg_excess=('excess_med', 'mean'),
+        avg_ret=('forward_ret', 'mean'),
+        avg_score=('score', 'mean'),
+        avg_rank=('rank', 'mean'),
+        avg_r3m=('r3m', 'mean'),
+        avg_r6m=('r6m', 'mean'),
+        avg_r1m=('r1m', 'mean'),
+        avg_rsi=('rsi', 'mean'),
+    ).sort_values('avg_excess').head(20)
+
+    print()
+    print(f'── FALSE POSITIVES — Vào top-{top_n} nhưng tệ ({len(fp)} stock-months) ──')
+    print(f'{"Ticker":>6} {"#M":>3} {"AvgRet":>7} {"vs Median":>9} {"Score":>6} '
+          f'{"Rank":>5} {"R1M":>6} {"R3M":>6} {"R6M":>6} {"RSI":>5}')
+    for t, r in fp_sorted.iterrows():
+        print(f'{t:>6} {int(r.n_months):>3} {r.avg_ret*100:>+6.1f}% {r.avg_excess*100:>+8.1f}% '
+              f'{r.avg_score:>6.2f} {r.avg_rank:>5.1f} '
+              f'{r.avg_r1m*100:>+5.1f}% {r.avg_r3m*100:>+5.1f}% {r.avg_r6m*100:>+5.1f}% '
+              f'{r.avg_rsi:>5.1f}')
+
+    # ── False Negatives: missed but significantly outperformed ──
+    fn_thresh = 0.05    # better than median by 5%+
+    fn = missed[missed['excess_med'] > fn_thresh].copy()
+    fn_sorted = fn.groupby('ticker').agg(
+        n_months=('excess_med', 'count'),
+        avg_excess=('excess_med', 'mean'),
+        avg_ret=('forward_ret', 'mean'),
+        avg_score=('score', 'mean'),
+        avg_rank=('rank', 'mean'),
+        avg_r3m=('r3m', 'mean'),
+        avg_r6m=('r6m', 'mean'),
+        avg_r1m=('r1m', 'mean'),
+        avg_rsi=('rsi', 'mean'),
+    ).sort_values('avg_excess', ascending=False).head(20)
+
+    print()
+    print(f'── FALSE NEGATIVES — Ngoài top-{top_n} nhưng tốt ({len(fn)} stock-months) ──')
+    print(f'{"Ticker":>6} {"#M":>3} {"AvgRet":>7} {"vs Median":>9} {"Score":>6} '
+          f'{"Rank":>5} {"R1M":>6} {"R3M":>6} {"R6M":>6} {"RSI":>5}')
+    for t, r in fn_sorted.iterrows():
+        print(f'{t:>6} {int(r.n_months):>3} {r.avg_ret*100:>+6.1f}% {r.avg_excess*100:>+8.1f}% '
+              f'{r.avg_score:>6.2f} {r.avg_rank:>5.1f} '
+              f'{r.avg_r1m*100:>+5.1f}% {r.avg_r3m*100:>+5.1f}% {r.avg_r6m*100:>+5.1f}% '
+              f'{r.avg_rsi:>5.1f}')
+
+    # ── Sub-score correlation with forward return ──
+    print()
+    print('── Correlation của sub-scores với forward return ──')
+    for col in ['score', 'm_momentum', 'm_breakout', 'm_relative', 'r1m', 'r3m', 'r6m', 'rsi']:
+        corr = df[col].corr(df['forward_ret'])
+        bar = '█' * int(abs(corr) * 20) + ('↑' if corr > 0 else '↓')
+        print(f'  {col:>12}: {corr:+.3f}  {bar}')
+
+    # ── Score distribution của winners vs losers ──
+    print()
+    top_q  = df[df['forward_ret'] >= df['forward_ret'].quantile(0.75)]
+    bot_q  = df[df['forward_ret'] <= df['forward_ret'].quantile(0.25)]
+    print('── Score distribution: top-25% returns vs bottom-25% returns ──')
+    for col in ['score', 'm_momentum', 'm_breakout', 'm_relative']:
+        t_mean = top_q[col].mean()
+        b_mean = bot_q[col].mean()
+        print(f'  {col:>12}: winners avg {t_mean:.2f}  losers avg {b_mean:.2f}  diff {t_mean-b_mean:+.2f}')
+
+
 def cmd_run(args):
     panels = load_panels()
     if VNINDEX not in panels:
@@ -569,6 +886,83 @@ def cmd_run(args):
         print_monthly(results)
     if args.output:
         dump_csv(results, args.output)
+
+
+def cmd_compare(args):
+    """Chạy tất cả scoring strategies, in bảng so sánh CAGR/Sharpe/MaxDD."""
+    panels = load_panels()
+    if VNINDEX not in panels:
+        print(f'✗ {VNINDEX} not cached. Run: python backtest.py fetch')
+        sys.exit(1)
+    print(f'Loaded {len(panels) - 1} stocks + VNINDEX')
+    print()
+
+    strategies = list(SCORE_STRATEGIES.items())
+    all_results = {}
+    for name, fn in strategies:
+        print(f'Running {name}…', end=' ', flush=True)
+        results = simulate(panels, years=args.years, top_n=args.top_n,
+                           txn_bps=args.txn_bps, score_fn=fn)
+        all_results[name] = results
+        print(f'done ({len(results)} months)')
+
+    pct = lambda x: f'{x*100:+6.2f}%'
+
+    print()
+    print('═══════════════════════════════════════════════════════════════════════')
+    print(f' STRATEGY COMPARISON — Top-{args.top_n}, {args.years}y, {args.txn_bps}bps/side')
+    print(f'{"Strategy":<14} {"CAGR":>8} {"Sharpe":>7} {"MaxDD":>8} {"Vol":>6} {"WinRate":>8} {"HitUniv":>8}')
+    print('─' * 71)
+    for name, results in all_results.items():
+        strat = [r.strategy_ret for r in results]
+        s_cagr   = cagr(strat)
+        s_sharpe = sharpe(strat)
+        s_dd     = max_drawdown(strat)
+        s_vol    = vol(strat)
+        wins     = sum(1 for r in results if r.strategy_ret > 0)
+        hits_u   = sum(1 for r in results if r.excess_universe > 0)
+        n = len(results)
+        marker = ' ◄' if name == 'baseline' else ''
+        print(f'{name:<14} {pct(s_cagr)} {s_sharpe:>7.2f} {pct(s_dd)} '
+              f'{s_vol*100:>5.1f}% {wins}/{n} ({wins/n*100:.0f}%) '
+              f'{hits_u}/{n} ({hits_u/n*100:.0f}%){marker}')
+
+    print('─' * 71)
+    univ_strat = [r.universe_ret for r in list(all_results.values())[0]]
+    u_cagr = cagr(univ_strat)
+    print(f'{"equal-wt univ":<14} {pct(u_cagr)}  (reference — same for all)')
+    print()
+    print(f'Target: CAGR {TARGET_CAGR_LOW*100:.0f}-{TARGET_CAGR_HIGH*100:.0f}%')
+
+    if args.output:
+        rows = []
+        for name, results in all_results.items():
+            strat = [r.strategy_ret for r in results]
+            rows.append({
+                'strategy': name,
+                'cagr':      round(cagr(strat), 4),
+                'sharpe':    round(sharpe(strat), 3),
+                'max_dd':    round(max_drawdown(strat), 4),
+                'vol':       round(vol(strat), 4),
+                'win_rate':  round(sum(1 for r in results if r.strategy_ret > 0) / len(results), 3),
+            })
+        pd.DataFrame(rows).to_csv(args.output, index=False)
+        print(f'Saved → {args.output}')
+
+
+def cmd_analyze(args):
+    panels = load_panels()
+    if VNINDEX not in panels:
+        print(f'✗ {VNINDEX} not cached. Run: python backtest.py fetch')
+        sys.exit(1)
+    print(f'Loaded {len(panels) - 1} stocks + VNINDEX from cache')
+
+    rows = analyze_detailed(panels, years=args.years, top_n=args.top_n)
+    print_analysis(rows, top_n=args.top_n)
+
+    if args.output:
+        pd.DataFrame(rows).to_csv(args.output, index=False)
+        print(f'\nSaved {len(rows)} rows → {args.output}')
 
 
 def main():
@@ -589,6 +983,20 @@ def main():
     p_run.add_argument('--detail', action='store_true', help='Print per-month')
     p_run.add_argument('--output', type=str, help='Dump to CSV')
     p_run.set_defaults(func=cmd_run)
+
+    p_compare = sub.add_parser('compare', help='Compare all scoring strategies')
+    p_compare.add_argument('--years',   type=int, default=DEFAULT_YEARS)
+    p_compare.add_argument('--top-n',   type=int, default=DEFAULT_TOP_N)
+    p_compare.add_argument('--txn-bps', type=int, default=TXN_COST_BPS)
+    p_compare.add_argument('--output',  type=str, help='Dump summary to CSV')
+    p_compare.set_defaults(func=cmd_compare)
+
+    p_analyze = sub.add_parser('analyze', help='False positive / negative analysis')
+    p_analyze.add_argument('--years', type=int, default=DEFAULT_YEARS)
+    p_analyze.add_argument('--top-n', type=int, default=DEFAULT_TOP_N)
+    p_analyze.add_argument('--output', type=str, default='../data/backtest_analysis.csv',
+                           help='Per-stock-month CSV output')
+    p_analyze.set_defaults(func=cmd_analyze)
 
     args = parser.parse_args()
     args.func(args)

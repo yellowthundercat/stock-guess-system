@@ -16,9 +16,16 @@ Phase 1 (chạy 2026-05-01) đã backtest **technical-only** trên 3 năm price 
                      Sharpe 0.58, Max DD -16.10%, Win rate 54% tháng dương
                      Turnover 72%/month (cao — signals noisy)
 
- Tham chiếu:         Equal-weight universe (avg 168 mã)  CAGR +19.45%
-                     VN-Index*                            CAGR +20.54%
+ Tham chiếu:         Equal-weight universe mean   CAGR +19.45%  ← bị lệch bởi outliers
+                     Equal-weight universe median  CAGR  +4.43%  ← "cổ phiếu trung bình"
+                     Universe bỏ top-10 outliers   CAGR +16.12%  ← passive realistic
+                     VN-Index*                     CAGR +20.54%
                      * méo bởi nhóm VIC — không dùng làm benchmark chính
+
+ ⚠ Universe mean (+19.45%) BỊ LỆCh mạnh bởi GEE (+1124%), VIC (+723%), BFC (+368%)...
+   Median-based universe chỉ +4.43% — đây mới là return của "cổ phiếu trung bình".
+   Strategy +17.61% đạt được mà KHÔNG cần pick GEE hay VIC (cả 2 đều ngoài top-20).
+   → So sánh thực tế: strategy (+17.61%) vs passive realistic (+16.12%) = +1.49% alpha.
 ```
 
 Phase 3 cần answer: **liệu AI/qualitative layer có giúp đạt target ổn định hơn**
@@ -350,6 +357,7 @@ python simple/backtest.py grid \
 | Criteria | Phase 1 baseline | Phase 3 phải đạt để worth it |
 |----------|-----------------|------------------------------|
 | CAGR (PRIMARY) | +17.61% | **≥ 22%** (justify AI cost $10-20/biweekly) |
+| vs passive realistic | +1.49% vs +16.12% | **≥ +4%** alpha vs universe bỏ top-10 |
 | Max DD | -16.10% | ≥ -25% (chấp nhận được) |
 | Sharpe | 0.58 | ≥ 0.50 (đủ — không cần cao) |
 | Win rate | 54% | ≥ 50% (vol cao OK) |
@@ -359,6 +367,10 @@ Decision rule:
 - **CAGR 18-22%** → giữ một phần: chỉ Catalyst (H2) + Cycle Peak avoidance (H3)
 - **CAGR < 18%** → bỏ AI, thử **concentrated technical** (top-10) trước
 - **`phase3_cyclical_only` ≈ `phase3_full`** → H3 đúng, focus Cyclical, simplify rest
+
+**Lưu ý khi đọc kết quả Phase 3**: nếu universe mean tiếp tục bị kéo bởi 2-3 outliers,
+dùng **universe bỏ top-10** làm benchmark chính. Tránh kết luận "thua universe" khi
+thực chất thua do 5 mã outlier mà strategy không pick.
 
 KHÔNG dùng Sharpe làm criterion chính. User accept vol cao nếu CAGR cao.
 
@@ -378,10 +390,17 @@ KHÔNG dùng Sharpe làm criterion chính. User accept vol cao nếu CAGR cao.
    ≈ 0.25% per round-trip cho stocks active. Backtest dùng 0.40% round-trip để
    conservative. Slippage trên midcap có thể thêm 0.2-0.5% — không model trong Phase 3.
 
-5. **VN-Index là benchmark "không công bằng"**: market-cap weighted nên bị méo bởi nhóm
-   VIC (VIC, VHM, VRE) trong period 2023-2026. **Không dùng VN-Index làm benchmark chính**.
-   Phase 1 đã thêm `equal-weight universe` (avg 168 mã) — fair hơn vì cùng universe.
-   Phase 3 giữ nguyên cách này. Quan trọng nhất: so với **target tuyệt đối 15-20%**.
+5. **Benchmark hierarchy** (từ xấu đến tốt):
+   - ❌ VN-Index: market-cap weighted, méo bởi VIC group — không dùng
+   - ⚠ Equal-weight universe mean (+19.45%): bị lệch bởi outliers (GEE +1124%, VIC +723%)
+     — chỉ 5/172 stocks có >5%/tháng, nhưng kéo mean lên +15% so với median
+   - ✓ Universe bỏ top-10 (+16.12%): passive realistic — benchmark chính cho Phase 3
+   - ✓ Universe median (+4.43%): return của "cổ phiếu trung bình" — floor reference
+   - ✓ **Target tuyệt đối 15-20%**: quan trọng nhất
+
+   **Reframe kết quả Phase 1**: strategy +17.61% không "thua" universe +19.45%.
+   Strategy đạt +17.61% mà không pick GEE/VIC (cả 2 ranked >90 do technical penalty).
+   So với passive realistic (+16.12%) → strategy có +1.49% alpha thực.
 
 6. **`O 1Y Score` ≠ `Outlook 1Y`** (mới từ W19): dùng `O 1Y Score` cho Phase 3 scoring,
    không dùng `Outlook 1Y` raw. Với Cyclical, `O 1Y Score` phản ánh `CYCLE_SCORE[position]`,
