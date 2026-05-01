@@ -111,6 +111,8 @@ def sector_vi(sector_en: str) -> str:
     return SECTOR_VI.get(sector_en.strip(), sector_en)
 
 
+CYCLE_SCORE = {'Trough': 9.0, 'Early': 8.0, 'Mid': 6.0, 'Late': 4.0, 'Peak': 2.0}
+
 TIER_THRESHOLDS = [
     (8.0, 'S'),
     (7.0, 'A'),
@@ -597,16 +599,14 @@ def score_valuation(stocks: list[Stock]):
 def score_outlook(stocks: list[Stock]):
     # Cycle_Position → Outlook_1Y score for Cyclical stocks.
     # Lynch: don't use EPS for cyclicals — use where they are in the cycle.
-    _CYCLE_SCORE = {'Trough': 9.0, 'Early': 8.0, 'Mid': 6.0, 'Late': 4.0, 'Peak': 2.0}
-
     for s in stocks:
         cat = s.lynch_category
 
         # ── Cyclical: Cycle_Position is the primary 1Y signal ──────────────
         if cat == 'Cyclical':
             cp = s.cycle_position
-            if cp in _CYCLE_SCORE:
-                raw_1y = _CYCLE_SCORE[cp]
+            if cp in CYCLE_SCORE:
+                raw_1y = CYCLE_SCORE[cp]
                 # EPS forward nudges ±0.5 as confirmation only — never overrides
                 eps = s.eps_growth_forecast_pct
                 if eps is not None:
@@ -797,24 +797,33 @@ def compute_alerts(stocks: list[Stock]):
     Mục đích: cảnh báo user xem xét stop loss/giảm position cho mã đang nắm,
     tách rời khỏi judgment "có nên mua mới không".
 
+    Momentum-reversal alert chỉ fire khi R3M còn dương = uptrend vừa gãy, còn
+    cơ hội cắt kịp. Nếu R3M đã âm → drop đã qua 1-2 tháng, cắt giờ là chốt đáy
+    → giữ chờ chu kỳ sau, không alert.
+
+    Structural risk và sharp weekly drop fire bất kể cycle (thesis-broken / news event).
+
     Levels:
     - STOP LOSS: tín hiệu đảo chiều mạnh, recommend exit hoặc trim
     - WATCH:     early warning, monitor sát tuần tới
     """
     for s in stocks:
         late_med = max(s.return_3m, s.return_6m)
-        # Tier 1: STOP LOSS — đảo chiều rõ rệt
-        if s.return_1m < -0.05 and late_med > 0.20:
+        # Fresh reversal gate: R3M còn dương = uptrend mới gãy.
+        fresh = s.return_3m > 0
+
+        # Tier 1: STOP LOSS — đảo chiều rõ rệt (fresh)
+        if fresh and s.return_1m < -0.05 and late_med > 0.20:
             s.alert = 'STOP LOSS'
             s.alert_reason = f'R1M {s.return_1m:+.0%} sau R3M/R6M +{late_med*100:.0f}% — đảo chiều'
         elif s.structural_risk_score and s.structural_risk_score <= 3 and s.return_6m < -0.15:
             s.alert = 'STOP LOSS'
             s.alert_reason = f'Structural risk thực hiện (R6M {s.return_6m:.0%}, risk={s.structural_risk_score:.0f})'
-        # Tier 2: WATCH — early warning
-        elif s.return_1m < -0.03 and late_med > 0.20:
+        # Tier 2: WATCH — early warning (fresh)
+        elif fresh and s.return_1m < -0.03 and late_med > 0.20:
             s.alert = 'WATCH'
             s.alert_reason = f'R1M {s.return_1m:+.0%} sau +{late_med*100:.0f}% — momentum chậm lại'
-        elif s.return_1m < 0 and late_med > 0.30:
+        elif fresh and s.return_1m < 0 and late_med > 0.30:
             s.alert = 'WATCH'
             s.alert_reason = f'R1M {s.return_1m:+.0%} sau +{late_med*100:.0f}% — có thể đỉnh'
         elif s.return_1w < -0.07:
@@ -1048,7 +1057,7 @@ def write_csv(stocks: list[Stock], path: Path):
         # 1. Identity
         'Ticker', 'Sector', 'Lynch', 'Cycle',
         # 2. Verdict (bottom line — kết luận cuối cùng)
-        'Tier', 'Total Score', 'Alert', 'Alert Reason', 'Score Revision',
+        'Tier', 'Total Score', 'Score Revision',
         # 3. Price & target
         'Current Price', 'Target Price Avg', 'Upside %',
         # 4. Outlook (forward-looking)
@@ -1057,17 +1066,21 @@ def write_csv(stocks: list[Stock], path: Path):
         'Catalyst Score', 'Catalyst Reason', 'Risk Score', 'Risk Reason',
         # 6. Valuation
         'P/E', 'P/B', 'PEG Score',
-        # 7. Story (narrative)
-        'Growth Drivers', 'Key Risks', 'Flags',
-        # 8. Tradability
+        # 7. Story (narrative + risk alert)
+        'Growth Drivers', 'Key Risks', 'Flags', 'Alert', 'Alert Reason',
+        # 8. Tradability (raw values — for soft-penalty threshold tuning in Phase 3)
         'Market Cap (B VND)', 'Liquidity (B VND/day)', 'Foreign Room',
+        'Free Float %', 'Gross Margin', 'Net Margin',
         # 9. Quality fundamentals (raw — để verify chi tiết)
         'ROE TTM', 'NetProfit 5Y CAGR', 'NetProfit Growth TTM', 'D/E', 'Dividend Yield',
-        # 10. Score breakdown (debug — score components)
+        # 10. Score breakdown (debug — score components; sufficient to re-score with new weights)
         'Base Score', 'Lynch Mult', 'Divergence Mult',
+        'O 1Y Score',  # cycle-adjusted + analyst-capped — primary outlook input for Phase 3
         'Q ROE', 'Q Growth', 'Q Margin', 'Q Debt', 'Q Liquidity',
         'V PE Sector', 'V PB', 'M Foreign', 'M Momentum', 'M Breakout', 'M Relative',
-        # 11. Analyst consensus (less important — at the end)
+        # 11. Raw returns — for divergence/alert threshold tuning in Phase 3
+        'Return 1W', 'Return 1M', 'Return 3M', 'Return 6M',
+        # 12. Analyst consensus (less important — at the end)
         'Buy', 'Hold', 'Sell',
     ]
     with open(path, 'w', newline='') as f:
@@ -1128,10 +1141,14 @@ def write_csv(stocks: list[Stock], path: Path):
                 'Market Cap (B VND)':  f'{mc_b:.0f}',
                 'Liquidity (B VND/day)':f'{liq_b:.1f}',
                 'Foreign Room':        fr,
+                'Free Float %':        f'{s.free_float_pct:.1f}' if s.free_float_pct is not None else '',
+                'Gross Margin':        f'{s.gross_margin:.1f}' if s.gross_margin is not None else '',
+                'Net Margin':          f'{s.net_margin:.1f}' if s.net_margin is not None else '',
                 # 10. Score breakdown
                 'Base Score':          f'{s.base_score:.2f}',
                 'Lynch Mult':          f'{s.lynch_multiplier:.2f}',
                 'Divergence Mult':     f'{s.divergence_multiplier:.2f}',
+                'O 1Y Score':          f'{s.o_1y_s:.2f}',
                 'Q ROE':               f'{s.q_roe_s:.1f}',
                 'Q Growth':            f'{s.q_growth_s:.1f}',
                 'Q Margin':            f'{s.q_margin_s:.1f}',
@@ -1143,6 +1160,11 @@ def write_csv(stocks: list[Stock], path: Path):
                 'M Momentum':          f'{s.m_momentum_s:.1f}',
                 'M Breakout':          f'{s.m_breakout_s:.1f}',
                 'M Relative':          f'{s.m_relative_s:.1f}',
+                # 11. Raw returns
+                'Return 1W':           f'{s.return_1w:.4f}',
+                'Return 1M':           f'{s.return_1m:.4f}',
+                'Return 3M':           f'{s.return_3m:.4f}',
+                'Return 6M':           f'{s.return_6m:.4f}',
             })
 
 
