@@ -406,6 +406,7 @@ stock-guess-system/
 | `Analysis` | Simplize CTCK reports | Weighted target price (half-life 90d) |
 | `Current Price` | KBS price board | |
 | `Return 1W/1M/3M/6M`, `RSI 14` | Tính từ price history | |
+| `Foreign Own %` | VCI Company.overview (`foreigner_percentage`) | Tỷ lệ sở hữu khối ngoại hiện tại |
 | `Delta MA 200` | Tính từ price history | (price - MA200) / MA200 |
 | `Predict Upside` | Analysis vs Current Price | |
 | `Breakout`, `Consolidation Days`, `Volume Ratio` | Pattern detection (≥30d tích lũy + volume >1.5x) | |

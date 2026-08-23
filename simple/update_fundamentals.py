@@ -9,6 +9,7 @@ Combines:
   - VCI Company.overview (foreign room, liquidity, target price, rating)
 """
 
+import csv
 import json
 import os
 import sys
@@ -23,12 +24,20 @@ from attribute_finder.resources import (
     _apply_proxy_for_vnstock,
     get_company_fundamentals,
     get_company_overview,
+    get_netprofit_series_kbs,
     get_recommendation_consensus,
 )
 
 CACHE_DIR = os.path.join(os.path.dirname(__file__), 'data', '.cache_fundamental')
 COMPANY_FILE = os.path.join(os.path.dirname(__file__), 'companies.json')
 OUT_FILE = os.path.join(os.path.dirname(__file__), '..', 'data', 'companies_fundamental.csv')
+
+# Net-profit history: seeded once from CafeF (scripts/backfill_netprofit_history.py,
+# deep multi-year history, one-time crawl). Every run after that appends only
+# NEW periods from KBS (already fetched elsewhere in this pipeline) — CafeF is
+# never called again here.
+NETPROFIT_ANNUAL_CSV = os.path.join(os.path.dirname(__file__), '..', 'data', 'netprofit_history_annual.csv')
+NETPROFIT_QUARTERLY_CSV = os.path.join(os.path.dirname(__file__), '..', 'data', 'netprofit_history_quarterly.csv')
 
 # Cache TTL: fundamentals (ROE, margin, growth) change quarterly when BCTC
 # publishes — daily refresh is wasteful. Key by ISO week so reruns within the
@@ -172,7 +181,13 @@ def main():
                 try:
                     row = fut.result()
                     if row is not None:
-                        _save_cache(c, row)
+                        # Don't cache rows where KBS ratio failed after retries —
+                        # caching a partial row would freeze the gap for
+                        # CACHE_TTL_DAYS instead of retrying on the next run.
+                        if row.pop('_kbs_failed', False):
+                            print(f'  ⚠ {c}: KBS ratio unavailable, not caching (will retry next run)')
+                        else:
+                            _save_cache(c, row)
                         rows.append(row)
                         print(f'  ✓ {c}')
                 except RateLimitError:
@@ -201,6 +216,78 @@ def main():
     df = df[COLUMNS]
     df.to_csv(OUT_FILE, index=False)
     print(f'\n✅ Saved {len(df)} rows → {OUT_FILE}')
+
+    print('\n📖 Updating net-profit history (KBS append-only, no CafeF)')
+    update_netprofit_history(companies)
+
+
+def _load_max_periods(path: str) -> tuple[set, dict]:
+    """Return (existing tickers with any row, {ticker: max_year_or_max_(year,quarter)})."""
+    if not os.path.exists(path):
+        return set(), {}
+    df = pd.read_csv(path)
+    if df.empty:
+        return set(), {}
+    tickers = set(df['Ticker'])
+    max_map = {}
+    if 'Quarter' in df.columns:
+        for ticker, g in df.groupby('Ticker'):
+            max_map[ticker] = (int(g['Year'].max()), int(g.loc[g['Year'] == g['Year'].max(), 'Quarter'].max()))
+    else:
+        for ticker, g in df.groupby('Ticker'):
+            max_map[ticker] = int(g['Year'].max())
+    return tickers, max_map
+
+
+def update_netprofit_history(companies: list[str]):
+    """
+    Append only NEW net-profit periods (year for annual, (year, quarter) for
+    quarterly) from KBS onto the CafeF-seeded history CSVs. Never touches
+    CafeF. Safe to run every week — a ticker with no newer KBS period than
+    what's already on file is a no-op.
+    """
+    _, annual_max = _load_max_periods(NETPROFIT_ANNUAL_CSV)
+    _, quarterly_max = _load_max_periods(NETPROFIT_QUARTERLY_CSV)
+
+    new_annual = []
+    new_quarterly = []
+
+    for c in companies:
+        try:
+            series = get_netprofit_series_kbs(c)
+        except Exception as e:
+            print(f'  ⚠ {c}: netprofit history fetch failed: {e}')
+            continue
+
+        last_year = annual_max.get(c)
+        for year, value in series['annual']:
+            if last_year is None or year > last_year:
+                new_annual.append({'Ticker': c, 'Year': year, 'NetProfit_ThousandVND': value, 'Source': 'kbs'})
+
+        last_yq = quarterly_max.get(c)
+        for year, quarter, value in series['quarterly']:
+            if last_yq is None or (year, quarter) > last_yq:
+                new_quarterly.append({
+                    'Ticker': c, 'Year': year, 'Quarter': quarter,
+                    'NetProfit_ThousandVND': value, 'Source': 'kbs',
+                })
+        time.sleep(FETCH_DELAY_SECONDS)
+
+    if new_annual:
+        _append_history_csv(NETPROFIT_ANNUAL_CSV, ['Ticker', 'Year', 'NetProfit_ThousandVND', 'Source'], new_annual)
+    if new_quarterly:
+        _append_history_csv(NETPROFIT_QUARTERLY_CSV, ['Ticker', 'Year', 'Quarter', 'NetProfit_ThousandVND', 'Source'], new_quarterly)
+
+    print(f'📈 Netprofit history: +{len(new_annual)} annual rows, +{len(new_quarterly)} quarterly rows (source=kbs)')
+
+
+def _append_history_csv(path: str, fieldnames: list[str], rows: list[dict]):
+    write_header = not os.path.exists(path)
+    with open(path, 'a', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        if write_header:
+            w.writeheader()
+        w.writerows(rows)
 
 
 if __name__ == '__main__':

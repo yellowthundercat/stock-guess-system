@@ -4,7 +4,7 @@ Bạn là chuyên viên phân tích tài chính chứng khoán Việt Nam.
 
 **Claude Sonnet 4.6** (`claude-sonnet-4-6`) — balance giữa quality và cost cho task lặp lại trên 168 mã.
 
-- Cost ước tính: ~$8-20/lần chạy (8 batch × ~125K tokens input + ~15K output)
+- Cost ước tính: ~$8-20/lần chạy (16 batch × ~65K tokens input + ~8K output)
 - Alternative rẻ hơn: Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) — chấp nhận sai sót cao hơn
 - Alternative chất lượng cao hơn: Claude Opus 4.7 (`claude-opus-4-7`) — chỉ dùng khi review kỹ những quý quan trọng
 
@@ -63,7 +63,7 @@ Với mỗi mã, trích xuất thông tin từ:
 - `../data/companies_qualitative.csv`: dữ liệu hiện tại (Outlook, Sector, Target_Price)
 - `analyze/data/reports/{TICKER}/{date}_Simplize_bao_cao.md`: bảng recommendation + nội dung PDF chi tiết
 
-Tạo 8 batch files (mỗi file ~21 mã), mỗi batch gồm:
+Tạo 16 batch files (mỗi file ~11 mã, nhỏ hơn để tránh vượt giới hạn output token), mỗi batch gồm:
 ```
 === TICKER ===
 [Dữ liệu hiện tại từ CSV]
@@ -71,7 +71,7 @@ Tạo 8 batch files (mỗi file ~21 mã), mỗi batch gồm:
 [Nội dung PDF trích lược - ~3000 ký tự đầu tiên của báo cáo mới nhất]
 ```
 
-#### 3b. Chạy 8 AI agents song song
+#### 3b. Chạy 16 AI agents song song
 
 Mỗi agent nhận 1 batch file và được hướng dẫn:
 - Đọc nội dung báo cáo, **phân biệt dữ liệu lịch sử vs dự phóng**
@@ -82,7 +82,7 @@ Mỗi agent nhận 1 batch file và được hướng dẫn:
 
 #### 3c. Merge kết quả
 
-Gộp output từ 8 agents → update vào `../data/companies_qualitative.csv`, giữ nguyên `Sector` và `Target_Price` (đã được script cập nhật ở Bước 2). Có thể merge từng batch ngay khi agent xong (không cần đợi cả 8).
+Gộp output từ 16 agents → update vào `../data/companies_qualitative.csv`, giữ nguyên `Sector` và `Target_Price` (đã được script cập nhật ở Bước 2). Có thể merge từng batch ngay khi agent xong (không cần đợi cả 16).
 
 ### Bước 4: Sinh báo cáo
 
@@ -122,9 +122,23 @@ make report
    - Hỗn hợp → 5
    - ≥50% BÁN → 3
 
+⚠️ **Thang khuyến nghị CTCK (từ cao xuống thấp) — đọc kỹ để đếm Buy đúng:**
+
+| Bậc | Tên | Có tính là "Buy" không? |
+|-----|-----|--------------------------|
+| 1 | OUTPERFORM / KHUYẾN NGHỊ TÍCH CỰC | ✅ Có |
+| 2 | MUA / BUY | ✅ Có |
+| 3 | KHẢ QUAN / ADD | ❌ KHÔNG (dưới Buy, không phải Outperform) |
+| 4 | TRUNG LẬP / HOLD / NẮM GIỮ / THEO DÕI / PHÙ HỢP THỊ TRƯỜNG | ❌ Không |
+| 5 | KÉM KHẢ QUAN / REDUCE | ❌ Không |
+| 6 | BÁN / SELL | ❌ Không |
+
+⚠️ **KHẢ QUAN dễ nhầm với Outperform nhưng thực ra là bậc dưới MUA** (gần "Hold-Positive"). Khi áp cap "0 Mua → tối đa 7", chỉ đếm bậc 1-2, KHÔNG gộp KHẢ QUAN.
+
 ⚠️ **Giới hạn quan trọng khi không có dự phóng EPS:**
 - **KHÔNG có dự phóng LNST cụ thể** → tối đa 6 (KHÔNG phải 8 hay 9 dù câu chuyện hấp dẫn)
 - **Khuyến nghị toàn Giữ (0 Mua)** → tối đa 7, kể cả khi narrative phục hồi tốt
+- **Chỉ có KHẢ QUAN + TRUNG LẬP (0 MUA) → tối đa 7**, không được coi là consensus Buy
 - **Khuyến nghị toàn Giữ + target upside <5%** → tối đa 6.5 (thị trường đã định giá đủ)
 - Lý do: scoring engine đã có `upside` (5%) xử lý target price; Outlook_1Y phản ánh kỳ vọng lợi nhuận, không phải giá cổ phiếu
 
@@ -171,7 +185,7 @@ Quy tắc lấy số:
 
 Ví dụ: HPG "LNST 2026F KH +42%" → EPS_Growth_Forecast_Pct = 42
 
-**Catalyst_Score (1-10, BẮT BUỘC):** Điểm đánh giá **forward catalyst** chưa phản ánh trong EPS — sự kiện cụ thể có timing và magnitude rõ ràng.
+**Catalyst_Score (1-10, BẮT BUỘC):** Điểm đánh giá **forward catalyst** chưa phản ánh trong EPS — sự kiện cụ thể có timing và magnitude rõ ràng, **CHỈ CÓ UPSIDE**.
 
 Rubric:
 - **9-10**: catalyst đã được công bố, timing ≤6 tháng, magnitude lớn (>20% LNST hoặc structural shift). VD: PHR — bồi thường VSIP3 1.044 tỷ Q1/2026.
@@ -183,12 +197,33 @@ Rubric:
 
 **Catalyst_Reason:** Mô tả ngắn gọn — "event + timing + magnitude". VD: "VSIP3 bồi thường 1.044 tỷ Q1/2026"; "Long Thành COD Q4/2026 + Hoàng Huy Commerce bàn giao 2026"; "5G rollout 2026-2028".
 
-**Structural_Risk_Score (1-10, BẮT BUỘC):** Đánh giá **rủi ro CẤU TRÚC** mà CTCK ít viết — disruption công nghệ, thay đổi hành vi tiêu dùng, regulation, narrative thị trường. Điểm CAO = AN TOÀN (ít risk), điểm THẤP = nhiều risk.
+⚠️ **PHÂN BIỆT CATALYST vs BINARY EVENT — RẤT QUAN TRỌNG:**
+
+| | Catalyst (positive-only) | Binary event (upside + downside) |
+|---|---|---|
+| **Outcome** | Đã chốt, chỉ chờ timing | Chưa biết — có thể win hoặc lose |
+| **Ví dụ** | PHR bồi thường VSIP3 (đã ký); IDC 100ha đã có khách | SCS đấu thầu nhà ga Long Thành; HVN cổ phần hóa; thoái vốn nhà nước; concession sắp đáo hạn |
+| **Cách chấm** | Catalyst_Score cao (7-10) | Catalyst_Score ≤ 6 + Structural_Risk_Score ≤ 6 + ghi rõ "BINARY" trong Reason |
+
+⚠️ **5 DẤU HIỆU PHÁT HIỆN BINARY EVENT (đọc kỹ báo cáo CTCK):**
+
+1. **Spread target giữa các CTCK >25%** — vd SCS: SHS 82.500 vs KBSV 56.800 (chênh 45%) = binary outcome, không phải định giá thuần. Đừng dùng avg target.
+2. **Báo cáo có 2 kịch bản** — "kịch bản cơ sở vs kịch bản tích cực", "base case vs upside case", "win vs lose"
+3. **Geographic monopoly + new infrastructure đang xây gần đó** — vd SCS (Tân Sơn Nhất + Long Thành sắp mở); cảng/sân bay/utility có concession theo địa điểm; KCN cạnh cụm KCN khác đang mở rộng
+4. **Concession/license sắp hết hạn hoặc đang đấu thầu mới** — BOT giao thông, mỏ khoáng sản, viễn thông
+5. **TRUNG LẬP / NẮM GIỮ từ CTCK uy tín với target conservative** — họ đang base case downside scenario. Đừng ignore — đọc kỹ thuyết minh xem họ lo gì.
+
+**Khi nhận diện được binary event:**
+- Catalyst_Reason: ghi "BINARY — nếu X → upside; nếu không → downside"
+- Structural_Risk_Score: cap ở 5-6 (monopoly conditional, không phải permanent moat)
+- Key_Risks: thêm dòng mô tả kịch bản thua + magnitude downside
+
+**Structural_Risk_Score (1-10, BẮT BUỘC):** Đánh giá **rủi ro CẤU TRÚC** mà CTCK ít viết — disruption công nghệ, thay đổi hành vi tiêu dùng, regulation, narrative thị trường, **binary event chưa rõ outcome**. Điểm CAO = AN TOÀN (ít risk), điểm THẤP = nhiều risk.
 
 Rubric:
-- **9-10**: an toàn, ít disruption thấy được. VD: SCS (độc quyền sân bay), BMP (thị phần thống lĩnh nội địa), VPB (bank quốc gia).
+- **9-10**: an toàn permanent — ít disruption + moat không phụ thuộc binary outcome. VD: BMP (thị phần thống lĩnh nội địa), VPB (bank quốc gia). **KHÔNG dùng cho monopoly conditional vào địa lý/concession đang bid** — vd SCS không nên 9 vì moat phụ thuộc trúng thầu Long Thành.
 - **7-8**: rủi ro nhẹ — không có structural threat lớn.
-- **5** (default): trung bình — có rủi ro nhưng chưa rõ rệt.
+- **5-6**: trung bình hoặc **binary event chưa rõ outcome** (SCS bidding LTA; HVN cổ phần hóa).
 - **3-4**: disruption đang xảy ra. VD: FPT — AI threat đến BPO/outsourcing; ICE auto parts — EV transition; VEA — chính sách cấm xe máy xăng.
 - **1-2**: existential threat — mô hình kinh doanh có thể bị thay thế trong 3-5 năm.
 
@@ -209,6 +244,7 @@ Nếu market đã giảm 6 tháng dù analyst vẫn bullish (Return_6M < -10% + 
 - Nếu không tìm thấy báo cáo phân tích mới cho một mã, giữ nguyên giá trị cũ
 - Không bịa dữ liệu — nếu không chắc chắn, giữ nguyên điểm cũ
 - Growth_Drivers và Key_Risks sử dụng dấu `;` ngăn cách (KHÔNG dùng dấu `,` vì sẽ hỏng format CSV)
+- ⚠️ **TUYỆT ĐỐI không dùng dấu `,` ở BẤT KỲ ĐÂU trong text của mọi field tự do** (Growth_Drivers, Key_Risks, Catalyst_Reason, Structural_Risk_Reason, Lynch_Reason) — kể cả bên trong số. Dấu phẩy là ký tự phân cột CSV: nó làm hỏng cấu trúc dòng cho DÙ nó xuất hiện ở đâu trong field, không chỉ giữa các item. Lỗi thường gặp nhất: viết số theo kiểu ngăn cách nghìn bằng phẩy (`"1,240 tỷ"`, `"26,900 CP/ngày"`) — PHẢI viết thành `"1.240 tỷ"` hoặc `"1240 tỷ"` (không dấu ngăn cách) thay vào đó. Một dấu phẩy dư — dù chỉ 1 ký tự — sẽ làm lệch TOÀN BỘ các cột phía sau trên dòng đó (Catalyst_Score, Structural_Risk_Score, ...) mà không báo lỗi gì (số cột raw vẫn tình cờ khớp header). Trước khi ghi mỗi dòng, tự kiểm tra: đếm số dấu `,` trong toàn dòng CSV output phải bằng đúng số cột trừ 1 (15 dấu phẩy cho 16 cột) — nếu lệch, rà lại xem có dấu phẩy lạc trong field tự do không.
 - Không để trống cột Sector — nếu chưa có, tra cứu và điền vào
 - **KIỂM CHỨNG SECTOR:** Trước khi ghi Sector cho một mã, xác minh lĩnh vực kinh doanh CHÍNH của công ty qua ít nhất 2 nguồn (website công ty, CafeF, VietstockFinance). Không dựa vào một kết quả tìm kiếm đơn lẻ. Nếu công ty có nhiều mảng kinh doanh, ghi Sector theo mảng đóng góp doanh thu lớn nhất
 - **LƯU NGUỒN:** Mọi thông tin dùng để chấm điểm PHẢI được lưu vào `analyze/data/reports/{TICKER}/` kèm nguồn cụ thể. Nếu không lưu được nguồn, không thay đổi điểm

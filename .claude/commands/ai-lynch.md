@@ -84,3 +84,8 @@ Summary cuối:
 - Số mã được override (chia theo direction: → Asset / → Turnaround / → Cyclical / ...)
 - Liệt kê 5-10 override có impact lớn nhất (Tier change)
 - Mã có Lynch=Unknown vẫn chưa fix được (không có báo cáo, hoặc không đủ data)
+
+Cuối cùng, mark task đã hoàn thành:
+```bash
+python scripts/check_schedule.py --mark ai_lynch
+```

@@ -1,6 +1,6 @@
 # Báo Cáo Phân Tích & Xếp Hạng Cổ Phiếu Việt Nam (v2)
 
-**Ngày:** 01/05/2026  |  **Tổng:** 173 mã  |  **Có định tính:** 157
+**Ngày:** 23/08/2026  |  **Tổng:** 181 mã  |  **Có định tính:** 181
 
 **Lưu ý:** Không khuyến nghị mua/bán. Chỉ là công cụ sàng lọc.
 
@@ -11,9 +11,9 @@
 | Nhóm | Trọng số | Tiêu chí |
 |------|----------|----------|
 | **Quality** | 25% | ROE, Growth (5Y CAGR + TTM), Margin, D/E, DivYield, Liquidity |
-| **Valuation** | 20% | P/E vs ngành (7%), P/E percentile (4%), P/B vs ngành (4%), PEG (3%) |
+| **Valuation** | 18% | P/E vs ngành (4%), P/E toàn thị trường (8%), P/B vs ngành (2%), P/B toàn thị trường (2%), PEG toàn thị trường (3%; PEG theo ngành hiển thị trong CSV để tham khảo nhưng không tính vào base score) |
 | **Outlook** | 35% | TV1Y (13%) + TV3Y (8%) + Revision tuần (4%) |
-| **Cash flow & Momentum** | 15% | Foreign room (4%) + Momentum (8%) + Breakout (3%) |
+| **Cash flow & Momentum** | 15% | Foreign room (4%) + Momentum (6%) + Breakout (3%) |
 | **Upside** | 5% | Giá vs target consensus CTCK |
 
 **Lynch adjustment** (multiplicative trên base score):
@@ -57,485 +57,484 @@
 
 | # | Mã | Ngành | Lynch | Tier | Tổng | Δ tuần | TV1Y | ROE | Growth TTM | P/E | Giá | KL/ngày |
 |---|-----|-------|-------|------|------|--------|------|-----|-----------|-----|-----|---------|
-| 1 | **DPR** | Hóa chất | Cycli | A | **7.73** | — | 7 | 13% | -45% | 10.9 | 41.200 | 18.3B |
-| 2 | **PHR** | Hóa chất | Cycli | A | **7.69** | — | 8 | 13% | -71% | 12.6 | 61.400 | 12.1B |
-| 3 | **SCS** | Du lịch & Gi | Stalw | A | **7.67** | — | 7 | 48% | +11% | 7.1 | 52.500 | 7.6B |
-| 4 | **HCM** | Dịch vụ tài  | Cycli | A | **7.45** | — | 8 | 10% | +40% | 23.2 | 26.750 | 418.2B |
-| 5 | **IDC** | Bất động sản | Stalw | A | **7.34** | — | 7 | 32% | +26% | 8.9 | 45.200 | 97.6B |
-| 6 | **VRE** | Bất động sản | Stalw | A | **7.16** | — | 6 | 14% | +145% | 10.7 | 32.300 | 228.2B |
-| 7 | **HPG** | Nguyên vật l | Cycli | A | **7.16** | — | 9 | 13% | +38% | 13.8 | 27.750 | 989.3B |
-| 8 | **BMP** | Xây dựng & V | Stalw | A | **7.15** | — | 7 | 42% | +13% | 9.6 | 145.600 | 31.2B |
-| 9 | **TRC** | Hóa chất | Cycli | A | **7.11** | — | 7 | 13% | -69% | 7.9 | 74.000 | 2.9B |
-| 10 | **TCH** | Bất động sản | Cycli | A | **7.07** | — | 8 | 3% | -83% | 85.2 | 18.150 | 194.8B |
-| 11 | **PAN** | Thực phẩm &  | Fast | A | **7.05** | — | 7 | 13% | +17% | 5.7 | 31.500 | 25.8B |
-| 12 | **DXG** | Bất động sản | Cycli | A | **7.03** | — | 7 | 2% | -96% | 74.0 | 15.350 | 251.3B |
-| 13 | **TPB** | Ngân hàng | Stalw | B | **6.99** | — | 7 | 18% | +49% | 6.1 | 16.250 | 116.7B |
-| 14 | **VPB** | Ngân hàng | Fast | B | **6.99** | — | 8 | 16% | +72% | 8.0 | 26.500 | 393.0B |
-| 15 | **PDR** | Bất động sản | Cycli | B | **6.96** | — | 7 | 4% | -15% | 27.5 | 16.450 | 171.0B |
-| 16 | **SHB** | Ngân hàng | Stalw | B | **6.96** | — | 7 | 19% | +14% | 6.0 | 14.550 | 1134.7B |
-| 17 | **NAB** | Ngân hàng | Fast | B | **6.91** | — | 5 | 19% | +18% | 5.8 | 14.100 | 22.4B |
-| 18 | **PVS** | Dầu khí | Fast | B | **6.86** | — | 6 | 13% | +46% | 10.5 | 38.000 | 173.4B |
-| 19 | **GEX** | Hàng & DV cô | Cycli | B | **6.86** | — | 3 | 10% | -97% | 23.7 | 39.100 | 345.9B |
-| 20 | **PVT** | Hàng & DV cô | Cycli | B | **6.86** | — | 7 | 13% | +27% | 9.9 | 22.000 | 161.1B |
+| 1 | **SAS** | Bán lẻ | Slow | S | **8.85** | — | 7 | 27% | +73% | 5.5 | 34.700 | 1.0B |
+| 2 | **DPR** | Hóa chất | Cycli | A | **7.91** | +1.17 | 7 | 15% | +25% | 9.0 | 37.050 | 6.8B |
+| 3 | **VGC** | Xây dựng & V | Cycli | A | **7.71** | +1.16 | 8 | 16% | +18% | 12.9 | 41.100 | 17.8B |
+| 4 | **LHG** | Bất động sản | Asset | A | **7.61** | +1.60 | 6 | 17% | -2% | 4.6 | 25.850 | 2.8B |
+| 5 | **LCG** | Xây dựng & V | Cycli | A | **7.59** | +1.07 | 7 | 5% | +22% | 9.8 | 7.180 | 6.5B |
+| 6 | **IDC** | Bất động sản | Asset | A | **7.53** | +0.87 | 7 | 31% | +33% | 6.3 | 33.000 | 39.0B |
+| 7 | **IJC** | Bất động sản | Asset | A | **7.52** | +0.87 | 6 | 11% | +25% | 7.1 | 7.290 | 18.0B |
+| 8 | **POW** | Tiện ích | Cycli | A | **7.48** | +1.82 | 8 | 6% | +251% | 6.8 | 13.600 | 100.1B |
+| 9 | **DHC** | Nguyên vật l | Cycli | A | **7.41** | +1.13 | 7 | 15% | +93% | 7.0 | 36.450 | 13.2B |
+| 10 | **VPB** | Ngân hàng | Stalw | A | **7.41** | +0.36 | 8 | 14% | +81% | 6.8 | 25.700 | 373.9B |
+| 11 | **HHV** | Xây dựng & V | Asset | A | **7.40** | +1.29 | 7 | 10% | +34% | 9.3 | 10.150 | 26.9B |
+| 12 | **PHR** | Hóa chất | Cycli | A | **7.37** | +1.53 | 10 | 18% | +82% | 8.9 | 61.200 | 19.0B |
+| 13 | **CTI** | Xây dựng & V | Cycli | A | **7.35** | +1.90 | 8 | 11% | +15% | 7.8 | 17.100 | 3.6B |
+| 14 | **ELC** | Công nghệ | Fast | A | **7.30** | -0.08 | 7 | 12% | +31% | 11.9 | 14.950 | 6.1B |
+| 15 | **FRT** | Bán lẻ | Fast | A | **7.28** | +1.58 | 8 | 25% | +115% | 22.6 | 143.500 | 77.1B |
+| 16 | **DGW** | Bán lẻ | Fast | A | **7.28** | +1.14 | 8 | 17% | +71% | 11.4 | 43.000 | 43.6B |
+| 17 | **DXP** | Hàng & DV cô | Asset | A | **7.20** | — | 6 | 11% | +132% | 4.7 | 14.700 | 3.2B |
+| 18 | **TV2** | Hàng & DV cô | Cycli | A | **7.16** | +1.52 | 8 | 4% | +176% | 10.8 | 26.200 | 3.4B |
+| 19 | **VRE** | Bất động sản | Stalw | A | **7.16** | +0.27 | 6 | 11% | +65% | 7.9 | 25.300 | 155.0B |
+| 20 | **HPG** | Nguyên vật l | Cycli | A | **7.15** | +1.62 | 8 | 12% | +74% | 7.9 | 21.700 | 562.0B |
 
 ---
 
 ## 3. Phân tích chi tiết Top 10
 
-### 1. DPR — Hóa chất
+### 1. SAS — Bán lẻ
 
-**Tier A** — Tổng điểm **7.73/10** (base 6.90 × Lynch 1.12)
-**Lynch Category:** Cyclical — Cyclical sector (Chemicals); 5Y CAGR -6.86, TTM -44.69 | Cycle: Trough
+**Tier S** — Tổng điểm **8.85/10** (base 8.69 × Lynch 1.05)
+**Lynch Category:** Slow — DivYield 14.0%
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Giá / Vốn hóa | 41.200 VND / 3,580B VND |
-| P/E / P/B / EV/EBITDA | 10.9x / 1.35 / 2.1x |
-| ROE / ROA | 13.1% / 7.3% |
-| Growth TTM (DT/LN) | -34.0% / -44.7% |
-| 5Y CAGR (DT/LN) | -0.4% / -6.9% |
-| Margin (Gross/Net) | 38.8% / 24.6% |
+| Giá / Vốn hóa | 34.700 VND / 4,417B VND |
+| P/E / P/B / EV/EBITDA | 5.5x / 2.70 / 3.0x |
+| ROE / ROA | 26.8% / 18.9% |
+| Growth TTM (DT/LN) | +2.9% / +72.7% |
+| 5Y CAGR (DT/LN) | +35.6% / +36.0% |
+| Margin (Gross/Net) | 58.1% / 13.3% |
 | D/E | 0.0% |
-| Dividend Yield | 4.85% |
-| Foreign Room còn | 46.9% (3.1% / max 50%) |
-| Thanh khoản TB 1M | 18.3 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 4** / Giữ 1 / Bán 0 (Target: 48,288) |
-| Triển vọng 1Y / 3Y | **7** / **7** |
-
-**Động lực:** KCN Bắc Đồng Phú GĐ2 cho thuê từ 2026; KCN Nam Đồng Phú GĐ2 từ 2027; FPTS dự phóng DT KCN ~1.700 tỷ 2027; LNST Q3/2025 +210% YoY giá cao su +6% YoY sản lượng +7%; cổ tức ổn định 20%
-
-**Rủi ro:** Tiến độ cho thuê KCN có thể chậm vướng pháp lý; giá cao su phụ thuộc thị trường quốc tế; diện tích cao su thu hẹp
-
-**Cảnh báo:** Cyclical Trough — tích lũy
-
----
-
-### 2. PHR — Hóa chất
-
-**Tier A** — Tổng điểm **7.69/10** (base 6.87 × Lynch 1.12)
-**Lynch Category:** Cyclical — Cyclical sector (Chemicals); 5Y CAGR -7.72, TTM -71.1 | Cycle: Trough
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Giá / Vốn hóa | 61.400 VND / 8,320B VND |
-| P/E / P/B / EV/EBITDA | 12.6x / 1.93 / 6.0x |
-| ROE / ROA | 13.0% / 8.4% |
-| Growth TTM (DT/LN) | -20.4% / -71.1% |
-| 5Y CAGR (DT/LN) | -2.2% / -7.7% |
-| Margin (Gross/Net) | 31.4% / 14.1% |
-| D/E | 0.5% |
-| Dividend Yield | 2.20% |
-| Foreign Room còn | 35.3% (13.7% / max 49%) |
-| Thanh khoản TB 1M | 12.1 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 7** / Giữ 2 / Bán 0 (Target: 71,212) |
-| Triển vọng 1Y / 3Y | **8** / **8** |
-
-**Động lực:** Vietcap LNST 2026F +103% đạt 1.044 tỷ; bồi thường KCN Bắc Tân Uyên 1 ghi nhận toàn bộ 2026-27; VSIP III; cao su giá tốt; ROE 23.2%
-
-**Rủi ro:** Bồi thường KCN là 1 lần không lặp lại; giá cao su biến động; tiến độ pháp lý KCN; định giá P/B 1.5x dự phóng
-
-**Cảnh báo:** Cyclical Trough — tích lũy
-
----
-
-### 3. SCS — Du lịch & Giải trí
-
-**Tier A** — Tổng điểm **7.67/10** (base 7.67 × Lynch 1.00)
-**Lynch Category:** Stalwart — (AI override) Saigon Cargo Service: 'vị trí độc quyền sân bay Tân Sơn Nhất'; ROE 48.5% exceptional; LNST 2026F +7.7% ổn định; infrastructure monopoly = Stalwart, không phải Slow (SHS 2/2026)
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Giá / Vốn hóa | 52.500 VND / 5,359B VND |
-| P/E / P/B / EV/EBITDA | 7.1x / 3.09 / 4.0x |
-| ROE / ROA | 48.5% / 38.1% |
-| Growth TTM (DT/LN) | +11.2% / +10.6% |
-| 5Y CAGR (DT/LN) | +9.7% / +6.7% |
-| Margin (Gross/Net) | 72.9% / 57.5% |
-| D/E | 6.3% |
-| Dividend Yield | 10.48% |
-| Foreign Room còn | 19.1% (10.9% / max 30%) |
-| Thanh khoản TB 1M | 7.6 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 3** / Giữ 3 / Bán 0 (Target: 69,881) |
-| Triển vọng 1Y / 3Y | **7** / **7** |
-
-**Động lực:** SHS Feb 2026 KHẢ QUAN; LNST 2026F +7.7% đạt 809 tỷ; vị thế độc quyền sân bay Tân Sơn Nhất; biên LNST 62.8%; chuẩn bị tham gia Long Thành 2026; ROE >50%
-
-**Rủi ro:** Cạnh tranh khi Long Thành đi vào hoạt động; hết ưu đãi thuế đẩy thuế suất từ 10% lên 20%; sản lượng nội địa giảm; vốn hóa nhỏ
-
----
-
-### 4. HCM — Dịch vụ tài chính
-
-**Tier A** — Tổng điểm **7.45/10** (base 6.57 × Lynch 1.08)
-**Lynch Category:** Cyclical — (AI override) Chứng khoán HSC financial-cycle; 5Y CAGR chỉ 2.56% (không đủ tiêu chí Fast); 'phụ thuộc biến động TTCK; rủi ro tín dụng margin' (VPBS ĐHCĐ 4/2026); Cycle=Early: 2026F doanh thu +50%, LNTT +56%; cho vay margin bùng nổ; thành lập VIFC-HCMC | Cycle: Early
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Giá / Vốn hóa | 26.750 VND / 28,889B VND |
-| P/E / P/B / EV/EBITDA | 23.2x / 2.01 / — |
-| ROE / ROA | 10.3% / 3.0% |
-| Growth TTM (DT/LN) | +18.3% / +40.5% |
-| 5Y CAGR (DT/LN) | +4.2% / +2.6% |
-| Margin (Gross/Net) | 39.2% / 22.8% |
-| D/E | 212.4% |
-| Dividend Yield | 2.99% |
-| Foreign Room còn | 14.2% (34.8% / max 49%) |
-| Thanh khoản TB 1M | 418.2 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 2** / Giữ 1 / Bán 0 (Target: 31,027) |
-| Triển vọng 1Y / 3Y | **8** / **7** |
-
-**Động lực:** LNTT 2026 KH +56% (VPBS ĐHCĐ 4/2026); doanh thu KH +50%; cho vay margin +61%; tự doanh +30%; tư vấn TC +136%; thành lập công ty con tại VIFC-HCMC dành riêng NĐT nước ngoài
-
-**Rủi ro:** Phụ thuộc biến động TTCK; cạnh tranh phí môi giới; rủi ro tín dụng margin chạm trần 2 lần VCSH cần tăng vốn; pha loãng EPS từ phát hành 270 triệu cổ phiếu
-
-**Cảnh báo:** Cyclical Early — phục hồi; 🎯 Conviction mạnh (FA + catalyst + market)
-
----
-
-### 5. IDC — Bất động sản
-
-**Tier A** — Tổng điểm **7.34/10** (base 7.34 × Lynch 1.00)
-**Lynch Category:** Stalwart — 5Y CAGR 17.5%, ROE 32%, large-cap
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Giá / Vốn hóa | 45.200 VND / 17,153B VND |
-| P/E / P/B / EV/EBITDA | 8.9x / 2.66 / 22.1x |
-| ROE / ROA | 31.9% / 9.2% |
-| Growth TTM (DT/LN) | +10.5% / +25.6% |
-| 5Y CAGR (DT/LN) | +12.3% / +17.5% |
-| Margin (Gross/Net) | 32.7% / 25.0% |
-| D/E | 71.1% |
-| Dividend Yield | 3.32% |
-| Foreign Room còn | 32.3% (16.7% / max 49%) |
-| Thanh khoản TB 1M | 97.6 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 14** / Giữ 6 / Bán 0 (Target: 54,165) |
+| Dividend Yield | 13.97% |
+| Foreign Room còn | 48.7% (0.3% / max 49%) |
+| Thanh khoản TB 1M | 1.0 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 0** / Giữ 0 / Bán 0 (Target: 52,600) |
 | Triển vọng 1Y / 3Y | **7** / **8** |
 
-**Động lực:** KH 2026 LNTT 2.903 tỷ (-0.5%); 100ha bàn giao 2026; Vinh Quang vào KD cuối 2026; Tân Phước 1 ký MoU Q3-Q4/2026; FDI China+1 dài hạn; cổ tức 40% duy trì
+**Động lực:** Chu kỳ tăng trưởng hàng không Việt Nam bùng nổ (+18% hành khách 7T/2026); vị thế độc quyền 60-70% thị phần thương mại Tân Sơn Nhất; H1/2026 LNST +67.6% svck; không nợ vay với tiền gửi 1.240 tỷ; chuyển sàn HOSE nâng tính minh bạch và thu hút vốn tổ chức; mở rộng sang sân bay Long Thành; hệ sinh thái cộng sinh ACV (49%) và IPPG (25%)
 
-**Rủi ro:** KH 2026 LNTT -0.5%; thuế quan FDI thận trọng; 2026 chưa phải năm bứt phá theo BLĐ; phụ thuộc FDI ngắn hạn
+**Rủi ro:** Free-float thấp 15%; thanh khoản rất thấp (26.900 CP/ngày TB 52T); rủi ro dịch chuyển lưu lượng dài hạn từ Tân Sơn Nhất sang Long Thành; rủi ro địa chính trị ảnh hưởng lưu lượng quốc tế; áp lực chuyển đổi mô hình vận hành
 
----
-
-### 6. VRE — Bất động sản
-
-**Tier A** — Tổng điểm **7.16/10** (base 7.16 × Lynch 1.00)
-**Lynch Category:** Stalwart — (AI override) Vincom Retail mall operator: doanh thu cho thuê BĐS recurring; tỷ lệ lấp đầy 88,9%; mở 1-5 TTTM/năm; cốt lõi +11,8% ổn định, ROE 14% (KBSV 4/2026)
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Giá / Vốn hóa | 32.300 VND / 73,396B VND |
-| P/E / P/B / EV/EBITDA | 10.7x / 1.47 / 7.1x |
-| ROE / ROA | 14.2% / 10.9% |
-| Growth TTM (DT/LN) | +8.7% / +145.0% |
-| 5Y CAGR (DT/LN) | +9.2% / +30.4% |
-| Margin (Gross/Net) | 52.4% / 115.0% |
-| D/E | 13.2% |
-| Dividend Yield | 0.00% |
-| Foreign Room còn | 36.7% (12.3% / max 49%) |
-| Thanh khoản TB 1M | 228.2 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 4** / Giữ 7 / Bán 0 (Target: 35,227) |
-| Triển vọng 1Y / 3Y | **6** / **7** |
-
-**Động lực:** ACBS MUA giá MT 36.000; Q1/2026 LNST +36% svck; LNST 2026F 5.581 tỷ; mảng cho thuê cốt lõi +11.8% loại trừ chuyển nhượng; tỷ lệ lấp đầy 88.9%; 3 TTTM mới 2025; mở mới Vincom Plaza Đan Phượng Q3/2026; 2027-2028 mở rộng 3-5 TTTM
-
-**Rủi ro:** LNST 2026F -13.4% headline do mất khoản đột biến 2025; chậm bàn giao BĐS Quảng Ninh và Hải Phòng; TMĐT cạnh tranh; VPBS KHÁC giá MT 31.600 thấp hơn giá hiện tại
-
-**Cảnh báo:** 🚀 Breakout mạnh (8.4/10, 39d, vol 2.9x)
+**Cảnh báo:** Setup breakout (7.3/10, 31d); Upside cao (52%); Thanh khoản đủ cho position nhỏ (<50M) (1.0B/ngày)
 
 ---
 
-### 7. HPG — Nguyên vật liệu
+### 2. DPR — Hóa chất
 
-**Tier A** — Tổng điểm **7.16/10** (base 6.63 × Lynch 1.08)
-**Lynch Category:** Cyclical — Cyclical sector (Basic Resources); 5Y CAGR -22.27, TTM 37.56 | Cycle: Early
+**Tier A** — Tổng điểm **7.91/10** (base 7.06 × Lynch 1.12)
+**Lynch Category:** Cyclical — (AI override) Cùng nhóm cao su với GVR/PHR — LNST phụ thuộc giá cao su quốc tế (thâm hụt cung toàn cầu là driver hiện tại); mảng KCN Đồng Phú chỉ là bổ sung dài hạn từ 2027, core business vẫn là commodity-cycle. | Cycle: Trough
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Giá / Vốn hóa | 27.750 VND / 212,994B VND |
-| P/E / P/B / EV/EBITDA | 13.8x / 1.65 / 20.8x |
-| ROE / ROA | 12.5% / 6.3% |
-| Growth TTM (DT/LN) | +33.9% / +37.6% |
-| 5Y CAGR (DT/LN) | +0.7% / -22.3% |
-| Margin (Gross/Net) | 13.8% / 8.4% |
-| D/E | 70.2% |
-| Dividend Yield | 0.00% |
-| Foreign Room còn | 26.3% (22.7% / max 49%) |
-| Thanh khoản TB 1M | 989.3 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 26** / Giữ 4 / Bán 0 (Target: 35,469) |
-| Triển vọng 1Y / 3Y | **9** / **8** |
+| Giá / Vốn hóa | 37.050 VND / 3,124B VND |
+| P/E / P/B / EV/EBITDA | 9.0x / 1.18 / 1.2x |
+| ROE / ROA | 15.2% / 8.5% |
+| Growth TTM (DT/LN) | +38.4% / +24.9% |
+| 5Y CAGR (DT/LN) | -0.4% / +10.3% |
+| Margin (Gross/Net) | 38.0% / 32.1% |
+| D/E | 0.0% |
+| Dividend Yield | 5.56% |
+| Foreign Room còn | 47.6% (2.4% / max 50%) |
+| Thanh khoản TB 1M | 6.8 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 4** / Giữ 1 / Bán 0 (Target: 49,104) |
+| Triển vọng 1Y / 3Y | **7** / **7** |
 
-**Động lực:** LNST 2026F KH +42% 22.000 tỷ (YUANTA 4/2026); Q1/2026 LNST 9.000 tỷ vượt KH; DQ2 sản lượng +28% YoY; thép đường ray COD Q2/2027; giá bán bình quân cải thiện
+**Động lực:** FPTS MUA target 49.400 upside +15.3%; cao su duy trì nền cao nhờ thâm hụt cung toàn cầu; KCN Bắc/Nam Đồng Phú cho thuê từ 2027 DT 1.194 tỷ/năm; EUDR/FSC mở thị trường EU premium; cổ tức tiền mặt ổn định
 
-**Rủi ro:** Chi phí đầu vào quặng/than biến động; cạnh tranh thép TQ dư thừa công suất; lợi nhuận Q1 bao gồm 3.800 tỷ bất thường KCN Phố Nối; phụ thuộc giá thép toàn cầu
+**Rủi ro:** Tiến độ đền bù Nông nghiệp Công nghệ cao 1.500ha có thể chậm; giá cao su biến động thị trường quốc tế; diện tích cao su thu hẹp dần do chuyển đổi KCN; thay đổi ghi nhận DT theo TT99
+
+**Cảnh báo:** Cyclical Trough — tích lũy
+
+---
+
+### 3. VGC — Xây dựng & Vật liệu
+
+**Tier A** — Tổng điểm **7.71/10** (base 7.14 × Lynch 1.08)
+**Lynch Category:** Cyclical — Cyclical sector (Construction & Materials); 5Y CAGR -0.66, TTM -55.08 | Cycle: Early
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Giá / Vốn hóa | 41.100 VND / 18,069B VND |
+| P/E / P/B / EV/EBITDA | 12.9x / 2.19 / 11.9x |
+| ROE / ROA | 15.9% / 5.5% |
+| Growth TTM (DT/LN) | +14.8% / +17.8% |
+| 5Y CAGR (DT/LN) | +1.2% / -0.2% |
+| Margin (Gross/Net) | 21.3% / 3.6% |
+| D/E | 45.4% |
+| Dividend Yield | 10.92% |
+| Foreign Room còn | 48.1% (0.9% / max 49%) |
+| Thanh khoản TB 1M | 17.8 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 6** / Giữ 3 / Bán 0 (Target: 54,612) |
+| Triển vọng 1Y / 3Y | **8** / **7** |
+
+**Động lực:** BSC/BVSC/KBSV/Vietcap/ELDIAN MUA đồng thuận mạnh; 111/125ha KCN đã ký tháng 4/2026 (89% kế hoạch); CBPG tạm thời 120 ngày kính xây dựng nhập khẩu; NOXH Kim Chung 929 sản phẩm bán hết; bê tông khí mở rộng 150→200 nghìn m3/năm; FDI 400M USD Sông Công 2
+
+**Rủi ro:** Giá nhiên liệu và lãi suất neo cao áp lực biên; CBPG kính tạm thời hết hạn cạnh tranh TQ dài hạn; Return_3M -18.86%; thoái vốn nhà nước khó định giá tài sản Cuba; KCN tăng cạnh tranh từ chủ đầu tư mới
 
 **Cảnh báo:** Cyclical Early — phục hồi
 
 ---
 
-### 8. BMP — Xây dựng & Vật liệu
+### 4. LHG — Bất động sản
 
-**Tier A** — Tổng điểm **7.15/10** (base 7.15 × Lynch 1.00)
-**Lynch Category:** Stalwart — (AI override) Bình Minh Plastics: Revenue 5Y CAGR chỉ 1.4% (flat); NetProfit CAGR 27.89% là margin expansion từ PVC giá rẻ, KHÔNG phải structural growth; 2026F revenue +4%, 2027F LNST +2% — profile Stalwart (dominant market, ROE 41%, net cash); DivYield 9% là bonus, ROE 41% loại trừ Slow
+**Tier A** — Tổng điểm **7.61/10** (base 7.13 × Lynch 1.10)
+**Lynch Category:** Asset — P/B 0.69 <1, possible hidden value
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Giá / Vốn hóa | 145.600 VND / 11,919B VND |
-| P/E / P/B / EV/EBITDA | 9.6x / 3.75 / 5.7x |
-| ROE / ROA | 41.6% / 33.9% |
-| Growth TTM (DT/LN) | +22.2% / +13.2% |
-| 5Y CAGR (DT/LN) | +1.4% / +27.9% |
-| Margin (Gross/Net) | 47.0% / 20.3% |
-| D/E | 1.9% |
-| Dividend Yield | 8.76% |
-| Foreign Room còn | 19.5% (80.5% / max 100%) |
-| Thanh khoản TB 1M | 31.2 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 12** / Giữ 11 / Bán 0 (Target: 175,615) |
+| Giá / Vốn hóa | 25.850 VND / 1,425B VND |
+| P/E / P/B / EV/EBITDA | 4.6x / 0.69 / 1.5x |
+| ROE / ROA | 16.7% / 9.2% |
+| Growth TTM (DT/LN) | +23.7% / -2.4% |
+| 5Y CAGR (DT/LN) | -6.6% / +5.6% |
+| Margin (Gross/Net) | 46.7% / 41.1% |
+| D/E | 10.3% |
+| Dividend Yield | 0.06% |
+| Foreign Room còn | 41.7% (7.3% / max 49%) |
+| Thanh khoản TB 1M | 2.8 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 1** / Giữ 0 / Bán 0 (Target: 39,194) |
+| Triển vọng 1Y / 3Y | **6** / **6** |
+
+**Động lực:** Nhà xưởng mới 161.730m2 đi vào hoạt động từ 2026 tăng DT nhà xưởng +37% YoY; giá thuê 230-260 USD/m2 cao hơn 30% bình quân; cổ tức tiền mặt 19% đều đặn; FDI China+1; lấp đầy kỳ vọng 97% đến 2029
+
+**Rủi ro:** Quỹ đất KCN hạn chế - LH3.1 là giai đoạn cuối; tốc độ GPMB chậm; thiếu câu chuyện đột phá dài hạn; Return_6M=-12.8%; cạnh tranh KCN lân cận
+
+**Cảnh báo:** Upside cao (52%); Asset Play P/B 0.69; Thanh khoản đủ cho position nhỏ (<50M) (2.8B/ngày)
+
+---
+
+### 5. LCG — Xây dựng & Vật liệu
+
+**Tier A** — Tổng điểm **7.59/10** (base 7.11 × Lynch 1.08)
+**Lynch Category:** Cyclical — (AI override) Xây lắp EPC hạ tầng/điện; P/B 0.76 do ROE 5.76% + 5Y CAGR -9.2% (không phải tài sản ẩn); 'nợ vay cao; cạnh tranh xây lắp' (ACBS); xây dựng phục hồi; Cycle=Backlog >10.000 tỷ (~3x DT 2025) đang bắt đầu thực hiện; ROE 4.96% còn thấp; 5Y CAGR -9.2%; BOT Bắc Giang-Lạng Sơn mới sinh lãi 2025 - giai đoạn Early execution. | Cycle: Early
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Giá / Vốn hóa | 7.180 VND / 1,457B VND |
+| P/E / P/B / EV/EBITDA | 9.8x / 0.57 / 17.7x |
+| ROE / ROA | 5.0% / 2.2% |
+| Growth TTM (DT/LN) | -13.5% / +21.6% |
+| 5Y CAGR (DT/LN) | +19.8% / -6.6% |
+| Margin (Gross/Net) | 10.5% / 7.1% |
+| D/E | 43.4% |
+| Dividend Yield | 9.93% |
+| Foreign Room còn | 48.1% (1.9% / max 50%) |
+| Thanh khoản TB 1M | 6.5 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 4** / Giữ 2 / Bán 0 (Target: 11,991) |
 | Triển vọng 1Y / 3Y | **7** / **7** |
 
-**Động lực:** Sản lượng 2025 +18% svck; biên LNG cao nhờ giá PVC thấp; LNST 2026F +16% đạt 1.424 tỷ; cổ tức tiền mặt 8.7%; ROE 47%; nợ vay/TS chỉ 1.6%
+**Động lực:** Backlog >10.000 tỷ gấp 3x doanh thu 2025; cao tốc Nội Bài-Lào Cai và Hữu Nghị-Chi Lăng; Vành đai 4 Hưng Yên; Đường Di Sản Hưng Yên; Quy Nhơn-Pleiku; BOT Bắc Giang-Lạng Sơn sinh lãi từ 2025
 
-**Rủi ro:** Biến động giá PVC toàn cầu; chi phí chiết khấu tăng mạnh 14.9%; cạnh tranh ống nhựa nội địa; tăng trưởng phụ thuộc BĐS và hạ tầng
+**Rủi ro:** Nợ vay cao ảnh hưởng chi phí tài chính; Q1/2026 -22% YoY thấp điểm; khan hiếm NVL đầu năm 2026; tăng vốn tối đa 1.000 tỷ pha loãng; tiến độ BĐS chậm
 
----
-
-### 9. TRC — Hóa chất
-
-**Tier A** — Tổng điểm **7.11/10** (base 6.55 × Lynch 1.12)
-**Lynch Category:** Cyclical — Cyclical sector (Chemicals); 5Y CAGR 31.83, TTM -68.8 | Cycle: Trough
-
-| Chỉ tiêu | Giá trị |
-|----------|---------|
-| Giá / Vốn hóa | 74.000 VND / 2,220B VND |
-| P/E / P/B / EV/EBITDA | 7.9x / 1.00 / 4.3x |
-| ROE / ROA | 12.9% / 11.2% |
-| Growth TTM (DT/LN) | -16.8% / -68.8% |
-| 5Y CAGR (DT/LN) | +17.4% / +31.8% |
-| Margin (Gross/Net) | 30.3% / 15.2% |
-| D/E | 0.0% |
-| Dividend Yield | 3.38% |
-| Foreign Room còn | 48.3% (0.7% / max 49%) |
-| Thanh khoản TB 1M | 2.9 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 2** / Giữ 0 / Bán 0 (Target: 86,463) |
-| Triển vọng 1Y / 3Y | **7** / **6** |
-
-**Động lực:** ABS Mar 2026 MUA giá MT 84300 upside 15.5%; LNST 2025 +17.5% đạt 260 tỷ; doanh thu kỷ lục 844 tỷ; giá cao su neo cao do thiếu hụt nguồn cung; biên LNG cao
-
-**Rủi ro:** Không có dự phóng 2026F số cụ thể; biên LN Q4/2025 giảm mạnh xuống 30.3%; biến động giá cao su; thời tiết; cạnh tranh cao su tổng hợp
-
-**Cảnh báo:** Setup breakout (7.9/10, 32d); Cyclical Trough — tích lũy; Thanh khoản đủ cho position nhỏ (<50M) (2.9B/ngày)
+**Cảnh báo:** ⚠ Phá vùng tích lũy yếu (3.8/10); Upside cao (67%); Cyclical Early — phục hồi; ⚠ Phân kỳ analyst-market (1Y=7, 6M=-26%, so thị trường=-13%, penalty=-1%)
 
 ---
 
-### 10. TCH — Bất động sản
+### 6. IDC — Bất động sản
 
-**Tier A** — Tổng điểm **7.07/10** (base 6.54 × Lynch 1.12)
-**Lynch Category:** Cyclical — Cyclical sector (Real Estate); 5Y CAGR 6.59, TTM -82.9 | Cycle: Trough
+**Tier A** — Tổng điểm **7.53/10** (base 7.53 × Lynch 1.00)
+**Lynch Category:** Asset — (AI override) KCN developer với quỹ đất lớn (KCN Vinh Quang 226ha mới) và backlog tiền thuê đất đã ký 6.199 tỷ chưa ghi nhận doanh thu — giá trị hợp đồng dài hạn tương tự các case KBC/SZC/TCH/VHM đã override Asset; ROE 31.46% cao bất thường so với Cyclical thông thường. | Cycle: Mid
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Giá / Vốn hóa | 18.150 VND / 16,555B VND |
-| P/E / P/B / EV/EBITDA | 85.2x / 1.44 / 25.4x |
-| ROE / ROA | 3.0% / 1.8% |
-| Growth TTM (DT/LN) | -79.7% / -82.9% |
-| 5Y CAGR (DT/LN) | +7.0% / +6.6% |
-| Margin (Gross/Net) | 7.5% / 16.2% |
-| D/E | 2.7% |
+| Giá / Vốn hóa | 33.000 VND / 14,026B VND |
+| P/E / P/B / EV/EBITDA | 6.3x / 2.04 / 12.1x |
+| ROE / ROA | 31.5% / 9.3% |
+| Growth TTM (DT/LN) | +26.2% / +33.1% |
+| 5Y CAGR (DT/LN) | +12.3% / +38.1% |
+| Margin (Gross/Net) | 43.8% / 34.2% |
+| D/E | 49.2% |
+| Dividend Yield | 8.93% |
+| Foreign Room còn | 33.8% (15.2% / max 49%) |
+| Thanh khoản TB 1M | 39.0 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 14** / Giữ 9 / Bán 0 (Target: 47,016) |
+| Triển vọng 1Y / 3Y | **7** / **8** |
+
+**Động lực:** KH 2026 LNST 2.300 tỷ +20% svck đã được Q2/2026 xác nhận (LNST +59.5% YoY); 100ha bàn giao 2026 kế hoạch cụ thể; KCN Vinh Quang 226ha Q4/2026; FDI 5T/2026 +34.9% YoY; backlog tiền thuê đất 6.199 tỷ; cổ tức 40%
+
+**Rủi ro:** Bàn giao KCN Q1/2026 -42% svck do TT99/2025 đổi cách hạch toán; FDI tỉnh phía Nam vẫn chậm tương đối; chi phí lãi vay +63% YoY; BSC+VPBS TRUNG LẬP; tiến độ GPMB có thể chậm
+
+**Cảnh báo:** ⚠ Phá vùng tích lũy yếu (3.8/10)
+
+---
+
+### 7. IJC — Bất động sản
+
+**Tier A** — Tổng điểm **7.52/10** (base 6.84 × Lynch 1.10)
+**Lynch Category:** Asset — P/B 0.58 <1, possible hidden value
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Giá / Vốn hóa | 7.290 VND / 4,678B VND |
+| P/E / P/B / EV/EBITDA | 7.1x / 0.58 / 5.7x |
+| ROE / ROA | 11.1% / 7.3% |
+| Growth TTM (DT/LN) | +255.0% / +24.8% |
+| 5Y CAGR (DT/LN) | -16.9% / +5.3% |
+| Margin (Gross/Net) | 47.9% / 37.9% |
+| D/E | 21.4% |
+| Dividend Yield | 13.46% |
+| Foreign Room còn | 44.8% (4.2% / max 49%) |
+| Thanh khoản TB 1M | 18.0 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 2** / Giữ 3 / Bán 0 (Target: 14,916) |
+| Triển vọng 1Y / 3Y | **6** / **7** |
+
+**Động lực:** KH 2026 LNST +32% đạt 685 tỷ; Sun Flower II mở bán; BOT biên gộp 75%; KCN Bình Dương hưởng lợi sau sáp nhập vào TP.HCM; quỹ đất 56ha sạch tại Bình Dương; hệ sinh thái Becamex IDC hỗ trợ; Vành đai 4 và cao tốc TP.HCM-Thủ Dầu Một-Chơn Thành
+
+**Rủi ro:** Pha loãng vốn 66.7% từ phát hành 251.8 triệu CP giá 10.000/cp; 6T2025 chỉ hoàn thành 16% KH doanh thu; tiến độ pháp lý BĐS chậm; ACBS Không Đánh Giá 4/2026; lịch sử thực thi kế hoạch kém
+
+**Cảnh báo:** Upside cao (105%); Asset Play P/B 0.58
+
+---
+
+### 8. POW — Tiện ích
+
+**Tier A** — Tổng điểm **7.48/10** (base 7.48 × Lynch 1.00)
+**Lynch Category:** Cyclical — (AI override) Điện utility cyclical (thủy điện theo La Nina/El Nino, NT3&4 còn lỗ 433 tỷ); LNST 2026F +9% từ chu kỳ hydro chứ không phải turnaround thật (Vietcap); Nhơn Trạch 3&4 đi vào hoạt động; chu kỳ điện khí phục hồi; TTM +160% từ base thấp; PE 13.6x; CTCK THEO DÕI target +14.5%; doanh thu dự phóng +12%/năm ổn định; Cycle=P/E 6.84; LNST TTM +104% chủ yếu từ NT3&4 mới COD (structural addition không phải cyclical peak); 5Y CAGR 2.81% dài hạn thấp; PPA chưa ký final — uncertainty | Cycle: Mid
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Giá / Vốn hóa | 13.600 VND / 40,649B VND |
+| P/E / P/B / EV/EBITDA | 6.8x / 1.01 / 13.6x |
+| ROE / ROA | 6.2% / 2.4% |
+| Growth TTM (DT/LN) | +29.6% / +250.9% |
+| 5Y CAGR (DT/LN) | +7.4% / -0.1% |
+| Margin (Gross/Net) | 16.4% / 12.1% |
+| D/E | 76.0% |
 | Dividend Yield | 0.00% |
-| Foreign Room còn | 37.2% (13.8% / max 51%) |
-| Thanh khoản TB 1M | 194.8 tỷ/ngày |
-| Khuyến nghị CTCK | **Mua 1** / Giữ 2 / Bán 0 (Target: 20,951) |
-| Triển vọng 1Y / 3Y | **8** / **7** |
+| Foreign Room còn | 45.5% (4.5% / max 50%) |
+| Thanh khoản TB 1M | 100.1 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 13** / Giữ 13 / Bán 0 (Target: 16,893) |
+| Triển vọng 1Y / 3Y | **8** / **7** (Δ +2 so với tuần trước) |
 
-**Động lực:** VCBS Mar 2026 MUA giá MT 22206 upside 33%; LNST 2026F 1625 tỷ (+60%); Hoàng Huy Commerce/Green River bàn giao; Swan Lake và Prince Park ghi nhận doanh thu; quỹ đất Hải Phòng
+**Động lực:** NT3&4 vận hành đóng góp full year 2026 (~32% công suất); sản lượng 6T2026 +42.3% YoY; Nghị định 100/2025 đảm bảo Qc tối thiểu 65% điện khí; dự thảo nâng lên 75%; pipeline LNG lớn nhất VN; giá bán LNG bình quân cao 3.582đ/kWh
 
-**Rủi ro:** Tiến độ bàn giao phụ thuộc pháp lý; thị trường BĐS Hải Phòng; lãi suất tăng ảnh hưởng cầu; Return_6M -12.1%
+**Rủi ro:** PPA NT3&4 chưa ký final — 3 kịch bản giá 2.800-3.180 VND và Qc 55-75%; KBSV dự phóng EPS 2026F -18% YoY trái chiều hoàn toàn với FPTS/MAS; NT2 bảo dưỡng kéo dài Q2/26; phụ thuộc chính sách giá điện EVN
 
-**Cảnh báo:** Cyclical Trough — tích lũy; ⚠ Phân kỳ analyst-market (1Y=8, 6M=-12%); 🎯 Conviction mạnh (FA + catalyst + market)
+---
+
+### 9. DHC — Nguyên vật liệu
+
+**Tier A** — Tổng điểm **7.41/10** (base 7.41 × Lynch 1.00)
+**Lynch Category:** Cyclical — (AI override) Giấy/bao bì commodity cycle; biên LNG phục hồi 16,8% cao nhất 5 năm là cycle margin recovery; 5Y CAGR -8,66% phản ánh chu kỳ giá giấy/bột giấy; phục hồi mạnh từ đáy 2023-2024; giá giấy phục hồi; LNST Q1/2026 +81% YoY; tồn kho OCC giá thấp đến T7/2026; Giao Long 3 chưa mở (2027); Gross margin 23% = cao nhất từ Q1/2021; supply tightening (factories đóng cửa Bắc Ninh), demand +10.8% YoY vs production -4.2% YoY; factories tại full capacity; Cycle=LNST +81% Q1/2026 phục hồi từ đáy dài (5Y CAGR -8.66%); biên gộp 23% cao nhất từ Q1/2021 nhưng ngành giấy còn thiếu cung; CAPEX Giao Long 3 mở rộng — tín hiệu tăng trưởng chưa đến đỉnh. | Cycle: Mid
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Giá / Vốn hóa | 36.450 VND / 3,671B VND |
+| P/E / P/B / EV/EBITDA | 7.0x / 1.54 / 4.0x |
+| ROE / ROA | 14.8% / 9.2% |
+| Growth TTM (DT/LN) | +4.0% / +93.0% |
+| 5Y CAGR (DT/LN) | -3.8% / -19.2% |
+| Margin (Gross/Net) | 15.7% / 10.7% |
+| D/E | 40.7% |
+| Dividend Yield | 5.79% |
+| Foreign Room còn | 15.4% (34.6% / max 50%) |
+| Thanh khoản TB 1M | 13.2 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 7** / Giữ 4 / Bán 0 (Target: 38,392) |
+| Triển vọng 1Y / 3Y | **7** / **7** |
+
+**Động lực:** giá giấy tăng 10% YoY 2026F nhờ thiếu hụt nguồn cung trong nước; biên LN gộp phục hồi lên ~20% từ 12-16% giai đoạn 2021-2025; lợi thế OCC giá thấp tích trữ từ cuối 2025; nhà máy Giao Long 3 vận hành Q3/2027 tăng 135% công suất
+
+**Rủi ro:** SSI TRUNG LẬP target 35.000 và FPTS THEO DÕI target 30.800 dưới giá thị trường; avg target 38.392 chỉ nhỉnh hơn giá hiện tại; CAPEX Giao Long 3 cao 2.250 tỷ; biến động giá OCC nhập khẩu; nhà máy mới chưa đóng góp đến Q3/2027
+
+**Cảnh báo:** 🚀 Breakout mạnh (9.1/10, 70d, vol 2.6x)
+
+---
+
+### 10. VPB — Ngân hàng
+
+**Tier A** — Tổng điểm **7.41/10** (base 7.41 × Lynch 1.00)
+**Lynch Category:** Stalwart — (AI override) TTM +80.6% chủ yếu base effect từ phục hồi chất lượng tài sản FE Credit (NPL giảm về 3.28%), không phải tăng trưởng core bền vững; P/B 1.11x gần đáy 10 năm — Stalwart phù hợp hơn Fast (theo pattern các bank khác đã override).
+
+| Chỉ tiêu | Giá trị |
+|----------|---------|
+| Giá / Vốn hóa | 25.700 VND / 199,141B VND |
+| P/E / P/B / EV/EBITDA | 6.8x / 1.14 / — |
+| ROE / ROA | 14.0% / 2.0% |
+| Growth TTM (DT/LN) | +32.6% / +80.6% |
+| 5Y CAGR (DT/LN) | +11.3% / +16.1% |
+| Margin (Gross/Net) | — / — |
+| D/E | n/a (bank) |
+| Dividend Yield | 1.99% |
+| Foreign Room còn | 7.0% (23.0% / max 30%) |
+| Thanh khoản TB 1M | 373.9 tỷ/ngày |
+| Khuyến nghị CTCK | **Mua 9** / Giữ 11 / Bán 0 (Target: 35,063) |
+| Triển vọng 1Y / 3Y | **8** / **8** |
+
+**Động lực:** LNTT 6T2026 +68.1% YoY hoàn thành 46% kế hoạch năm; tín dụng hợp nhất +23.2% YTD cao nhất ngành; FE Credit phục hồi chất lượng tài sản — NPL giảm về 3.28%; VPBankS +44% và OPES +47% thu nhập ngoài lãi; P/B 1.11x gần đáy 10 năm; ACBS/MAS/BSC/KBSV/SHINHAN đồng loạt MUA
+
+**Rủi ro:** NPL FE Credit tiêu dùng tiềm ẩn; NIM 5.44% tiếp tục áp lực do chi phí huy động cao; pha loãng 624 triệu CP qua cổ tức cổ phiếu và phát hành riêng lẻ; MBS KHẢ QUAN là rec gần nhất — không tính là Buy
 
 ---
 
 ## 4. Phân nhóm theo Peter Lynch Category
 
-### 🚀 Fast Growers (EPS 5Y CAGR ≥20%) — 18 mã
+### 🚀 Fast Growers (EPS 5Y CAGR ≥20%) — 14 mã
 
 | Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
 |-----|-------|------|------|------|-----|-----------|-----|----------|
-| **PAN** | Thực phẩm & Đồ | A | 7.05 | 7 | 13% | +17% | 5.7 | 1.6% |
-| **VPB** | Ngân hàng | B | 6.99 | 8 | 16% | +72% | 8.0 | 1.9% |
-| **NAB** | Ngân hàng | B | 6.91 | 5 | 19% | +18% | 5.8 | — |
-| **PVS** | Dầu khí | B | 6.86 | 6 | 13% | +46% | 10.5 | — |
-| **HDB** | Ngân hàng | B | 6.84 | 7 | 25% | +64% | 7.8 | — |
-| **TNG** | Hàng tiêu dùng | B | 6.58 | 7 | 20% | +50% | 6.6 | 10.9% |
-| **PNJ** | Hàng tiêu dùng | B | 6.56 | 7 | 23% | +66% | 9.5 | 3.6% |
-| **MBB** | Ngân hàng | B | 6.44 | 7 | 21% | +39% | 7.6 | 1.1% |
-| **FPT** | Công nghệ | B | 6.42 | 7 | 27% | +20% | 13.3 | 2.6% |
-| **ABB** | Ngân hàng | B | 6.31 | 7 | 18% | +128% | 7.9 | — |
-| **GEG** | Tiện ích | B | 6.31 | 2 | 14% | +169% | 7.1 | — |
-| **MSH** | Hàng tiêu dùng | B | 6.16 | 5 | 34% | +19% | 6.7 | 10.7% |
-| **TCB** | Ngân hàng | B | 6.08 | 7 | 16% | +98% | 9.2 | 3.0% |
-| **VCP** | Tiện ích | B | 6.07 | — | 23% | +22% | 4.5 | 2.5% |
-| **LPB** | Ngân hàng | B | 6.00 | 5 | 26% | +40% | 12.7 | 5.3% |
-| **FRT** | Bán lẻ | C | 5.97 | 8 | 26% | +161% | 35.5 | — |
-| **BID** | Ngân hàng | C | 5.62 | 7 | 19% | +56% | 9.5 | 1.1% |
-| **TCX** | Dịch vụ tài ch | D | 5.00 | — | 16% | +119% | 20.1 | 1.0% |
+| **ELC** | Công nghệ | A | 7.30 | 7 | 12% | +31% | 11.9 | — |
+| **FRT** | Bán lẻ | A | 7.28 | 8 | 25% | +115% | 22.6 | — |
+| **DGW** | Bán lẻ | A | 7.28 | 8 | 17% | +71% | 11.4 | 2.4% |
+| **TAL** | Bất động sản | B | 6.60 | 8 | 18% | +29% | 13.9 | 2.1% |
+| **FPT** | Công nghệ | B | 6.49 | 7 | 27% | +6% | 12.3 | 2.9% |
+| **VCK** | Dịch vụ tài ch | C | 5.79 | 6 | 27% | +72% | 16.5 | — |
+| **HNG** | Thực phẩm & Đồ | C | 5.63 | 7 | -65% | +35% | -9.7 | — |
+| **VLB** | Xây dựng & Vật | C | 5.45 | 4 | 36% | +172% | 3.7 | 10.1% |
+| **PNJ** | Hàng tiêu dùng | C | 5.39 | 5 | 20% | +41% | 7.0 | 6.6% |
+| **VPX** | Dịch vụ tài ch | C | 5.30 | 5 | 16% | +287% | 9.6 | — |
+| **TRA** | Y tế | C | 5.09 | 6 | 18% | +17% | 11.8 | 10.6% |
+| **BVH** | Bảo hiểm | C | 5.02 | 6 | 11% | +44% | 14.7 | 1.6% |
+| **BFC** | Hóa chất | D | 4.73 | 5 | 26% | -7% | 10.6 | 7.3% |
+| **TCX** | Dịch vụ tài ch | D | 4.58 | 5 | 15% | +85% | 18.7 | 1.2% |
 
-### 🏛️ Stalwarts (8-15% growth, large cap, ROE>12%) — 28 mã
+### 🏛️ Stalwarts (8-15% growth, large cap, ROE>12%) — 32 mã
 
 | Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
 |-----|-------|------|------|------|-----|-----------|-----|----------|
-| **SCS** | Du lịch & Giải | A | 7.67 | 7 | 48% | +11% | 7.1 | 10.5% |
-| **IDC** | Bất động sản | A | 7.34 | 7 | 32% | +26% | 8.9 | 3.3% |
-| **VRE** | Bất động sản | A | 7.16 | 6 | 14% | +145% | 10.7 | — |
-| **BMP** | Xây dựng & Vật | A | 7.15 | 7 | 42% | +13% | 9.6 | 8.8% |
-| **TPB** | Ngân hàng | B | 6.99 | 7 | 18% | +49% | 6.1 | 6.2% |
-| **SHB** | Ngân hàng | B | 6.96 | 7 | 19% | +14% | 6.0 | 3.4% |
-| **MSB** | Ngân hàng | B | 6.86 | 6 | 14% | +14% | 6.6 | — |
-| **NTP** | Xây dựng & Vật | B | 6.77 | 7 | 25% | -6% | 9.7 | 4.3% |
-| **SIP** | Bất động sản | B | 6.74 | 7 | 28% | +12% | 11.1 | 2.8% |
-| **PHP** | Hàng & DV công | B | 6.72 | 7 | 13% | +45% | 11.9 | 1.7% |
-| **HAH** | Hàng & DV công | B | 6.60 | 6 | 29% | +10% | 8.6 | 1.8% |
-| **BWE** | Tiện ích | B | 6.52 | 6 | 18% | +91% | 9.7 | 3.0% |
-| **TLG** | Hàng tiêu dùng | B | 6.52 | 6 | 18% | +88% | 10.8 | 10.0% |
-| **ACB** | Ngân hàng | B | 6.50 | 7 | 17% | -39% | 7.4 | 4.3% |
-| **CTG** | Ngân hàng | B | 6.47 | 7 | 21% | +13% | 7.1 | 1.3% |
-| **QNS** | Thực phẩm & Đồ | B | 6.42 | 5 | 19% | -3% | 8.7 | 8.8% |
-| **MWG** | Bán lẻ | B | 6.35 | 8 | 23% | +145% | 15.0 | 1.2% |
-| **DBD** | Y tế | C | 5.74 | 7 | 17% | -2% | 16.2 | 4.0% |
-| **CTR** | Xây dựng & Vật | C | 5.60 | 6 | 29% | +5% | 15.7 | 2.5% |
-| **IMP** | Y tế | C | 5.50 | 7 | 16% | -11% | 21.9 | 1.0% |
-| **BVH** | Bảo hiểm | C | 5.37 | 6 | 12% | +60% | 17.7 | 1.5% |
-| **VCB** | Ngân hàng | C | 5.35 | 6 | 16% | +1% | 13.9 | 0.8% |
-| **PVI** | Bảo hiểm | C | 5.32 | 5 | 13% | +33% | 16.1 | 4.1% |
-| **CMG** | Công nghệ | C | 5.19 | 6 | 13% | +6% | 16.3 | — |
-| **SSB** | Ngân hàng | C | 5.15 | 5 | 14% | -91% | 15.2 | — |
+| **VPB** | Ngân hàng | A | 7.41 | 8 | 14% | +81% | 6.8 | 2.0% |
+| **VRE** | Bất động sản | A | 7.16 | 6 | 11% | +65% | 7.9 | 4.2% |
+| **HDB** | Ngân hàng | A | 7.08 | 7 | 24% | +7% | 7.2 | — |
+| **MBB** | Ngân hàng | A | 7.05 | 7 | 20% | -4% | 7.0 | 5.0% |
+| **SIP** | Bất động sản | B | 6.89 | 7 | 29% | +4% | 8.4 | 10.0% |
+| **BMP** | Xây dựng & Vật | B | 6.77 | 6 | 41% | +13% | 9.3 | 10.1% |
+| **CTG** | Ngân hàng | B | 6.72 | 7 | 21% | +62% | 6.2 | 2.9% |
+| **ACB** | Ngân hàng | B | 6.64 | 6 | 20% | +11% | 8.4 | 3.2% |
+| **PHP** | Hàng & DV công | B | 6.53 | 8 | 12% | +50% | 13.0 | 3.5% |
+| **TCB** | Ngân hàng | B | 6.45 | 7 | 14% | +12% | 8.3 | 5.3% |
+| **SCS** | Du lịch & Giải | B | 6.33 | 5 | 49% | +5% | 5.8 | 17.6% |
+| **SHB** | Ngân hàng | B | 6.32 | 6 | 19% | +50% | 5.2 | 0.0% |
+| **MWG** | Bán lẻ | B | 6.27 | 8 | 20% | +105% | 11.2 | 1.4% |
+| **TPB** | Ngân hàng | B | 6.25 | 6 | 17% | +10% | 5.3 | 0.1% |
+| **BWE** | Tiện ích | B | 6.07 | 7 | 16% | +37% | 9.9 | 2.9% |
+| **CTR** | Xây dựng & Vật | C | 5.97 | 7 | 30% | +15% | 15.1 | 4.8% |
+| **NTP** | Xây dựng & Vật | C | 5.95 | 3 | 27% | +59% | 8.8 | 5.7% |
+| **NAB** | Ngân hàng | C | 5.88 | 5 | 19% | +18% | 5.3 | — |
+| **PVI** | Bảo hiểm | C | 5.87 | 5 | 15% | +37% | 12.9 | 8.1% |
+| **VCB** | Ngân hàng | C | 5.84 | 7 | 17% | +5% | 11.9 | 1.5% |
+| **MSB** | Ngân hàng | C | 5.81 | 5 | 14% | +30% | 8.4 | — |
+| **TLG** | Hàng tiêu dùng | C | 5.68 | 4 | 17% | +8% | 11.0 | 8.7% |
+| **DBD** | Y tế | C | 5.59 | 6 | 17% | -6% | 16.0 | 0.0% |
+| **BID** | Ngân hàng | C | 5.38 | 7 | 17% | +16% | 8.9 | 2.4% |
+| **MCH** | Thực phẩm & Đồ | C | 5.33 | 7 | 47% | -5% | 26.0 | 3.3% |
 
-### 🐢 Slow Growers (cổ tức là chính) — 15 mã
+### 🐢 Slow Growers (cổ tức là chính) — 12 mã
 
 | Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
 |-----|-------|------|------|------|-----|-----------|-----|----------|
-| **VNM** | Thực phẩm & Đồ | B | 6.67 | 6 | 29% | +34% | 13.5 | 8.0% |
-| **OCB** | Ngân hàng | B | 6.11 | 7 | 12% | +12% | 7.0 | 6.2% |
-| **VIB** | Ngân hàng | B | 6.08 | 7 | 16% | -14% | 7.3 | 5.5% |
-| **SAB** | Thực phẩm & Đồ | C | 5.97 | 5 | 20% | +10% | 12.7 | 10.5% |
-| **TRA** | Y tế | C | 5.72 | — | 17% | -11% | 12.8 | 5.2% |
-| **VHC** | Thực phẩm & Đồ | C | 5.55 | 5 | 14% | -48% | 9.2 | 3.3% |
-| **PPH** | Hàng tiêu dùng | C | 5.25 | — | 23% | +26% | 4.6 | 7.1% |
-| **GAS** | Tiện ích | D | 4.70 | 7 | 17% | -33% | 15.6 | 2.8% |
-| **HTG** | Hàng tiêu dùng | D | 4.69 | 5 | 31% | -43% | 4.7 | 5.9% |
-| **REE** | Tiện ích | D | 4.49 | 6 | 13% | -9% | 12.4 | 1.7% |
-| **FTS** | Dịch vụ tài ch | D | 4.46 | 6 | 9% | -20% | 22.4 | 1.9% |
-| **EIB** | Ngân hàng | D | 4.45 | 5 | 4% | -78% | 54.2 | — |
-| **SBT** | Thực phẩm & Đồ | D | 3.95 | 5 | 8% | -7% | 24.0 | — |
-| **TNH** | Y tế | D | 3.80 | 5 | -6% | -307% | -18.0 | — |
-| **STK** | Hàng tiêu dùng | D | 3.45 | — | 3% | -46% | -91.9 | — |
+| **SAS** | Bán lẻ | S | 8.85 | 7 | 27% | +73% | 5.5 | 14.0% |
+| **MCM** | Thực phẩm & Đồ | B | 6.86 | 7 | 10% | +10% | 11.4 | 7.7% |
+| **VNM** | Thực phẩm & Đồ | B | 6.82 | 6 | 26% | +27% | 12.2 | 7.6% |
+| **VIB** | Ngân hàng | B | 6.65 | 7 | 17% | +2% | 6.8 | 6.2% |
+| **PAN** | Thực phẩm & Đồ | B | 6.27 | 5 | 12% | +42% | 4.1 | 17.4% |
+| **PPH** | Hàng tiêu dùng | C | 5.99 | 5 | 22% | +30% | 3.9 | 9.6% |
+| **SAB** | Thực phẩm & Đồ | C | 5.97 | 6 | 19% | +19% | 12.6 | 11.0% |
+| **DHG** | Y tế | C | 5.89 | 6 | 23% | +16% | 12.9 | 5.3% |
+| **HPA** | Thực phẩm & Đồ | C | 5.37 | 3 | — | — | 6.2 | 7.4% |
+| **HTG** | Hàng tiêu dùng | D | 4.76 | 5 | 36% | -6% | 4.5 | 8.8% |
+| **EIB** | Ngân hàng | D | 4.04 | 5 | 12% | -38% | 65.9 | — |
+| **DCL** | Y tế | D | 2.74 | 4 | 2% | -104% | -1246.4 | — |
 
-### 🔄 Cyclicals (theo chu kỳ ngành) — 75 mã
+### 🔄 Cyclicals (theo chu kỳ ngành) — 81 mã
 
 | Mã | Ngành | Tier | Điểm | Margin | Growth TTM | 5Y CAGR | P/E | Vị trí chu kỳ |
 |-----|-------|------|------|--------|-----------|---------|-----|----------------|
-| **DPR** | Hóa chất | A | 7.73 | 38.8% | -45% | -6.9% | 10.9 | Trough? |
-| **PHR** | Hóa chất | A | 7.69 | 31.4% | -71% | -7.7% | 12.6 | Trough? |
-| **HCM** | Dịch vụ tài ch | A | 7.45 | 39.2% | +40% | +2.6% | 23.2 | Mid |
-| **HPG** | Nguyên vật liệ | A | 7.16 | 13.8% | +38% | -22.3% | 13.8 | Mid |
-| **TRC** | Hóa chất | A | 7.11 | 30.3% | -69% | +31.8% | 7.9 | Trough? |
-| **TCH** | Bất động sản | A | 7.07 | 7.5% | -83% | +6.6% | 85.2 | Trough? |
-| **DXG** | Bất động sản | A | 7.03 | 58.5% | -96% | -30.9% | 74.0 | Trough? |
-| **PDR** | Bất động sản | B | 6.96 | 80.5% | -15% | -42.3% | 27.5 | Trough? |
-| **GEX** | Hàng & DV công | B | 6.86 | 22.9% | -97% | +19.2% | 23.7 | Trough? |
-| **PVT** | Hàng & DV công | B | 6.86 | 15.0% | +27% | +10.8% | 9.9 | Mid |
-| **SSI** | Dịch vụ tài ch | B | 6.86 | 51.4% | +91% | +14.6% | 15.2 | Mid |
-| **DHC** | Nguyên vật liệ | B | 6.82 | 19.3% | +175% | -8.7% | 8.8 | Mid |
-| **FMC** | Thực phẩm & Đồ | B | 6.73 | 18.1% | +44% | +8.7% | 7.0 | Mid |
-| **VCI** | Dịch vụ tài ch | B | 6.68 | 59.4% | +103% | -2.7% | 21.7 | Mid |
-| **CSV** | Hóa chất | B | 6.67 | 22.5% | -31% | -4.7% | 14.4 | Trough? |
-| **VPI** | Bất động sản | B | 6.60 | 41.5% | +25% | -2.3% | 50.3 | Mid |
-| **CTD** | Xây dựng & Vật | B | 6.59 | 4.3% | +217% | +67.3% | 11.5 | Mid |
-| **HSG** | Nguyên vật liệ | B | 6.59 | 11.2% | -62% | -39.2% | 15.8 | Trough? |
-| **DBC** | Thực phẩm & Đồ | B | 6.54 | 12.1% | -38% | +30.1% | 5.8 | Mid |
-| **MBS** | Dịch vụ tài ch | B | 6.50 | 69.5% | +86% | +18.5% | 16.8 | Mid |
-| **CII** | Xây dựng & Vật | B | 6.48 | 56.9% | +1162% | +18.9% | 102.2 | Mid |
-| **VSC** | Hàng & DV công | B | 6.45 | 39.1% | -62% | +6.7% | 29.2 | Trough? |
-| **GMD** | Hàng & DV công | B | 6.44 | 47.4% | +119% | +22.8% | 17.0 | Mid |
-| **POW** | Tiện ích | B | 6.44 | 12.0% | +160% | +2.8% | 16.0 | Mid |
-| **LCG** | Xây dựng & Vật | B | 6.41 | 8.0% | +60% | -9.2% | 13.7 | Mid |
+| **DPR** | Hóa chất | A | 7.91 | 38.0% | +25% | +10.3% | 9.0 | Trough? |
+| **VGC** | Xây dựng & Vật | A | 7.71 | 21.3% | +18% | -0.2% | 12.9 | Mid |
+| **LCG** | Xây dựng & Vật | A | 7.59 | 10.5% | +22% | -6.6% | 9.8 | Mid |
+| **POW** | Tiện ích | A | 7.48 | 16.4% | +251% | -0.1% | 6.8 | Mid |
+| **DHC** | Nguyên vật liệ | A | 7.41 | 15.7% | +93% | -19.2% | 7.0 | Mid |
+| **PHR** | Hóa chất | A | 7.37 | 23.6% | +82% | -7.8% | 8.9 | Trough? |
+| **CTI** | Xây dựng & Vật | A | 7.35 | 36.7% | +15% | +39.4% | 7.8 | Mid |
+| **TV2** | Hàng & DV công | A | 7.16 | 16.0% | +176% | +5.4% | 10.8 | Mid |
+| **HPG** | Nguyên vật liệ | A | 7.15 | 16.7% | +74% | -1.2% | 7.9 | Mid |
+| **GMD** | Hàng & DV công | A | 7.06 | 42.7% | +58% | +31.2% | 13.0 | Mid |
+| **EVF** | Dịch vụ tài ch | B | 6.88 | — | +40% | +26.7% | 9.9 | Mid |
+| **PVS** | Dầu khí | B | 6.84 | 3.4% | +50% | +25.9% | 9.0 | Mid |
+| **PVT** | Hàng & DV công | B | 6.81 | 13.2% | +23% | +12.5% | 7.5 | Mid |
+| **SSI** | Dịch vụ tài ch | B | 6.64 | 61.3% | +58% | +26.7% | 13.0 | Mid |
+| **VCI** | Dịch vụ tài ch | B | 6.64 | 52.5% | +59% | -21.5% | 17.5 | Mid |
+| **HT1** | Xây dựng & Vật | B | 6.61 | 12.9% | +163% | -19.5% | 12.7 | Mid |
+| **ACG** | Nguyên vật liệ | B | 6.58 | 28.5% | +18% | -2.0% | 9.0 | Mid |
+| **PVD** | Dầu khí | B | 6.55 | 23.7% | +40% | +58.0% | 15.5 | Mid |
+| **MBS** | Dịch vụ tài ch | B | 6.54 | 64.8% | +55% | +20.7% | 14.7 | Mid |
+| **CSM** | Ô tô & Phụ tùn | B | 6.39 | 12.7% | -19% | -2.2% | 25.6 | Trough? |
+| **HCM** | Dịch vụ tài ch | B | 6.32 | 41.5% | +52% | +5.4% | 26.8 | Mid |
+| **VCG** | Xây dựng & Vật | B | 6.29 | 13.8% | +305% | +62.9% | 2.7 | Mid |
+| **FMC** | Thực phẩm & Đồ | B | 6.24 | 14.0% | +19% | +9.7% | 5.1 | Mid |
+| **GVR** | Hóa chất | B | 6.22 | 28.5% | +31% | +1.9% | 18.0 | Trough? |
+| **CII** | Xây dựng & Vật | B | 6.15 | 48.7% | -28% | +18.9% | 89.5 | Mid |
 
-### 🩹 Turnarounds (TTM growth >100% từ đáy) — 10 mã
-
-| Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
-|-----|-------|------|------|------|-----|-----------|-----|----------|
-| **TV2** | Hàng & DV công | B | 6.57 | 9 | 6% | +144% | 17.6 | 2.9% |
-| **MSN** | Thực phẩm & Đồ | B | 6.52 | 7 | 12% | +113% | 23.5 | — |
-| **HAG** | Thực phẩm & Đồ | B | 6.32 | 6 | 19% | +336% | 9.7 | — |
-| **STB** | Ngân hàng | B | 6.06 | 6 | 10% | -57% | 27.5 | — |
-| **HDG** | Bất động sản | C | 5.69 | 8 | 11% | +85% | 12.4 | 1.9% |
-| **KDC** | Thực phẩm & Đồ | C | 5.30 | 5 | 8% | +78908% | 24.4 | 2.7% |
-| **HVN** | Du lịch & Giải | D | 4.97 | 5 | 2349% | -57% | 9.8 | — |
-| **F88** | Dịch vụ tài ch | D | 4.83 | — | — | +110% | 0.0 | — |
-| **NVL** | Bất động sản | D | 4.78 | 4 | 4% | +142% | 26.3 | — |
-| **APF** | Thực phẩm & Đồ | D | 4.37 | — | 14% | +98% | 10.0 | 5.2% |
-
-### 💎 Asset Plays (P/B <0.9, tiềm năng tài sản ẩn) — 21 mã
+### 🩹 Turnarounds (TTM growth >100% từ đáy) — 14 mã
 
 | Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
 |-----|-------|------|------|------|-----|-----------|-----|----------|
-| **KSB** | Xây dựng & Vật | B | 6.48 | 6 | 6% | +107% | 12.1 | — |
-| **HHV** | Xây dựng & Vật | B | 6.44 | 6 | 10% | +90% | 11.8 | — |
-| **HHS** | Ô tô & Phụ tùn | B | 6.43 | 5 | 45% | -93% | 1.6 | — |
-| **VHM** | Bất động sản | B | 6.21 | 7 | 19% | +132% | 9.3 | — |
-| **SZC** | Bất động sản | B | 6.08 | 7 | 11% | +37% | 20.8 | 3.7% |
-| **CTI** | Xây dựng & Vật | B | 6.07 | 7 | 12% | +83% | 9.8 | — |
-| **KBC** | Bất động sản | B | 6.07 | 6 | 9% | +773% | 20.7 | — |
-| **LHG** | Bất động sản | C | 5.97 | 6 | 16% | +4% | 4.8 | 6.7% |
-| **IJC** | Bất động sản | C | 5.94 | 6 | 9% | -23% | 9.7 | 4.9% |
-| **AAA** | Hóa chất | C | 5.90 | — | 7% | +13% | 6.0 | 4.1% |
-| **VIP** | Hàng & DV công | C | 5.70 | 5 | 7% | -81% | 11.1 | 8.7% |
-| **NLG** | Bất động sản | C | 5.66 | 6 | 7% | -30% | 20.4 | 1.8% |
-| **BCM** | Bất động sản | C | 5.42 | 6 | 16% | -10% | 15.8 | 2.1% |
-| **KDH** | Bất động sản | C | 5.37 | 8 | 6% | +25% | 23.7 | — |
-| **VEA** | Hàng & DV công | C | 5.31 | 4 | 26% | -13% | 5.8 | 14.1% |
-| **VGG** | Hàng tiêu dùng | C | 5.27 | — | 19% | +15% | 4.4 | 5.9% |
-| **NTC** | Bất động sản | C | 5.26 | 7 | 28% | -46% | 11.6 | 4.2% |
-| **ITC** | Bất động sản | D | 4.98 | 5 | 3% | -40% | 25.0 | — |
-| **HND** | Tiện ích | D | 4.80 | — | 7% | +32% | 15.6 | 0.9% |
-| **TCI** | Dịch vụ tài ch | D | 4.73 | — | 2% | -104% | -541.5 | — |
-| **C4G** | Xây dựng & Vật | D | 4.34 | 4 | 2% | +43% | 30.5 | — |
+| **HAG** | Thực phẩm & Đồ | A | 7.02 | 5 | 14% | +155% | 5.3 | — |
+| **CTD** | Xây dựng & Vật | B | 6.98 | 8 | 8% | +88% | 8.9 | 1.6% |
+| **OCB** | Ngân hàng | B | 6.36 | 6 | 12% | +254% | 7.5 | 0.1% |
+| **DPG** | Xây dựng & Vật | B | 6.28 | 8 | 15% | +33% | 9.6 | 2.0% |
+| **HDG** | Bất động sản | B | 6.27 | 6 | 9% | +20% | 9.1 | 3.1% |
+| **BVB** | Ngân hàng | B | 6.22 | 7 | 8% | +1090% | 10.0 | — |
+| **DXG** | Bất động sản | C | 5.85 | 7 | 3% | -25% | 76.2 | — |
+| **ABB** | Ngân hàng | C | 5.66 | 6 | 15% | +206% | 7.0 | — |
+| **HVN** | Du lịch & Giải | C | 5.02 | 4 | -203% | -44% | 15.6 | — |
+| **STB** | Ngân hàng | D | 4.80 | 5 | 40% | +32% | 45.7 | — |
+| **PLC** | Hóa chất | D | 4.77 | 5 | 9% | +50% | 11.7 | 0.0% |
+| **CAP** | Nguyên vật liệ | D | 4.68 | 5 | 14% | +472% | 9.5 | 7.1% |
+| **KDC** | Thực phẩm & Đồ | D | 4.63 | 5 | 2% | +413% | 28.6 | 2.3% |
+| **HHP** | Nguyên vật liệ | D | 4.56 | 5 | 5% | +28% | 27.9 | — |
 
-### ❓ Unknown (không đủ dữ liệu) — 6 mã
+### 💎 Asset Plays (P/B <0.9, tiềm năng tài sản ẩn) — 26 mã
 
 | Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
 |-----|-------|------|------|------|-----|-----------|-----|----------|
-| **DGW** | Bán lẻ | B | 6.59 | 8 | 17% | +14% | 15.0 | 1.1% |
-| **MIG** | Bảo hiểm | B | 6.59 | 7 | 13% | -78% | 11.4 | 2.8% |
-| **ELC** | Công nghệ | C | 5.89 | — | 10% | -9% | 15.2 | — |
-| **BVB** | Ngân hàng | C | 5.36 | 6 | 6% | -59% | 15.1 | — |
-| **TCM** | Hàng tiêu dùng | D | 4.98 | 4 | 11% | -24% | 10.0 | 2.2% |
-| **VPL** | Du lịch & Giải | D | 4.54 | — | 3% | — | 61.0 | — |
+| **LHG** | Bất động sản | A | 7.61 | 6 | 17% | -2% | 4.6 | 0.1% |
+| **IDC** | Bất động sản | A | 7.53 | 7 | 31% | +33% | 6.3 | 8.9% |
+| **IJC** | Bất động sản | A | 7.52 | 6 | 11% | +25% | 7.1 | 13.5% |
+| **HHV** | Xây dựng & Vật | A | 7.40 | 7 | 10% | +34% | 9.3 | — |
+| **DXP** | Hàng & DV công | A | 7.20 | 6 | 11% | +132% | 4.7 | 0.1% |
+| **ADS** | Hàng tiêu dùng | B | 6.91 | 6 | 10% | +18% | 6.5 | 12.2% |
+| **VHM** | Bất động sản | B | 6.56 | 6 | 12% | +144% | 7.4 | 8.8% |
+| **MSN** | Thực phẩm & Đồ | B | 6.55 | 9 | 10% | +82% | 14.4 | — |
+| **VGS** | Nguyên vật liệ | B | 6.17 | 6 | 19% | +53% | 4.6 | 5.6% |
+| **NVL** | Bất động sản | B | 6.15 | 3 | -10% | +24% | 7.6 | — |
+| **TVN** | Nguyên vật liệ | B | 6.13 | 7 | 8% | +88% | 8.6 | — |
+| **HDC** | Bất động sản | B | 6.12 | 4 | 25% | +682% | 4.2 | — |
+| **KDH** | Bất động sản | B | 6.07 | 6 | 5% | +212% | 11.5 | — |
+| **REE** | Tiện ích | B | 6.04 | 7 | 13% | +10% | 10.9 | 2.2% |
+| **NLG** | Bất động sản | C | 5.96 | 6 | 9% | -39% | 18.9 | 2.2% |
+| **TCH** | Bất động sản | C | 5.79 | 7 | 2% | -62% | 37.9 | — |
+| **NTC** | Bất động sản | C | 5.73 | 6 | 34% | +3% | 9.5 | 4.7% |
+| **KBC** | Bất động sản | C | 5.44 | 7 | 7% | -18% | 22.3 | — |
+| **FCN** | Xây dựng & Vật | C | 5.40 | 6 | 1% | +280% | 22.4 | 3.6% |
+| **BCM** | Bất động sản | C | 5.29 | 6 | 18% | -42% | 20.6 | 2.6% |
+| **ITC** | Bất động sản | C | 5.20 | 6 | 3% | +170% | 14.1 | — |
+| **HHS** | Ô tô & Phụ tùn | C | 5.20 | 5 | 53% | -97% | 102.0 | — |
+| **VEA** | Hàng & DV công | C | 5.07 | 4 | 27% | +5% | 6.0 | 13.5% |
+| **SZC** | Bất động sản | C | 5.05 | 7 | 10% | -56% | 22.2 | 5.1% |
+| **DRC** | Ô tô & Phụ tùn | D | 4.64 | 6 | 7% | -13% | 13.0 | 4.8% |
+
+### ❓ Unknown (không đủ dữ liệu) — 2 mã
+
+| Mã | Ngành | Tier | Điểm | TV1Y | ROE | Growth TTM | P/E | DivYield |
+|-----|-------|------|------|------|-----|-----------|-----|----------|
+| **GEG** | Tiện ích | D | 4.95 | 3 | 14% | -39% | 12.0 | — |
+| **F88** | Dịch vụ tài ch | D | 4.86 | 6 | — | — | 14.5 | — |
 
 ---
 
 ## 5. Phân nhóm theo Tier
 
-### Tier S — Hấp dẫn nhất (0 mã)
+### Tier S — Hấp dẫn nhất (1 mã)
 
-*Không có.*
+**SAS**
 
-### Tier A — Tốt (12 mã)
+### Tier A — Tốt (23 mã)
 
-**DPR**, **PHR**, **SCS**, **HCM**, **IDC**, **VRE**, **HPG**, **BMP**, **TRC**, **TCH**, **PAN**, **DXG**
+**DPR**, **VGC**, **LHG**, **LCG**, **IDC**, **IJC**, **POW**, **DHC**, **VPB**, **HHV**, **PHR**, **CTI**, **ELC**, **FRT**, **DGW**, **DXP**, **TV2**, **VRE**, **HPG**, **HDB**, **GMD**, **MBB**, **HAG**
 
-### Tier B — Trung bình khá (74 mã)
+### Tier B — Trung bình khá (50 mã)
 
-**TPB**, **VPB**, **PDR**, **SHB**, **NAB**, **PVS**, **GEX**, **PVT**, **SSI**, **MSB**, **HDB**, **DHC**, **NTP**, **SIP**, **FMC**, **PHP**, **VCI**, **CSV**, **VNM**, **VPI**, **HAH**, **DGW**, **CTD**, **MIG**, **HSG**, **TNG**, **TV2**, **PNJ**, **DBC**, **BWE**, **MSN**, **TLG**, **ACB**, **MBS**, **CII**, **KSB**, **CTG**, **VSC**, **GMD**, **MBB**, **POW**, **HHV**, **HHS**, **FPT**, **QNS**, **LCG**, **MWG**, **HAG**, **ABB**, **BFC**, **GEG**, **BAF**, **VHM**, **CSM**, **MSH**, **PLC**, **DPG**, **CTS**, **OCB**, **SZC**, **VIB**, **TCB**, **VND**, **VCP**, **CTI**, **KBC**, **STB**, **DRI**, **KOS**, **VGC**, **MSR**, **ACG**, **BSR**, **LPB**
+**CTD**, **ADS**, **SIP**, **EVF**, **MCM**, **PVS**, **VNM**, **PVT**, **BMP**, **CTG**, **VIB**, **SSI**, **ACB**, **VCI**, **HT1**, **TAL**, **ACG**, **VHM**, **PVD**, **MSN**, **MBS**, **PHP**, **FPT**, **TCB**, **CSM**, **OCB**, **SCS**, **HCM**, **SHB**, **VCG**, **DPG**, **HDG**, **PAN**, **MWG**, **TPB**, **FMC**, **BVB**, **GVR**, **VGS**, **NVL**, **CII**, **TVN**, **HDC**, **AAA**, **KDH**, **BWE**, **TNG**, **REE**, **PDR**, **CTS**
 
-### Tier C — Trung bình (55 mã)
+### Tier C — Trung bình (66 mã)
 
-**PPC**, **SAB**, **LHG**, **EVF**, **FRT**, **IJC**, **AAA**, **OIL**, **ELC**, **HT1**, **VJC**, **NKG**, **VIX**, **DBD**, **GEE**, **TRA**, **VIP**, **HDG**, **SJS**, **DVP**, **NLG**, **BID**, **CTR**, **DPM**, **VGS**, **DSE**, **DRC**, **VHC**, **ACV**, **PTB**, **PC1**, **PVD**, **IMP**, **SHS**, **DXS**, **BCM**, **VIC**, **BVH**, **KDH**, **PLX**, **BVB**, **VCB**, **PVI**, **VEA**, **KDC**, **VGG**, **NTC**, **PPH**, **CMG**, **DDV**, **SSB**, **DIG**, **DCM**, **CDN**, **CAP**
+**VIX**, **PPH**, **CTR**, **SAB**, **NLG**, **NTP**, **DCM**, **DHG**, **NAB**, **GEL**, **PVI**, **VHC**, **DXG**, **VCB**, **VPI**, **DDV**, **MSB**, **ANV**, **TCH**, **VCK**, **HAH**, **NTC**, **BAF**, **VCP**, **TLG**, **ABB**, **HNG**, **PLX**, **VIP**, **DBD**, **DPM**, **SGN**, **DXS**, **SHS**, **MSR**, **DRI**, **VND**, **VLB**, **KBC**, **PC1**, **FCN**, **PNJ**, **BID**, **HPA**, **DBC**, **MCH**, **GAS**, **BSR**, **MSH**, **VPX**, **BCM**, **ITC**, **HHS**, **GEE**, **PTB**, **DIG**, **FTS**, **NT2**, **TRA**, **VEA**, **SZC**, **VSC**, **TCI**, **HVN**, **BVH**, **IDI**
 
-### Tier D — Kém hấp dẫn (32 mã)
+### Tier D — Kém hấp dẫn (41 mã)
 
-**TCX**, **ITC**, **TCM**, **MML**, **HVN**, **HDC**, **BSI**, **VTP**, **F88**, **FOX**, **HND**, **NVL**, **ANV**, **MCH**, **TCI**, **GAS**, **HTG**, **GVR**, **VPL**, **REE**, **FTS**, **EIB**, **APF**, **C4G**, **IDI**, **VCG**, **SBT**, **NT2**, **TNH**, **QTP**, **DGC**, **STK**
+**TCM**, **DSE**, **ACV**, **GEG**, **GEX**, **QNS**, **PPC**, **TRC**, **F88**, **CMG**, **HSG**, **BSI**, **STB**, **VTP**, **PLC**, **HTG**, **IMP**, **VJC**, **BFC**, **VIC**, **ND2**, **CAP**, **DRC**, **KDC**, **NKG**, **PIV**, **TCX**, **HHP**, **KOS**, **OIL**, **C4G**, **FOX**, **SBT**, **VPL**, **SSB**, **LPB**, **QTP**, **EIB**, **SJS**, **DGC**, **DCL**
 
 ### Tier X — Loại (thanh khoản/free float) (0 mã)
 
@@ -545,245 +544,290 @@
 
 ## 6. Phân tích theo ngành
 
-### Hóa chất (13 mã | điểm TB: 5.97 | P/E TB: 20.2)
+### Bán lẻ (4 mã | điểm TB: 7.42 | P/E TB: 12.7)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| DPR | Cycli | A | 7.73 | 7 | 13% | 10.9 | 41.200 |
-| PHR | Cycli | A | 7.69 | 8 | 13% | 12.6 | 61.400 |
-| TRC | Cycli | A | 7.11 | 7 | 13% | 7.9 | 74.000 |
-| CSV | Cycli | B | 6.67 | 5 | 14% | 14.4 | 25.950 |
-| BFC | Cycli | B | 6.31 | 3 | 23% | 12.5 | 67.600 |
-| PLC | Cycli | B | 6.16 | 6 | 1% | 130.5 | 21.900 |
-| DRI | Cycli | B | 6.06 | — | 23% | 6.5 | 14.000 |
-| AAA | Asset | C | 5.90 | — | 7% | 6.0 | 7.310 |
-| DPM | Cycli | C | 5.59 | 4 | 10% | 16.8 | 26.500 |
-| DDV | Cycli | C | 5.16 | 4 | 31% | 6.1 | 26.400 |
-| DCM | Cycli | C | 5.11 | 5 | 18% | 9.7 | 42.700 |
-| GVR | Cycli | D | 4.60 | 4 | 10% | 21.4 | 33.700 |
-| DGC | Cycli | D | 3.45 | 2 | 20% | 7.8 | 53.600 |
+| SAS | Slow | S | 8.85 | 7 | 27% | 5.5 | 34.700 |
+| FRT | Fast | A | 7.28 | 8 | 25% | 22.6 | 143.500 |
+| DGW | Fast | A | 7.28 | 8 | 17% | 11.4 | 43.000 |
+| MWG | Stalw | B | 6.27 | 8 | 20% | 11.2 | 75.000 |
 
-### Du lịch & Giải trí (4 mã | điểm TB: 5.76 | P/E TB: 30.1)
+### Hóa chất (12 mã | điểm TB: 5.72 | P/E TB: 8.6)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| SCS | Stalw | A | 7.67 | 7 | 48% | 7.1 | 52.500 |
-| VJC | Cycli | C | 5.85 | 6 | 9% | 42.7 | 180.000 |
-| HVN | Turna | D | 4.97 | 5 | 2349% | 9.8 | 22.600 |
-| VPL | Unkno | D | 4.54 | — | 3% | 61.0 | 85.700 |
+| DPR | Cycli | A | 7.91 | 7 | 15% | 9.0 | 37.050 |
+| PHR | Cycli | A | 7.37 | 10 | 18% | 8.9 | 61.200 |
+| GVR | Cycli | B | 6.22 | 6 | 12% | 18.0 | 32.100 |
+| AAA | Cycli | B | 6.09 | 3 | 7% | 5.2 | 7.120 |
+| DCM | Cycli | C | 5.90 | 8 | 18% | 6.3 | 31.400 |
+| DDV | Cycli | C | 5.81 | 5 | 29% | 4.5 | 18.200 |
+| DPM | Cycli | C | 5.59 | 8 | 8% | 8.5 | 22.200 |
+| DRI | Cycli | C | 5.51 | 5 | 24% | 4.6 | 14.100 |
+| TRC | Cycli | D | 4.92 | 6 | 17% | 8.5 | 81.500 |
+| PLC | Turna | D | 4.77 | 5 | 9% | 11.7 | 20.300 |
+| BFC | Fast | D | 4.73 | 5 | 26% | 10.6 | 48.250 |
+| DGC | Cycli | D | 3.80 | 2 | 22% | 7.5 | 43.050 |
 
-### Dịch vụ tài chính (15 mã | điểm TB: 5.76 | P/E TB: 17.8)
-
-| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
-|-----|-------|------|------|------|-----|-----|------|
-| HCM | Cycli | A | 7.45 | 8 | 10% | 23.2 | 26.750 |
-| SSI | Cycli | B | 6.86 | 7 | 14% | 15.2 | 27.650 |
-| VCI | Cycli | B | 6.68 | 7 | 10% | 21.7 | 26.200 |
-| MBS | Cycli | B | 6.50 | 7 | 15% | 16.8 | 19.400 |
-| CTS | Cycli | B | 6.14 | 5 | 22% | 10.3 | 26.100 |
-| VND | Cycli | B | 6.08 | 5 | 10% | 11.2 | 16.100 |
-| EVF | Cycli | C | 5.97 | 7 | 11% | 10.7 | 13.000 |
-| VIX | Cycli | C | 5.75 | 5 | 29% | 7.9 | 16.700 |
-| DSE | Cycli | C | 5.58 | 5 | 6% | 42.6 | 22.950 |
-| SHS | Cycli | C | 5.49 | 5 | 11% | 11.6 | 16.900 |
-| TCX | Fast | D | 5.00 | — | 16% | 20.1 | 50.600 |
-| BSI | Cycli | D | 4.94 | 5 | 9% | 17.1 | 35.050 |
-| F88 | Turna | D | 4.83 | — | — | 0.0 | 164.000 |
-| TCI | Asset | D | 4.73 | — | 2% | -541.5 | 10.450 |
-| FTS | Slow | D | 4.46 | 6 | 9% | 22.4 | 26.050 |
-
-### Bất động sản (25 mã | điểm TB: 5.96 | P/E TB: 28.4)
+### Xây dựng & Vật liệu (17 mã | điểm TB: 6.34 | P/E TB: 16.0)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| IDC | Stalw | A | 7.34 | 7 | 32% | 8.9 | 45.200 |
-| VRE | Stalw | A | 7.16 | 6 | 14% | 10.7 | 32.300 |
-| TCH | Cycli | A | 7.07 | 8 | 3% | 85.2 | 18.150 |
-| DXG | Cycli | A | 7.03 | 7 | 2% | 74.0 | 15.350 |
-| PDR | Cycli | B | 6.96 | 7 | 4% | 27.5 | 16.450 |
-| SIP | Stalw | B | 6.74 | 7 | 28% | 11.1 | 60.700 |
-| VPI | Cycli | B | 6.60 | 7 | 8% | 50.3 | 61.400 |
-| VHM | Asset | B | 6.21 | 7 | 19% | 9.3 | 146.000 |
-| SZC | Asset | B | 6.08 | 7 | 11% | 20.8 | 27.200 |
-| KBC | Asset | B | 6.07 | 6 | 9% | 20.7 | 33.900 |
-| KOS | Cycli | B | 6.05 | 5 | 1% | 435.3 | 38.100 |
-| LHG | Asset | C | 5.97 | 6 | 16% | 4.8 | 28.450 |
-| IJC | Asset | C | 5.94 | 6 | 9% | 9.7 | 10.150 |
-| HDG | Turna | C | 5.69 | 8 | 11% | 12.4 | 25.900 |
-| SJS | Cycli | C | 5.67 | 5 | 10% | 36.5 | 57.700 |
+| VGC | Cycli | A | 7.71 | 8 | 16% | 12.9 | 41.100 |
+| LCG | Cycli | A | 7.59 | 7 | 5% | 9.8 | 7.180 |
+| HHV | Asset | A | 7.40 | 7 | 10% | 9.3 | 10.150 |
+| CTI | Cycli | A | 7.35 | 8 | 11% | 7.8 | 17.100 |
+| CTD | Turna | B | 6.98 | 8 | 8% | 8.9 | 62.500 |
+| BMP | Stalw | B | 6.77 | 6 | 41% | 9.3 | 145.500 |
+| HT1 | Cycli | B | 6.61 | 7 | 4% | 12.7 | 12.900 |
+| VCG | Cycli | B | 6.29 | 4 | 45% | 2.7 | 15.900 |
+| DPG | Turna | B | 6.28 | 8 | 15% | 9.6 | 30.000 |
+| CII | Cycli | B | 6.15 | 7 | 1% | 89.5 | 14.700 |
+| CTR | Stalw | C | 5.97 | 7 | 30% | 15.1 | 77.000 |
+| NTP | Stalw | C | 5.95 | 3 | 27% | 8.8 | 51.000 |
+| GEL | Cycli | C | 5.88 | 6 | — | 0.0 | 30.550 |
+| VLB | Fast | C | 5.45 | 4 | 36% | 3.7 | 48.500 |
+| PC1 | Cycli | C | 5.42 | 4 | 10% | 7.2 | 20.600 |
 
-### Nguyên vật liệu (9 mã | điểm TB: 6.06 | P/E TB: 19.2)
-
-| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
-|-----|-------|------|------|------|-----|-----|------|
-| HPG | Cycli | A | 7.16 | 9 | 13% | 13.8 | 27.750 |
-| DHC | Cycli | B | 6.82 | 6 | 18% | 8.8 | 35.800 |
-| HSG | Cycli | B | 6.59 | 4 | 6% | 15.8 | 15.950 |
-| MSR | Cycli | B | 6.04 | 9 | 0% | 55.1 | 38.600 |
-| ACG | Cycli | B | 6.02 | 6 | 12% | 9.5 | 33.500 |
-| NKG | Cycli | C | 5.81 | 5 | 3% | 32.6 | 14.350 |
-| VGS | Cycli | C | 5.58 | 6 | 18% | 7.0 | 24.500 |
-| PTB | Cycli | C | 5.52 | 5 | 17% | 8.1 | 50.100 |
-| CAP | Cycli | C | 5.03 | — | 26% | 22.4 | 45.900 |
-
-### Xây dựng & Vật liệu (15 mã | điểm TB: 6.01 | P/E TB: 19.0)
+### Bất động sản (27 mã | điểm TB: 5.89 | P/E TB: 19.7)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| BMP | Stalw | A | 7.15 | 7 | 42% | 9.6 | 145.600 |
-| NTP | Stalw | B | 6.77 | 7 | 25% | 9.7 | 58.500 |
-| CTD | Cycli | B | 6.59 | 8 | 7% | 11.5 | 86.800 |
-| CII | Cycli | B | 6.48 | 7 | 2% | 102.2 | 19.300 |
-| KSB | Asset | B | 6.48 | 6 | 6% | 12.1 | 16.100 |
-| HHV | Asset | B | 6.44 | 6 | 10% | 11.8 | 12.500 |
-| LCG | Cycli | B | 6.41 | 7 | 6% | 13.7 | 9.950 |
-| DPG | Cycli | B | 6.16 | 8 | 15% | 16.2 | 44.750 |
-| CTI | Asset | B | 6.07 | 7 | 12% | 9.8 | 21.500 |
-| VGC | Cycli | B | 6.05 | 7 | 16% | 14.7 | 42.600 |
-| HT1 | Cycli | C | 5.88 | 8 | 6% | 15.7 | 14.800 |
-| CTR | Stalw | C | 5.60 | 6 | 29% | 15.7 | 85.900 |
-| PC1 | Cycli | C | 5.51 | 4 | 18% | 7.7 | 19.550 |
-| C4G | Asset | D | 4.34 | 4 | 2% | 30.5 | 7.000 |
-| VCG | Cycli | D | 4.19 | 4 | 41% | 3.6 | 22.150 |
+| LHG | Asset | A | 7.61 | 6 | 17% | 4.6 | 25.850 |
+| IDC | Asset | A | 7.53 | 7 | 31% | 6.3 | 33.000 |
+| IJC | Asset | A | 7.52 | 6 | 11% | 7.1 | 7.290 |
+| VRE | Stalw | A | 7.16 | 6 | 11% | 7.9 | 25.300 |
+| SIP | Stalw | B | 6.89 | 7 | 29% | 8.4 | 49.900 |
+| TAL | Fast | B | 6.60 | 8 | 18% | 13.9 | 24.300 |
+| VHM | Asset | B | 6.56 | 6 | 12% | 7.4 | 71.700 |
+| HDG | Turna | B | 6.27 | 6 | 9% | 9.1 | 16.350 |
+| NVL | Asset | B | 6.15 | 3 | -10% | 7.6 | 13.350 |
+| HDC | Asset | B | 6.12 | 4 | 25% | 4.2 | 12.150 |
+| KDH | Asset | B | 6.07 | 6 | 5% | 11.5 | 18.000 |
+| PDR | Cycli | B | 6.03 | 6 | 5% | 20.0 | 12.300 |
+| NLG | Asset | C | 5.96 | 6 | 9% | 18.9 | 24.000 |
+| DXG | Turna | C | 5.85 | 7 | 3% | 76.2 | 11.550 |
+| VPI | Cycli | C | 5.83 | 7 | 7% | 52.0 | 65.000 |
 
-### Thực phẩm & Đồ uống (17 mã | điểm TB: 5.67 | P/E TB: 17.9)
-
-| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
-|-----|-------|------|------|------|-----|-----|------|
-| PAN | Fast | A | 7.05 | 7 | 13% | 5.7 | 31.500 |
-| FMC | Cycli | B | 6.73 | 8 | 17% | 7.0 | 38.250 |
-| VNM | Slow | B | 6.67 | 6 | 29% | 13.5 | 60.900 |
-| DBC | Cycli | B | 6.54 | 7 | 20% | 5.8 | 22.600 |
-| MSN | Turna | B | 6.52 | 7 | 12% | 23.5 | 76.800 |
-| QNS | Stalw | B | 6.42 | 5 | 19% | 8.7 | 45.200 |
-| HAG | Turna | B | 6.32 | 6 | 19% | 9.7 | 16.300 |
-| BAF | Cycli | B | 6.26 | 7 | 2% | 86.6 | 36.050 |
-| SAB | Slow | C | 5.97 | 5 | 20% | 12.7 | 47.500 |
-| VHC | Slow | C | 5.55 | 5 | 14% | 9.2 | 61.200 |
-| KDC | Turna | C | 5.30 | 5 | 8% | 24.4 | 43.800 |
-| MML | Cycli | D | 4.97 | 6 | 12% | 18.9 | 31.600 |
-| ANV | Cycli | D | 4.78 | 6 | 30% | 6.0 | 23.900 |
-| MCH | Stalw | D | 4.74 | 6 | 40% | 25.9 | 137.000 |
-| APF | Turna | D | 4.37 | — | 14% | 10.0 | 48.200 |
-
-### Ngân hàng (20 mã | điểm TB: 6.18 | P/E TB: 12.1)
+### Tiện ích (10 mã | điểm TB: 5.43 | P/E TB: 8.7)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| TPB | Stalw | B | 6.99 | 7 | 18% | 6.1 | 16.250 |
-| VPB | Fast | B | 6.99 | 8 | 16% | 8.0 | 26.500 |
-| SHB | Stalw | B | 6.96 | 7 | 19% | 6.0 | 14.550 |
-| NAB | Fast | B | 6.91 | 5 | 19% | 5.8 | 14.100 |
-| MSB | Stalw | B | 6.86 | 6 | 14% | 6.6 | 12.500 |
-| HDB | Fast | B | 6.84 | 7 | 25% | 7.8 | 26.600 |
-| ACB | Stalw | B | 6.50 | 7 | 17% | 7.4 | 23.500 |
-| CTG | Stalw | B | 6.47 | 7 | 21% | 7.1 | 34.950 |
-| MBB | Fast | B | 6.44 | 7 | 21% | 7.6 | 26.050 |
-| ABB | Fast | B | 6.31 | 7 | 18% | 7.9 | 14.900 |
-| OCB | Slow | B | 6.11 | 7 | 12% | 7.0 | 11.250 |
-| VIB | Slow | B | 6.08 | 7 | 16% | 7.3 | 16.300 |
-| TCB | Fast | B | 6.08 | 7 | 16% | 9.2 | 33.850 |
-| STB | Turna | B | 6.06 | 6 | 10% | 27.5 | 67.500 |
-| LPB | Fast | B | 6.00 | 5 | 26% | 12.7 | 47.300 |
+| POW | Cycli | A | 7.48 | 8 | 6% | 6.8 | 13.600 |
+| BWE | Stalw | B | 6.07 | 7 | 16% | 9.9 | 42.650 |
+| REE | Asset | B | 6.04 | 7 | 13% | 10.9 | 46.100 |
+| VCP | Cycli | C | 5.70 | 6 | 22% | 3.4 | 23.200 |
+| GAS | Cycli | C | 5.32 | 6 | 19% | 15.8 | 83.500 |
+| NT2 | Cycli | C | 5.13 | 5 | 15% | 4.9 | 21.400 |
+| GEG | Unkno | D | 4.95 | 3 | 14% | 12.0 | 12.700 |
+| PPC | Cycli | D | 4.93 | 3 | 5% | 10.6 | 8.990 |
+| ND2 | Cycli | D | 4.68 | 5 | 21% | 8.4 | 33.300 |
+| QTP | Cycli | D | 4.05 | 6 | 11% | 4.2 | 11.100 |
 
-### Dầu khí (5 mã | điểm TB: 5.93 | P/E TB: 17.5)
+### Nguyên vật liệu (11 mã | điểm TB: 5.71 | P/E TB: 13.3)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| PVS | Fast | B | 6.86 | 6 | 13% | 10.5 | 38.000 |
-| BSR | Cycli | B | 6.02 | 8 | 9% | 9.0 | 23.600 |
-| OIL | Cycli | C | 5.89 | 7 | 4% | 33.5 | 14.100 |
-| PVD | Cycli | C | 5.51 | 6 | 6% | 16.6 | 31.000 |
-| PLX | Cycli | C | 5.36 | 6 | 10% | 17.6 | 37.150 |
+| DHC | Cycli | A | 7.41 | 7 | 15% | 7.0 | 36.450 |
+| HPG | Cycli | A | 7.15 | 8 | 12% | 7.9 | 21.700 |
+| ACG | Cycli | B | 6.58 | 6 | 11% | 9.0 | 31.200 |
+| VGS | Asset | B | 6.17 | 6 | 19% | 4.6 | 18.200 |
+| TVN | Asset | B | 6.13 | 7 | 8% | 8.6 | 9.600 |
+| MSR | Cycli | C | 5.53 | 6 | -4% | 19.8 | 43.500 |
+| PTB | Cycli | C | 5.17 | 5 | 16% | 6.0 | 32.000 |
+| HSG | Cycli | D | 4.82 | 4 | 4% | 13.4 | 10.850 |
+| CAP | Turna | D | 4.68 | 5 | 14% | 9.5 | 44.000 |
+| NKG | Cycli | D | 4.60 | 3 | 3% | 32.2 | 10.900 |
+| HHP | Turna | D | 4.56 | 5 | 5% | 27.9 | 15.100 |
 
-### Hàng & DV công nghiệp (14 mã | điểm TB: 6.03 | P/E TB: 15.2)
-
-| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
-|-----|-------|------|------|------|-----|-----|------|
-| GEX | Cycli | B | 6.86 | 3 | 10% | 23.7 | 39.100 |
-| PVT | Cycli | B | 6.86 | 7 | 13% | 9.9 | 22.000 |
-| PHP | Stalw | B | 6.72 | 7 | 13% | 11.9 | 35.900 |
-| HAH | Stalw | B | 6.60 | 6 | 29% | 8.6 | 55.100 |
-| TV2 | Turna | B | 6.57 | 9 | 6% | 17.6 | 34.650 |
-| VSC | Cycli | B | 6.45 | 5 | 7% | 29.2 | 21.350 |
-| GMD | Cycli | B | 6.44 | 7 | 13% | 17.0 | 75.300 |
-| GEE | Cycli | C | 5.73 | 5 | 44% | 18.9 | 174.900 |
-| VIP | Asset | C | 5.70 | 5 | 7% | 11.1 | 11.450 |
-| DVP | Cycli | C | 5.67 | 5 | 25% | 8.8 | 73.800 |
-| ACV | Cycli | C | 5.54 | 3 | 18% | 14.6 | 44.000 |
-| VEA | Asset | C | 5.31 | 4 | 26% | 5.8 | 33.400 |
-| CDN | Cycli | C | 5.08 | — | 19% | 7.2 | 29.900 |
-| VTP | Stalw | D | 4.86 | 6 | 24% | 29.0 | 68.000 |
-
-### Bán lẻ (3 mã | điểm TB: 6.30 | P/E TB: 21.8)
+### Ngân hàng (20 mã | điểm TB: 5.95 | P/E TB: 13.1)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| DGW | Unkno | B | 6.59 | 8 | 17% | 15.0 | 43.450 |
-| MWG | Stalw | B | 6.35 | 8 | 23% | 15.0 | 84.000 |
-| FRT | Fast | C | 5.97 | 8 | 26% | 35.5 | 149.000 |
+| VPB | Stalw | A | 7.41 | 8 | 14% | 6.8 | 25.700 |
+| HDB | Stalw | A | 7.08 | 7 | 24% | 7.2 | 27.300 |
+| MBB | Stalw | A | 7.05 | 7 | 20% | 7.0 | 20.850 |
+| CTG | Stalw | B | 6.72 | 7 | 21% | 6.2 | 32.150 |
+| VIB | Slow | B | 6.65 | 7 | 17% | 6.8 | 14.750 |
+| ACB | Stalw | B | 6.64 | 6 | 20% | 8.4 | 22.750 |
+| TCB | Stalw | B | 6.45 | 7 | 14% | 8.3 | 31.650 |
+| OCB | Turna | B | 6.36 | 6 | 12% | 7.5 | 10.900 |
+| SHB | Stalw | B | 6.32 | 6 | 19% | 5.2 | 11.900 |
+| TPB | Stalw | B | 6.25 | 6 | 17% | 5.3 | 14.800 |
+| BVB | Turna | B | 6.22 | 7 | 8% | 10.0 | 12.200 |
+| NAB | Stalw | C | 5.88 | 5 | 19% | 5.3 | 11.600 |
+| VCB | Stalw | C | 5.84 | 7 | 17% | 11.9 | 59.100 |
+| MSB | Stalw | C | 5.81 | 5 | 14% | 8.4 | 15.900 |
+| ABB | Turna | C | 5.66 | 6 | 15% | 7.0 | 17.000 |
 
-### Bảo hiểm (3 mã | điểm TB: 5.76 | P/E TB: 15.1)
-
-| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
-|-----|-------|------|------|------|-----|-----|------|
-| MIG | Unkno | B | 6.59 | 7 | 13% | 11.4 | 17.600 |
-| BVH | Stalw | C | 5.37 | 6 | 12% | 17.7 | 70.500 |
-| PVI | Stalw | C | 5.32 | 5 | 13% | 16.1 | 77.000 |
-
-### Hàng tiêu dùng cá nhân (9 mã | điểm TB: 5.50 | P/E TB: 7.2)
-
-| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
-|-----|-------|------|------|------|-----|-----|------|
-| TNG | Fast | B | 6.58 | 7 | 20% | 6.6 | 21.000 |
-| PNJ | Fast | B | 6.56 | 7 | 23% | 9.5 | 67.300 |
-| TLG | Stalw | B | 6.52 | 6 | 18% | 10.8 | 50.000 |
-| MSH | Fast | B | 6.16 | 5 | 34% | 6.7 | 37.300 |
-| VGG | Asset | C | 5.27 | — | 19% | 4.4 | 0 |
-| PPH | Slow | C | 5.25 | — | 23% | 4.6 | 28.000 |
-| TCM | Unkno | D | 4.98 | 4 | 11% | 10.0 | 22.950 |
-| HTG | Slow | D | 4.69 | 5 | 31% | 4.7 | 42.100 |
-| STK | Slow | D | 3.45 | — | 3% | -91.9 | 13.150 |
-
-### Tiện ích (10 mã | điểm TB: 5.29 | P/E TB: 10.7)
+### Công nghệ (3 mã | điểm TB: 6.20 | P/E TB: 12.9)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| BWE | Stalw | B | 6.52 | 6 | 18% | 9.7 | 43.500 |
-| POW | Cycli | B | 6.44 | 6 | 7% | 16.0 | 12.650 |
-| GEG | Fast | B | 6.31 | 2 | 14% | 7.1 | 14.300 |
-| VCP | Fast | B | 6.07 | — | 23% | 4.5 | 23.800 |
-| PPC | Cycli | C | 5.98 | 5 | 4% | 15.2 | 9.900 |
-| HND | Asset | D | 4.80 | — | 7% | 15.6 | 10.700 |
-| GAS | Slow | D | 4.70 | 7 | 17% | 15.6 | 75.200 |
-| REE | Slow | D | 4.49 | 6 | 13% | 12.4 | 60.300 |
-| NT2 | Cycli | D | 3.94 | 3 | 23% | 5.5 | 24.200 |
-| QTP | Cycli | D | 3.64 | 5 | 19% | 5.3 | 12.400 |
+| ELC | Fast | A | 7.30 | 7 | 12% | 11.9 | 14.950 |
+| FPT | Fast | B | 6.49 | 7 | 27% | 12.3 | 72.000 |
+| CMG | Stalw | D | 4.83 | 6 | 13% | 14.6 | 24.500 |
 
-### Ô tô & Phụ tùng (3 mã | điểm TB: 6.06 | P/E TB: 14.4)
+### Hàng & DV công nghiệp (14 mã | điểm TB: 5.84 | P/E TB: 13.0)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| HHS | Asset | B | 6.43 | 5 | 45% | 1.6 | 13.000 |
-| CSM | Cycli | B | 6.21 | 7 | 4% | 25.8 | 12.250 |
-| DRC | Cycli | C | 5.55 | 6 | 6% | 15.9 | 12.900 |
+| DXP | Asset | A | 7.20 | 6 | 11% | 4.7 | 14.700 |
+| TV2 | Cycli | A | 7.16 | 8 | 4% | 10.8 | 26.200 |
+| GMD | Cycli | A | 7.06 | 7 | 11% | 13.0 | 77.400 |
+| PVT | Cycli | B | 6.81 | 8 | 12% | 7.5 | 20.450 |
+| PHP | Stalw | B | 6.53 | 8 | 12% | 13.0 | 48.500 |
+| HAH | Cycli | C | 5.79 | 7 | 31% | 7.3 | 48.400 |
+| VIP | Cycli | C | 5.62 | 6 | 9% | 12.6 | 9.750 |
+| SGN | Cycli | C | 5.59 | 3 | 22% | 8.5 | 54.000 |
+| GEE | Cycli | C | 5.18 | 5 | 48% | 12.3 | 68.200 |
+| VEA | Asset | C | 5.07 | 4 | 27% | 6.0 | 35.200 |
+| VSC | Cycli | C | 5.04 | 5 | 9% | 16.7 | 15.300 |
+| ACV | Stalw | D | 4.98 | 3 | 19% | 13.3 | 41.500 |
+| GEX | Cycli | D | 4.95 | 3 | 14% | 25.0 | 26.250 |
+| VTP | Stalw | D | 4.77 | 6 | 23% | 31.4 | 54.600 |
 
-### Công nghệ (3 mã | điểm TB: 5.83 | P/E TB: 14.9)
+### Thực phẩm & Đồ uống (18 mã | điểm TB: 5.76 | P/E TB: 18.4)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| FPT | Fast | B | 6.42 | 7 | 27% | 13.3 | 75.500 |
-| ELC | Unkno | C | 5.89 | — | 10% | 15.2 | 17.600 |
-| CMG | Stalw | C | 5.19 | 6 | 13% | 16.3 | 27.800 |
+| HAG | Turna | A | 7.02 | 5 | 14% | 5.3 | 14.150 |
+| MCM | Slow | B | 6.86 | 7 | 10% | 11.4 | 26.950 |
+| VNM | Slow | B | 6.82 | 6 | 26% | 12.2 | 63.800 |
+| MSN | Asset | B | 6.55 | 9 | 10% | 14.4 | 69.800 |
+| PAN | Slow | B | 6.27 | 5 | 12% | 4.1 | 19.950 |
+| FMC | Cycli | B | 6.24 | 6 | 15% | 5.1 | 33.850 |
+| SAB | Slow | C | 5.97 | 6 | 19% | 12.6 | 46.800 |
+| VHC | Cycli | C | 5.87 | 7 | 17% | 7.7 | 53.000 |
+| ANV | Cycli | C | 5.80 | 5 | 24% | 5.3 | 17.150 |
+| BAF | Cycli | C | 5.70 | 7 | 13% | 125.3 | 32.500 |
+| HNG | Fast | C | 5.63 | 7 | -65% | -9.7 | 6.700 |
+| HPA | Slow | C | 5.37 | 3 | — | 6.2 | 28.450 |
+| DBC | Cycli | C | 5.34 | 4 | 22% | 6.1 | 16.450 |
+| MCH | Stalw | C | 5.33 | 7 | 47% | 26.0 | 139.500 |
+| IDI | Cycli | C | 5.01 | 5 | 3% | 8.1 | 4.910 |
 
-### Y tế (4 mã | điểm TB: 5.19 | P/E TB: 17.0)
+### Hàng tiêu dùng cá nhân (8 mã | điểm TB: 5.63 | P/E TB: 6.5)
 
 | Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
 |-----|-------|------|------|------|-----|-----|------|
-| DBD | Stalw | C | 5.74 | 7 | 17% | 16.2 | 49.900 |
-| TRA | Slow | C | 5.72 | — | 17% | 12.8 | 77.000 |
-| IMP | Stalw | C | 5.50 | 7 | 16% | 21.9 | 50.800 |
-| TNH | Slow | D | 3.80 | 5 | -6% | -18.0 | 10.100 |
+| ADS | Asset | B | 6.91 | 6 | 10% | 6.5 | 8.230 |
+| TNG | Cycli | B | 6.04 | 7 | 19% | 5.0 | 16.900 |
+| PPH | Slow | C | 5.99 | 5 | 22% | 3.9 | 25.900 |
+| TLG | Stalw | C | 5.68 | 4 | 17% | 11.0 | 52.600 |
+| PNJ | Fast | C | 5.39 | 5 | 20% | 7.0 | 39.900 |
+| MSH | Cycli | C | 5.31 | 6 | 32% | 5.0 | 30.200 |
+| TCM | Cycli | D | 5.00 | 3 | 12% | 8.8 | 16.500 |
+| HTG | Slow | D | 4.76 | 5 | 36% | 4.5 | 34.150 |
+
+### Dịch vụ tài chính (17 mã | điểm TB: 5.68 | P/E TB: 20.6)
+
+| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
+|-----|-------|------|------|------|-----|-----|------|
+| EVF | Cycli | B | 6.88 | 7 | 9% | 9.9 | 12.550 |
+| SSI | Cycli | B | 6.64 | 7 | 13% | 13.0 | 20.750 |
+| VCI | Cycli | B | 6.64 | 7 | 9% | 17.5 | 22.100 |
+| MBS | Cycli | B | 6.54 | 6 | 14% | 14.7 | 18.100 |
+| HCM | Cycli | B | 6.32 | 6 | 10% | 26.8 | 26.300 |
+| CTS | Cycli | B | 6.02 | 5 | 25% | 16.8 | 23.300 |
+| VIX | Cycli | C | 6.00 | 5 | 24% | 8.8 | 13.500 |
+| VCK | Fast | C | 5.79 | 6 | 27% | 16.5 | 30.400 |
+| SHS | Cycli | C | 5.53 | 3 | 12% | 14.2 | 15.900 |
+| VND | Cycli | C | 5.47 | 4 | 10% | 9.5 | 16.900 |
+| VPX | Fast | C | 5.30 | 5 | 16% | 9.6 | 25.550 |
+| FTS | Cycli | C | 5.13 | 5 | 10% | 20.8 | 23.000 |
+| TCI | Cycli | C | 5.04 | 5 | 9% | 82.3 | 10.000 |
+| DSE | Cycli | D | 4.99 | 5 | 7% | 41.4 | 23.100 |
+| F88 | Unkno | D | 4.86 | 6 | — | 14.5 | 63.400 |
+
+### Dầu khí (5 mã | điểm TB: 5.76 | P/E TB: 13.9)
+
+| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
+|-----|-------|------|------|------|-----|-----|------|
+| PVS | Cycli | B | 6.84 | 7 | 11% | 9.0 | 37.000 |
+| PVD | Cycli | B | 6.55 | 7 | 5% | 15.5 | 18.600 |
+| PLX | Cycli | C | 5.62 | 7 | 10% | 15.0 | 37.950 |
+| BSR | Cycli | C | 5.32 | 7 | 4% | 6.8 | 26.850 |
+| OIL | Cycli | D | 4.49 | 5 | 4% | 23.0 | 13.500 |
+
+### Ô tô & Phụ tùng (3 mã | điểm TB: 5.41 | P/E TB: 46.9)
+
+| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
+|-----|-------|------|------|------|-----|-----|------|
+| CSM | Cycli | B | 6.39 | 6 | 6% | 25.6 | 13.950 |
+| HHS | Asset | C | 5.20 | 5 | 53% | 102.0 | 10.450 |
+| DRC | Asset | D | 4.64 | 6 | 7% | 13.0 | 10.550 |
+
+### Du lịch & Giải trí (4 mã | điểm TB: 5.09 | P/E TB: 27.9)
+
+| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
+|-----|-------|------|------|------|-----|-----|------|
+| SCS | Stalw | B | 6.33 | 5 | 49% | 5.8 | 45.500 |
+| HVN | Turna | C | 5.02 | 4 | -203% | 15.6 | 23.050 |
+| VJC | Cycli | D | 4.73 | 2 | 8% | 44.0 | 124.500 |
+| VPL | Cycli | D | 4.29 | 5 | 7% | 46.2 | 76.900 |
+
+### Y tế (5 mã | điểm TB: 4.81 | P/E TB: 14.2)
+
+| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
+|-----|-------|------|------|------|-----|-----|------|
+| DHG | Slow | C | 5.89 | 6 | 23% | 12.9 | 94.900 |
+| DBD | Stalw | C | 5.59 | 6 | 17% | 16.0 | 49.200 |
+| TRA | Fast | C | 5.09 | 6 | 18% | 11.8 | 36.900 |
+| IMP | Stalw | D | 4.76 | 6 | 17% | 16.1 | 37.650 |
+| DCL | Slow | D | 2.74 | 4 | 2% | -1246.4 | 38.500 |
+
+### Bảo hiểm (2 mã | điểm TB: 5.44 | P/E TB: 13.8)
+
+| Mã | Lynch | Tier | Điểm | TV1Y | ROE | P/E | Giá |
+|-----|-------|------|------|------|-----|-----|------|
+| PVI | Stalw | C | 5.87 | 5 | 15% | 12.9 | 67.000 |
+| BVH | Fast | C | 5.02 | 6 | 11% | 14.7 | 65.900 |
+
+---
+
+## 7. Biến động tuần (Score Revision)
+
+### 📈 Tăng điểm mạnh nhất
+
+| Mã | Tier | Tổng | Δ tuần | Lý do chính |
+|-----|------|------|--------|-------------|
+| **CTI** | A | 7.35 | **+1.90** | C→A |
+| **POW** | A | 7.48 | **+1.82** | TV1Y +2, C→A |
+| **PPH** | C | 5.99 | **+1.72** | — |
+| **CTD** | B | 6.98 | **+1.68** | C→B |
+| **PVS** | B | 6.84 | **+1.65** | C→B |
+| **HPG** | A | 7.15 | **+1.62** | C→A |
+| **PVT** | B | 6.81 | **+1.61** | TV1Y +1, C→B |
+| **LHG** | A | 7.61 | **+1.60** | B→A |
+| **FRT** | A | 7.28 | **+1.58** | C→A |
+| **FMC** | B | 6.24 | **+1.54** | C→B |
+| **PHR** | A | 7.37 | **+1.53** | B→A |
+| **TV2** | A | 7.16 | **+1.52** | C→A |
+| **MWG** | B | 6.27 | **+1.49** | C→B |
+| **HAG** | A | 7.02 | **+1.48** | C→A |
+| **GVR** | B | 6.22 | **+1.47** | C→B |
+
+### 📉 Giảm điểm mạnh nhất
+
+| Mã | Tier | Tổng | Δ tuần | Lý do chính |
+|-----|------|------|--------|-------------|
+| SJS | D | 3.95 | **-2.23** | B→D |
+| FTS | C | 5.13 | **-1.44** | B→C |
+| KOS | D | 4.49 | **-1.39** | C→D |
+| SBT | D | 4.38 | **-1.33** | C→D |
+| GEX | D | 4.95 | **-1.30** | TV1Y -1, B→D |
+| HSG | D | 4.82 | **-1.18** | B→D |
+| TCM | D | 5.00 | **-1.03** | B→D |
+| VIC | D | 4.71 | **-1.00** | C→D |
+| VSC | C | 5.04 | **-1.00** | B→C |
+| NKG | D | 4.60 | **-0.90** | C→D |
+| STB | D | 4.80 | **-0.87** | C→D |
+| BAF | C | 5.70 | **-0.87** | B→C |
+| KDC | D | 4.63 | **-0.75** | C→D |
+| SCS | B | 6.33 | **-0.73** | TV1Y -1, A→B |
+| VJC | D | 4.73 | **-0.67** | TV1Y -1, C→D |
 
 ---
 
@@ -791,19 +835,19 @@
 
 | Chỉ tiêu | Giá trị |
 |----------|---------|
-| Tổng số CK | 173 |
-| Có định tính | 157 |
-| Tier S | 0 |
-| Tier A | 12 |
-| Tier B | 74 |
-| Tier C | 55 |
-| Tier D | 32 |
+| Tổng số CK | 181 |
+| Có định tính | 181 |
+| Tier S | 1 |
+| Tier A | 23 |
+| Tier B | 50 |
+| Tier C | 66 |
+| Tier D | 41 |
 | Tier X | 0 |
-| P/E trung vị | 12.6x |
-| Có upside >20% | 67 |
-| Foreign room <5% | 26 |
-| Liquidity >5B/ngày | 142 |
+| P/E trung vị | 10.7x |
+| Có upside >20% | 87 |
+| Foreign room <5% | 28 |
+| Liquidity >5B/ngày | 138 |
 
 ---
 
-*Báo cáo tự động — 01/05/2026*
+*Báo cáo tự động — 23/08/2026*

@@ -178,6 +178,11 @@ data/companies_lynch.csv
 data/stock_analysis_output_vn.csv
 data/snapshots/
 
+# Net-profit history: seeded once from CafeF (scripts/backfill_netprofit_history.py),
+# appended weekly from KBS (simple/update_fundamentals.py). Regenerable, not source of truth.
+data/netprofit_history_annual.csv
+data/netprofit_history_quarterly.csv
+
 
 # Legacy / one-off
 simple/companies_insight.csv

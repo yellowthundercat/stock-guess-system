@@ -403,30 +403,27 @@ def _get_price_from_board(board, source='KBS'):
         return board.iloc[-1][('match', 'match_price')]
 
 
-# Returns (pe, pb, price, lowest_week, lowest_month, delta_ma_200, price_df).
+# Returns (pe, pb, price, delta_ma_200, price_df).
 # P/E and P/B come from Simplize; price from KBS price board.
 # price_df is 10 months of daily data for reuse by get_price_momentum / get_accumulation_breakout.
 @retry
-def get_company_p(symbol: str) -> tuple[float, float, float, float, float, float, pd.DataFrame]:
+def get_company_p(symbol: str) -> tuple[float, float, float, float, pd.DataFrame]:
     current_date = pd.Timestamp.today().normalize()
     start_date = current_date - relativedelta(months=10)
     price_df = manual_load_quote(symbol, start_date.to_pydatetime(), current_date.to_pydatetime(), '1D')
 
     # P/E and P/B from Simplize
-    pe, pb = 0.0, 0.0
-    try:
-        resp = requests.get(
-            f"{SIMPLIZE_SUMMARY_URL}/{symbol}",
-            headers=_SIMPLIZE_HEADERS,
-            proxies=_get_proxies(),
-            timeout=10,
-        )
-        if resp.status_code == 200:
-            data = resp.json().get('data', {})
-            pe = float(data.get('peRatio') or 0)
-            pb = float(data.get('pbRatio') or 0)
-    except Exception as e:
-        logger.error(f"get_company_p {symbol}: Simplize PE/PB fetch failed: {e}")
+    time.sleep(0.1)
+    resp = requests.get(
+        f"{SIMPLIZE_SUMMARY_URL}/{symbol}",
+        headers=_SIMPLIZE_HEADERS,
+        proxies=_get_proxies(),
+        timeout=10,
+    )
+    resp.raise_for_status()
+    data = resp.json().get('data', {})
+    pe = float(data.get('peRatio') or 0)
+    pb = float(data.get('pbRatio') or 0)
 
     # Price from KBS price board (IIS endpoint — still working)
     _api = Vnstock().stock(symbol=symbol, source='KBS')
@@ -434,12 +431,10 @@ def get_company_p(symbol: str) -> tuple[float, float, float, float, float, float
     board = _api.trading.price_board(symbols_list=[symbol])
     price = _get_price_from_board(board, 'KBS')
 
-    lowest_week = price_df.tail(5).min()[CLOSE]
-    lowest_month = price_df.tail(20).min()[CLOSE]
     ma_200 = price_df.mean()[CLOSE]
     delta_ma_200 = (price - ma_200) / ma_200
 
-    return pe, pb, price, lowest_week, lowest_month, delta_ma_200, price_df
+    return pe, pb, price, delta_ma_200, price_df
 
 @retry
 def get_price_momentum(symbol: str, price_df: pd.DataFrame = None) -> tuple[float, float, float, float, float]:
@@ -723,20 +718,94 @@ def _extract_kbs_ratio_row(ratio_df, item_id):
 
 
 @retry
+def _fetch_kbs_ratio(symbol: str):
+    fin = _Finance40(symbol=symbol, source='KBS', show_log=False)
+    return fin.ratio(period='quarter', lang='en')
+
+
+_NETPROFIT_ITEM_ID_SUBSTR = 'profit_after_tax_for_shareholders'
+
+
+@retry
+def get_netprofit_series_kbs(symbol: str) -> dict:
+    """
+    Fetch net-profit-after-tax-for-shareholders history from KBS (annual +
+    quarterly). KBS only exposes the last ~4 annual / ~4-8 quarterly periods
+    (hard server-side cap, confirmed — increasing the internal pagination
+    `limit` does not return more and can return duplicated/mislabeled columns).
+
+    Used to append NEW periods onto the CafeF-seeded history in
+    data/netprofit_history_annual.csv / _quarterly.csv on every ongoing run,
+    without ever calling CafeF again after the one-time backfill
+    (scripts/backfill_netprofit_history.py).
+
+    Returns {'annual': [(year, value), ...], 'quarterly': [(year, quarter, value), ...]}
+    sorted ascending by period. Empty lists on failure (e.g. banks, which
+    don't report this line item the same way).
+    """
+    fin = _Finance40(symbol=symbol, source='KBS', show_log=False)
+    result = {'annual': [], 'quarterly': []}
+
+    for period_key, period_kw in (('annual', 'year'), ('quarterly', 'quarter')):
+        try:
+            df = fin.income_statement(period=period_kw, lang='en')
+        except Exception as e:
+            logger.error(f'get_netprofit_series_kbs {symbol} ({period_kw}) failed', e)
+            continue
+        if df is None or df.empty:
+            continue
+        row = df[df['item_id'].astype(str).str.contains(_NETPROFIT_ITEM_ID_SUBSTR, case=False, na=False)]
+        if row.empty:
+            continue
+        rec = row.iloc[0]
+        data_cols = [c for c in df.columns if c not in ('item', 'item_id')]
+        for col in data_cols:
+            val = rec.get(col)
+            if val is None or (isinstance(val, float) and pd.isna(val)):
+                continue
+            if period_key == 'annual':
+                # col like '2025-Năm'. fullmatch (not match) rejects vnstock's
+                # occasional duplicated/mislabeled pagination columns like
+                # '2025-Năm_1' which carry a DIFFERENT (wrong) value than the
+                # real '2025-Năm' column — a known vnstock/KBS bug (confirmed
+                # 2026-08-22: same bug also produces '2025-Q4_1' duplicates
+                # for quarterly with mismatched values).
+                m = re.fullmatch(r'(\d{4})-N\S*m', str(col))
+                if not m:
+                    continue
+                year = int(m.group(1))
+                result['annual'].append((year, float(val)))
+            else:
+                # col like '2026-Q2' — fullmatch rejects '2026-Q2_1' duplicates
+                m = re.fullmatch(r'(\d{4})-Q(\d)', str(col))
+                if not m:
+                    continue
+                year, quarter = int(m.group(1)), int(m.group(2))
+                result['quarterly'].append((year, quarter, float(val)))
+
+    result['annual'].sort(key=lambda t: t[0])
+    result['quarterly'].sort(key=lambda t: (t[0], t[1]))
+    return result
+
+
 def get_company_fundamentals(symbol: str) -> dict:
     """
     Pull fundamental ratios from KBS (preferred) and Simplize summary (fallback /
     enrichment). Returns a flat dict ready to be turned into a CSV row.
 
     All values are Python floats or None.
+
+    Sets out['_kbs_failed'] = True when KBS ratio couldn't be fetched after
+    retries, so callers know this row is incomplete and shouldn't be cached
+    as if it were a full success (transient timeouts should be retried on
+    the next run, not silently frozen into the cache for CACHE_TTL_DAYS).
     """
     out = {'Company': symbol}
 
     # 1. KBS Finance.ratio — most ratios
     if _Finance40 is not None:
         try:
-            fin = _Finance40(symbol=symbol, source='KBS', show_log=False)
-            ratio = fin.ratio(period='quarter', lang='en')
+            ratio = _fetch_kbs_ratio(symbol)
             if ratio is not None and not ratio.empty:
                 for kbs_id, col_name in _KBS_RATIO_FIELDS.items():
                     val = _extract_kbs_ratio_row(ratio, kbs_id)
@@ -746,6 +815,7 @@ def get_company_fundamentals(symbol: str) -> dict:
                     out[col_name] = val
         except Exception as e:
             logger.error(f"get_company_fundamentals {symbol}: KBS ratio failed", e)
+            out['_kbs_failed'] = True
 
     # 2. Simplize summary — quality scores + market cap + free float + recommend count
     try:
@@ -841,6 +911,12 @@ def get_company_overview(symbol: str) -> dict:
     except Exception as e:
         logger.error(f"get_company_overview {symbol}: failed", e)
     return out
+
+
+def get_foreign_ownership_pct(symbol: str) -> float:
+    """Current foreign ownership % (tỷ lệ sở hữu khối ngoại), from VCI Company.overview."""
+    val = get_company_overview(symbol).get('Foreign_Pct')
+    return float(val) if val is not None else 0.0
 
 
 # ─────────────────────────────────────────────────────────────────────────────

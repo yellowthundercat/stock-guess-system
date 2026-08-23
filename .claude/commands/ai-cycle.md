@@ -96,3 +96,8 @@ Summary:
 - ⚠ Mã đáng cảnh báo ở **Peak** (top sell candidates)
 - 🟢 Mã hấp dẫn ở **Trough/Early** (top buy candidates)
 - Mã không đủ data để classify
+
+Cuối cùng, mark task đã hoàn thành:
+```bash
+python scripts/check_schedule.py --mark ai_cycle
+```

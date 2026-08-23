@@ -67,13 +67,13 @@ Trước khi chạy Phase 3, verify:
 
 ```bash
 # 1. Snapshot count
-ls simple/data/snapshots/*.csv | wc -l    # phải ≥ 26 (tương đương 6 tháng)
+ls data/snapshots/*.csv | wc -l    # phải ≥ 26 (tương đương 6 tháng)
 
 # 2. Coverage liên tục — không có tuần bị skip
-ls simple/data/snapshots/ | sort
+ls data/snapshots/ | sort
 
 # 3. Snapshot schema đầy đủ (từ 2026-W18 trở đi có 60 cột)
-head -1 simple/data/snapshots/2026-W19.csv | tr ',' '\n' | grep -E "Return [136]|O 1Y Score|Free Float|Gross Margin"
+head -1 data/snapshots/2026-W19.csv | tr ',' '\n' | grep -E "Return [136]|O 1Y Score|Free Float|Gross Margin"
 # Phải có: Return 1M, Return 3M, Return 6M, O 1Y Score, Free Float %, Gross Margin
 # Snapshot W18 (2026-05-01) THIẾU các cột này — chỉ dùng từ W19 trở đi cho Phase 3
 ```
@@ -432,6 +432,6 @@ KHÔNG dùng Sharpe làm criterion chính. User accept vol cao nếu CAGR cao.
 
 - [simple/backtest.py](../backtest.py) — Phase 1 implementation, sẽ extend
 - [simple/generate_report_vn.py](../generate_report_vn.py) — production scoring (CYCLE_SCORE, WEIGHTS, TIER_THRESHOLDS export)
-- [simple/data/snapshots/](../data/snapshots/) — weekly auto-saved CSVs (input); schema đầy đủ từ W19
+- [data/snapshots/](../../data/snapshots/) — weekly auto-saved CSVs (input); schema đầy đủ từ W19
 - [simple/data/.cache_backtest/](../data/.cache_backtest/) — price cache
 - [data/backtest_phase1.csv](../../data/backtest_phase1.csv) — Phase 1 baseline kết quả

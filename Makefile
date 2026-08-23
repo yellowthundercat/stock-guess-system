@@ -1,4 +1,4 @@
-.PHONY: help install daily weekly biweekly quarterly fetch fundamentals lynch report update-companies clean-cache clean-backtest backtest backtest-fetch ai-qualitative ai-lynch ai-cycle ai-list
+.PHONY: help install daily weekly biweekly quarterly fetch fundamentals lynch report update-companies sync-universe clean-cache clean-backtest backtest backtest-fetch ai-qualitative ai-lynch ai-cycle ai-list schedule
 
 .DEFAULT_GOAL := help
 
@@ -37,13 +37,19 @@ install:
 
 # ─── Periodic tasks (4 cadences) ─────────────────────────────────────────────
 
+# Schedule status
+schedule:
+	@python scripts/check_schedule.py
+
 # Daily — after market close (~16:00 ICT, T2-T6)
 daily: fetch report
 	@echo "✓ Daily run complete"
+	@python scripts/check_schedule.py --mark daily
 
 # Weekly — Saturday morning (snapshot auto-saved by report target)
 weekly: fundamentals lynch fetch report
 	@echo "✓ Weekly run complete"
+	@python scripts/check_schedule.py --mark weekly
 
 # Biweekly — Sunday (every 2 weeks): triggers manual AI workflow
 biweekly: weekly
@@ -67,7 +73,8 @@ biweekly: weekly
 	@echo " (ai-lynch chạy quarterly — không cần biweekly)"
 
 # Quarterly — after BCTC publication (~45 days after quarter end)
-quarterly: update-companies fundamentals lynch fetch report
+quarterly: update-companies fundamentals lynch fetch sync-universe report
+	@python scripts/check_schedule.py --mark quarterly
 	@echo ""
 	@echo "═══════════════════════════════════════════════════════════════════"
 	@echo " QUARTERLY — script tasks done. Next: AI updates for new universe."
@@ -102,6 +109,9 @@ report:
 
 update-companies:
 	cd simple && python update_companies.py
+
+sync-universe:
+	python scripts/sync_universe.py
 
 # ─── AI tasks (manual workflow) ──────────────────────────────────────────────
 
@@ -169,6 +179,7 @@ ai-qualitative:
 	@if [ ! -f analyze/docs/update_qualitative_prompt.md ]; then \
 		echo " ⚠ Prompt file missing!"; exit 1; \
 	fi
+	@echo " Sau khi AI xong: python scripts/check_schedule.py --mark ai_qualitative"
 
 # AI: review Lynch classification (quarterly)
 ai-lynch:
@@ -201,6 +212,7 @@ ai-lynch:
 	@if [ ! -f analyze/docs/lynch_review_prompt.md ]; then \
 		echo " ⚠ Prompt file missing!"; exit 1; \
 	fi
+	@echo " Sau khi AI xong: python scripts/check_schedule.py --mark ai_lynch"
 
 # AI: cycle position for Cyclicals (biweekly)
 ai-cycle:
@@ -235,6 +247,7 @@ ai-cycle:
 	@if [ ! -f analyze/docs/cycle_position_prompt.md ]; then \
 		echo " ⚠ Prompt file missing!"; exit 1; \
 	fi
+	@echo " Sau khi AI xong: python scripts/check_schedule.py --mark ai_cycle"
 
 # ─── Backtest (Phase 1) ──────────────────────────────────────────────────────
 

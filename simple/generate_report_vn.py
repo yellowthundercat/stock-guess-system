@@ -32,9 +32,12 @@ Lynch adjustments (multiplicative on final score):
 """
 
 import csv
+import math
 import shutil
+import statistics
 from dataclasses import dataclass, field
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 
 _BASE = Path(__file__).resolve().parent.parent
@@ -46,22 +49,25 @@ LYNCH_PATH    = _BASE / 'data' / 'companies_lynch.csv'
 SNAPSHOT_DIR  = _BASE / 'data' / 'snapshots'
 CSV_OUT       = _BASE / 'data' / 'stock_analysis_output_vn.csv'
 MD_OUT        = Path(__file__).resolve().parent / 'docs' / 'stock_analysis_report_vn.md'
+NETPROFIT_ANNUAL_PATH    = _BASE / 'data' / 'netprofit_history_annual.csv'
+NETPROFIT_QUARTERLY_PATH = _BASE / 'data' / 'netprofit_history_quarterly.csv'
 
 
 # ─── Weights ─────────────────────────────────────────────────────────────────
 WEIGHTS = {
-    # Quality (22%)
-    'q_roe':          0.06,
+    # Quality (19%)
+    'q_roe':          0.03,   # giảm từ 0.06 — risk-tolerant profile ưu tiên upside hơn ROE ổn định
     'q_growth':       0.06,
     'q_margin':       0.04,
     'q_debt':         0.03,
     'q_dividend':     0.02,
     'q_liquidity':    0.01,
     # Valuation (18%)
-    'v_pe_sector':    0.07,
-    'v_pe_history':   0.04,
-    'v_pb':           0.04,
-    'v_peg':          0.03,
+    'v_pe_sector':    0.035,
+    'v_pe_market':   0.075,
+    'v_pb_sector':    0.02,
+    'v_pb_market':    0.02,
+    'v_peg_market':   0.03,
     # Outlook (25%)
     'o_1y':           0.13,
     'o_3y':           0.08,
@@ -71,11 +77,11 @@ WEIGHTS = {
     'risk':           0.05,    # higher score = lower structural risk
     # Cash flow / Momentum (17%)
     'm_foreign':      0.04,
-    'm_momentum':     0.08,
+    'm_momentum':     0.06,   # giảm từ 0.08 — risk-tolerant, ưu tiên upside > momentum ngắn hạn
     'm_breakout':     0.03,
     'm_relative':     0.02,    # rank within sector by 3M return
-    # Upside (5%)
-    'upside':         0.05,
+    # Upside (10%)
+    'upside':         0.10,   # tăng từ 0.08 — risk-tolerant, ưu tiên upside > stability
 }
 assert abs(sum(WEIGHTS.values()) - 1.0) < 1e-6, f'Weights sum != 1.0: {sum(WEIGHTS.values())}'
 
@@ -197,9 +203,12 @@ class Stock:
     q_dividend_s: float = 5.0
     q_liquidity_s: float = 5.0
     v_pe_sector_s: float = 5.0
-    v_pe_history_s: float = 5.0
-    v_pb_s: float = 5.0
-    v_peg_s: float = 5.0
+    v_pe_market_s: float = 5.0
+    v_pb_sector_s: float = 5.0
+    v_pb_market_s: float = 5.0
+    peg_ratio: float | None = None
+    v_peg_sector_s: float = 5.0
+    v_peg_market_s: float = 5.0
     o_1y_s: float = 5.0
     o_3y_s: float = 5.0
     o_revision_s: float = 5.0
@@ -369,6 +378,30 @@ def merge_qualitative(stocks: dict[str, Stock], path: Path):
                 s.structural_risk_score = risk_s
             s.structural_risk_reason = (row.get('Structural_Risk_Reason') or '').strip()
 
+            _warn_malformed_qualitative_row(t, row)
+
+
+# Fields expected to hold a short number (or be empty) — if they hold long free text
+# instead, the row is almost certainly column-shifted by an unescaped comma inside a
+# free-text field elsewhere on the same CSV line (e.g. "1,240 tỷ" instead of "1.240 tỷ").
+# See analyze/docs/known_scoring_bugs.md #7 for a worked example (SAS/FCN/HHP/HNG/VLB).
+_QUAL_NUMERIC_FIELDS = ['Outlook_1Y', 'Outlook_3Y', 'Target_Price', 'EPS_Growth_Forecast_Pct',
+                         'EPS_Forecast_2026', 'Catalyst_Score', 'Structural_Risk_Score']
+_QUAL_LYNCH_ENUM = {'', 'Fast', 'Stalwart', 'Slow', 'Cyclical', 'Turnaround', 'Asset'}
+_QUAL_CYCLE_ENUM = {'', 'Trough', 'Early', 'Mid', 'Late', 'Peak'}
+
+
+def _warn_malformed_qualitative_row(ticker: str, row: dict) -> None:
+    for field in _QUAL_NUMERIC_FIELDS:
+        v = (row.get(field) or '').strip()
+        if v and not v.replace('.', '').replace('-', '').isdigit():
+            print(f'⚠ {ticker}: field {field!r} chứa text bất thường ({v[:40]!r}...) '
+                  f'— khả năng dòng bị lệch cột do dấu phẩy chưa escape trong companies_qualitative.csv')
+    if (row.get('Lynch_Override') or '').strip() not in _QUAL_LYNCH_ENUM:
+        print(f'⚠ {ticker}: Lynch_Override={row.get("Lynch_Override")!r} không nằm trong enum hợp lệ')
+    if (row.get('Cycle_Position') or '').strip() not in _QUAL_CYCLE_ENUM:
+        print(f'⚠ {ticker}: Cycle_Position={row.get("Cycle_Position")!r} không nằm trong enum hợp lệ')
+
 
 def merge_lynch(stocks: dict[str, Stock], path: Path):
     """Load rule-based Lynch baseline. Must be called BEFORE merge_qualitative
@@ -416,6 +449,99 @@ def merge_previous_snapshot(stocks: dict[str, Stock]):
             s.prev_tier = (row.get('Tier') or '').strip()
 
 
+# ─── Smoothed growth (replaces vendor 5Y CAGR / TTM growth where computable) ──
+
+def _load_netprofit_annual(path: Path) -> dict[str, dict[int, float]]:
+    out: dict[str, dict[int, float]] = {}
+    if not path.exists():
+        return out
+    with open(path, newline='') as f:
+        for row in csv.DictReader(f):
+            t = row['Ticker']
+            out.setdefault(t, {})[int(row['Year'])] = float(row['NetProfit_ThousandVND'])
+    return out
+
+
+def _load_netprofit_quarterly(path: Path) -> dict[str, dict[tuple[int, int], float]]:
+    out: dict[str, dict[tuple[int, int], float]] = {}
+    if not path.exists():
+        return out
+    with open(path, newline='') as f:
+        for row in csv.DictReader(f):
+            t = row['Ticker']
+            out.setdefault(t, {})[(int(row['Year']), int(row['Quarter']))] = float(row['NetProfit_ThousandVND'])
+    return out
+
+
+def _theil_sen_cagr(annual: dict[int, float], window: int) -> float | None:
+    """Median-of-pairwise-slopes CAGR on log(profit) over the trailing `window`
+    years. Robust to a single spike/dip year within the window — unlike an
+    endpoint-only CAGR (fully exposed to whichever year lands on either end)
+    or an OLS regression (which a single extreme year can still dominate).
+    Requires >=5 positive-profit years in the window; returns None otherwise
+    (caller falls back to the vendor 5Y CAGR).
+    """
+    years = sorted(y for y, v in annual.items() if v > 0)
+    if not years:
+        return None
+    years = [y for y in years if y >= years[-1] - window + 1]
+    if len(years) < 5:
+        return None
+    logv = {y: math.log(annual[y]) for y in years}
+    slopes = [(logv[b] - logv[a]) / (b - a) for a, b in combinations(years, 2)]
+    return math.exp(statistics.median(slopes)) - 1.0
+
+
+def _true_ttm_growth(quarterly: dict[tuple[int, int], float]) -> float | None:
+    """Sum of trailing 4 quarters vs the 4 quarters before that — a real TTM
+    comparison, unlike the vendor field (KBS `.ratio()`) which is suspected to
+    be a single quarter's YoY rather than a genuine trailing-12-month sum
+    (see analyze/docs/known_scoring_bugs.md). Requires 8 quarters of history.
+    """
+    quarters = sorted(quarterly.keys())
+    if len(quarters) < 8:
+        return None
+    last_4q = sum(quarterly[q] for q in quarters[-4:])
+    prior_4q = sum(quarterly[q] for q in quarters[-8:-4])
+    if prior_4q <= 0:
+        return None
+    return last_4q / prior_4q - 1.0
+
+
+def apply_smoothed_growth(stocks: dict[str, Stock]):
+    """Override netprofit_5y_cagr / netprofit_growth_ttm with self-computed,
+    smoothed values from data/netprofit_history_{annual,quarterly}.csv where
+    there's enough history. Falls back silently to the existing vendor value
+    (Simplize 5Y CAGR / KBS TTM growth) when data is insufficient — this
+    includes banks, whose income-statement report template doesn't populate
+    the CafeF/KBS net-profit line item used here.
+
+    Window: 5 years for Cyclical/Turnaround (recent recovery trend matters
+    more than a decade-old pre-crisis size — see CTD case in
+    known_scoring_bugs.md, where a 10y window gave -14% CAGR just because
+    the company is still smaller than a decade ago, not because the
+    recovery isn't real), 7 years otherwise (more points dilute a single
+    outlier year like HPG's 2021 spike, without reaching back into a
+    materially different phase of the business).
+    """
+    annual_by_ticker = _load_netprofit_annual(NETPROFIT_ANNUAL_PATH)
+    quarterly_by_ticker = _load_netprofit_quarterly(NETPROFIT_QUARTERLY_PATH)
+
+    for s in stocks.values():
+        annual = annual_by_ticker.get(s.ticker)
+        if annual:
+            window = 5 if s.lynch_category in ('Cyclical', 'Turnaround') else 7
+            cagr = _theil_sen_cagr(annual, window)
+            if cagr is not None:
+                s.netprofit_5y_cagr = cagr * 100.0  # stored as percent, like the vendor field
+
+        quarterly = quarterly_by_ticker.get(s.ticker)
+        if quarterly:
+            ttm = _true_ttm_growth(quarterly)
+            if ttm is not None:
+                s.netprofit_growth_ttm = ttm * 100.0
+
+
 # ─── Scoring helpers ─────────────────────────────────────────────────────────
 
 def percentile_map(values: list[tuple[str, float]], lower_is_better: bool = False) -> dict[str, float]:
@@ -441,14 +567,38 @@ def score_from_pct(pct: float | None) -> float:
     return clamp(1.0 + pct * 9.0)
 
 
+def normalize_growth_score(g: float | None) -> float | None:
+    """Map a growth rate (%) to a 1-10 score: 0%→3, 15%→7, 30%→9, 50%+→10.
+    Negative growth →<3, floor 1.0 at -30% or worse. Shared by score_quality()
+    (Q_Growth) and score_outlook() (Cyclical EPS-primary outlook)."""
+    if g is None:
+        return None
+    if g <= -30: return 1.0
+    if g < 0:    return 1.0 + (g + 30) / 30 * 2.0          # 1→3
+    if g < 15:   return 3.0 + g / 15 * 4.0                  # 3→7
+    if g < 30:   return 7.0 + (g - 15) / 15 * 2.0           # 7→9
+    if g < 50:   return 9.0 + (g - 30) / 20 * 1.0           # 9→10
+    return 10.0
+
+
 # ─── Quality scoring ─────────────────────────────────────────────────────────
 
 def score_quality(stocks: list[Stock]):
     """
     Score quality on 6 dimensions. Each dim returns 1-10.
     """
-    # ROE percentile (higher = better)
-    roe_pct = percentile_map([(s.ticker, s.roe) for s in stocks])
+    # Group by sector for sector-relative ROE/margin (ROE/margin are structurally
+    # different across sectors — banks/tech run high ROE, construction/utilities
+    # run low ROE by business model, not by execution quality).
+    by_sector: dict[str, list[Stock]] = {}
+    for s in stocks:
+        by_sector.setdefault(s.sector or 'Other', []).append(s)
+
+    # ROE percentile within sector (higher = better)
+    roe_pct = {}
+    for sec, group in by_sector.items():
+        m = percentile_map([(s.ticker, s.roe) for s in group if s.roe is not None])
+        roe_pct.update(m)
     # Growth: blend 5Y CAGR (60%) + TTM (40%) with sane bounds
     growth_score = {}
     for s in stocks:
@@ -457,18 +607,8 @@ def score_quality(stocks: list[Stock]):
         if g5 is None and gt is None:
             growth_score[s.ticker] = 5.0
             continue
-        # Normalize to 1-10: 0%→3, 15%→7, 30%+→9, >50%→10. Negative:<3.
-        def norm(g):
-            if g is None:
-                return None
-            if g <= -30: return 1.0
-            if g < 0:    return 1.0 + (g + 30) / 30 * 2.0          # 1→3
-            if g < 15:   return 3.0 + g / 15 * 4.0                  # 3→7
-            if g < 30:   return 7.0 + (g - 15) / 15 * 2.0           # 7→9
-            if g < 50:   return 9.0 + (g - 30) / 20 * 1.0           # 9→10
-            return 10.0
-        s5 = norm(g5)
-        st = norm(gt)
+        s5 = normalize_growth_score(g5)
+        st = normalize_growth_score(gt)
         if s5 is None:
             growth_score[s.ticker] = st
         elif st is None:
@@ -476,12 +616,23 @@ def score_quality(stocks: list[Stock]):
         else:
             growth_score[s.ticker] = s5 * 0.6 + st * 0.4
 
-    # Margin score: net margin percentile within sector if possible, else cross-sectional
-    margin_pct = percentile_map([(s.ticker, s.net_margin) for s in stocks])
+    # Margin score: net margin percentile within sector (net margin is structurally
+    # driven by industry economics, e.g. construction ~1-5% vs software ~20%+)
+    margin_pct = {}
+    for sec, group in by_sector.items():
+        m = percentile_map([(s.ticker, s.net_margin) for s in group if s.net_margin is not None])
+        margin_pct.update(m)
 
-    # Debt: lower is better; banks excluded (set neutral 5)
-    de_pct_input = [(s.ticker, s.debt_to_equity) for s in stocks if not s.is_bank and s.debt_to_equity is not None]
-    de_pct = percentile_map(de_pct_input, lower_is_better=True)
+    # Debt: lower is better; banks excluded (set neutral 5). Sector-relative — leverage
+    # is structurally different by business model (securities firms/real estate run
+    # high D/E as normal financing, not as financial risk like manufacturers).
+    de_pct = {}
+    for sec, group in by_sector.items():
+        m = percentile_map(
+            [(s.ticker, s.debt_to_equity) for s in group if not s.is_bank and s.debt_to_equity is not None],
+            lower_is_better=True,
+        )
+        de_pct.update(m)
 
     # Liquidity: log scale because of huge variance, score 1-10 by VND/day buckets
     def liq_score(v):
@@ -509,11 +660,6 @@ def score_quality(stocks: list[Stock]):
             else:          s.q_dividend_s = 10.0
         s.q_liquidity_s = liq_score(s.avg_liquidity_vnd)
 
-    # Cyclical/Turnaround: CAGR5/TTM oscillates with cycle — misleading as quality signal.
-    # Neutralize to 5.0; cycle timing is captured in score_outlook via Cycle_Position.
-    for s in stocks:
-        if s.lynch_category in ('Cyclical', 'Turnaround'):
-            s.q_growth_s = 5.0
 
 
 # ─── Valuation scoring ───────────────────────────────────────────────────────
@@ -536,96 +682,149 @@ def score_valuation(stocks: list[Stock]):
         m = percentile_map([(s.ticker, s.pb) for s in group if s.pb > 0], lower_is_better=True)
         sector_pb_pct.update(m)
 
-    # P/E vs cross-sectional (used as proxy for "vs history" since we don't have time series yet)
+    # P/E vs cross-sectional whole market (complements sector_pe_pct — same pattern as
+    # v_pb_sector/v_pb_market: a stock can be "cheap in-sector" but still expensive/cheap
+    # relative to the whole market, and vice versa)
     cross_pe_pct = percentile_map([(s.ticker, s.pe) for s in stocks if 0 < s.pe < 200], lower_is_better=True)
+
+    # P/B vs cross-sectional whole market (complements sector_pb_pct — some sectors trade
+    # structurally below/above book value, so a stock can be "cheap in-sector" but still
+    # expensive/cheap relative to the whole market, and vice versa)
+    cross_pb_pct = percentile_map([(s.ticker, s.pb) for s in stocks if s.pb > 0], lower_is_better=True)
 
     # PEG = P/E / forward growth rate
     # Growth rate hierarchy (most to least reliable):
     #   1. eps_growth_forecast_pct  — AI-extracted 2026F forecast from CTCK reports
-    #   2. netprofit_5y_cagr        — stable historical; avoid base-effect spikes
-    #   3. netprofit_growth_ttm     — last resort, capped at 50%
-    # Skip Cyclical/Turnaround/Slow/Asset: TTM/CAGR is mean-reversion, not structural
-    _PEG_SKIP = {'Cyclical', 'Turnaround', 'Slow', 'Asset'}
+    #   2. netprofit_5y_cagr        — now a self-computed, outlier-robust CAGR
+    #      (Theil-Sen over a trailing window — see apply_smoothed_growth()),
+    #      not the old single-vendor-number, so no longer skipped by category.
+    #   3. netprofit_growth_ttm     — last resort, also self-computed (true TTM)
+    # Computed for EVERY category now (no more _PEG_SKIP): the original skip
+    # existed because CAGR/TTM used to be unreliable vendor numbers for
+    # Cyclical/Turnaround/Slow/Asset; apply_smoothed_growth() already fixed
+    # that at the source, so gating PEG on top was redundant and was the
+    # single biggest cause of PEG Score clumping at the 5.0 default (74% of
+    # the universe — see analyze/docs/known_scoring_bugs.md).
     for s in stocks:
-        if s.lynch_category in _PEG_SKIP or not (0 < s.pe < 200):
-            s.v_peg_s = 5.0
+        if not (0 < s.pe < 200):
+            s.peg_ratio = None
             continue
-
         g = None
         # 1. Forward forecast (most accurate — anchored to analyst estimates)
         if s.eps_growth_forecast_pct is not None and s.eps_growth_forecast_pct > 2:
             g = min(s.eps_growth_forecast_pct, 80.0)  # cap at 80% — extreme turnaround-like growth
-        # 2. 5Y CAGR (stable, avoids single-year base effects)
+        # 2. Self-computed CAGR (stable, outlier-robust — see apply_smoothed_growth)
         elif s.netprofit_5y_cagr and s.netprofit_5y_cagr > 5:
             g = min(s.netprofit_5y_cagr, 60.0)
-        # 3. TTM growth (last resort, capped tightly)
+        # 3. Self-computed true TTM growth (last resort, capped tightly)
         elif s.netprofit_growth_ttm and s.netprofit_growth_ttm > 5:
             g = min(s.netprofit_growth_ttm, 40.0)
+        s.peg_ratio = (s.pe / g) if g else None
 
-        if not g:
-            s.v_peg_s = 5.0
-            continue
+    # PEG percentile — sector + market, same pattern as V_PE/V_PB (lower PEG = better).
+    # Replaces the old fixed Peter-Lynch-style thresholds (PEG<0.5→flat 10, >=2.0→flat 1),
+    # which clamped ~12% of the universe to a single value because VN's structurally
+    # low P/E environment puts most computable PEGs well under 0.5 — percentile
+    # self-calibrates to whatever the actual distribution is, no more flat clamps.
+    #
+    # Only v_peg_market_s feeds into base_score (see WEIGHTS['v_peg_market']).
+    # v_peg_sector_s is computed and exposed in the CSV for reference only —
+    # PEG's "fair" growth-adjusted multiple isn't a sector-structural quantity
+    # the way ROE/margin/D/E are (a company's growth expectations vary by
+    # itself, not by industry membership), and sector percentile can actively
+    # mislead: SSI (PEG 1.08, cheap in absolute terms) scored worse than VNM
+    # (PEG 1.97, expensive) on sector alone, only because Financial Services
+    # peers currently trade at unusually low PEG while F&B peers trade high —
+    # see analyze/docs/known_scoring_bugs.md mục 13/14.
+    sector_peg_pct = {}
+    for sec, group in by_sector.items():
+        m = percentile_map([(s.ticker, s.peg_ratio) for s in group if s.peg_ratio is not None], lower_is_better=True)
+        sector_peg_pct.update(m)
+    cross_peg_pct = percentile_map([(s.ticker, s.peg_ratio) for s in stocks if s.peg_ratio is not None], lower_is_better=True)
 
-        peg = s.pe / g
-        # PEG <0.5 = great (10), 1 = fair (7), 1.5 = expensive (4), >2 = bad (1)
-        if peg < 0.5: peg_s = 10.0
-        elif peg < 1.0: peg_s = 7.0 + (1.0 - peg) * 6.0
-        elif peg < 1.5: peg_s = 4.0 + (1.5 - peg) * 6.0
-        elif peg < 2.0: peg_s = 1.0 + (2.0 - peg) * 6.0
-        else: peg_s = 1.0
-        s.v_peg_s = clamp(peg_s)
+    for s in stocks:
+        if s.peg_ratio is None:
+            s.v_peg_sector_s = 5.0
+            s.v_peg_market_s = 5.0
+        else:
+            s.v_peg_sector_s = score_from_pct(sector_peg_pct.get(s.ticker))
+            s.v_peg_market_s = score_from_pct(cross_peg_pct.get(s.ticker))
 
         # Penalize negative P/E (loss-making) heavily
         if s.pe <= 0:
             s.v_pe_sector_s = 1.0
-            s.v_pe_history_s = 1.0
+            s.v_pe_market_s = 1.0
             s.flags.append('PE âm (lỗ)')
         elif s.pe > 200:
             s.v_pe_sector_s = 1.5
-            s.v_pe_history_s = 1.5
+            s.v_pe_market_s = 1.5
             s.flags.append('PE cực cao (>200)')
         else:
             s.v_pe_sector_s = score_from_pct(sector_pe_pct.get(s.ticker))
-            s.v_pe_history_s = score_from_pct(cross_pe_pct.get(s.ticker))
+            s.v_pe_market_s = score_from_pct(cross_pe_pct.get(s.ticker))
 
         if s.pb <= 0:
-            s.v_pb_s = 3.0
+            s.v_pb_sector_s = 3.0
+            s.v_pb_market_s = 3.0
         else:
-            s.v_pb_s = score_from_pct(sector_pb_pct.get(s.ticker))
+            s.v_pb_sector_s = score_from_pct(sector_pb_pct.get(s.ticker))
+            s.v_pb_market_s = score_from_pct(cross_pb_pct.get(s.ticker))
 
 
 # ─── Outlook scoring ─────────────────────────────────────────────────────────
 
+CYCLICAL_CYCLE_NUDGE = {'Trough': 1.5, 'Early': 0.75, 'Mid': 0.0, 'Late': -0.75, 'Peak': -1.5}
+
+
 def score_outlook(stocks: list[Stock]):
-    # Cycle_Position → Outlook_1Y score for Cyclical stocks.
-    # Lynch: don't use EPS for cyclicals — use where they are in the cycle.
+    # EPS forecast → Outlook_1Y score for Cyclical stocks, Cycle_Position as a
+    # bounded secondary nudge (not the primary driver — see below for why).
+    #
+    # Previous design ("cycle is primary, EPS only a ±0.5 confirmation nudge
+    # gated by phase — positive nudge only at Trough/Early, negative only at
+    # Mid/Late/Peak") collapsed the ENTIRE positive-EPS range to an identical
+    # score within a cycle phase: e.g. BSR (EPS forecast +362%) and QNS (+2.4%)
+    # both "Late" scored 4.00; HPG (+42%) and SSI (+12%) both "Mid" scored
+    # 6.00. Confirmed on the full universe (2026-08-23) — every Cyclical/Mid
+    # or /Late or /Peak stock with EPS > -20% got zero nudge regardless of
+    # magnitude, only strongly negative EPS (<-20%) ever moved the score.
+    #
+    # Flipped per user request: EPS forecast (normalized 1-10, same curve as
+    # Q_Growth) is now the primary driver: it directly measures the earnings
+    # inflection analysts expect this year, which is exactly what "Outlook 1Y"
+    # is supposed to capture. Cycle_Position becomes a secondary, bounded
+    # nudge (±0.75 to ±1.5, well under the 1-10 scale) — still penalizes
+    # Late/Peak (cycle-top trap risk) and rewards Trough/Early (early-recovery
+    # credit) without letting cycle phase alone override real EPS differences.
     for s in stocks:
         cat = s.lynch_category
 
-        # ── Cyclical: Cycle_Position is the primary 1Y signal ──────────────
+        # ── Cyclical: EPS forecast primary, Cycle_Position secondary nudge ──
         if cat == 'Cyclical':
             cp = s.cycle_position
-            if cp in CYCLE_SCORE:
+            eps = s.eps_growth_forecast_pct
+            if eps is not None:
+                raw_1y = normalize_growth_score(eps)
+                raw_1y = clamp(raw_1y + CYCLICAL_CYCLE_NUDGE.get(cp, 0.0))
+                if cp == 'Peak' and raw_1y >= 7.0:
+                    s.flags.append('⚠ Cyclical Peak nhưng EPS vẫn cao — cẩn trọng bẫy đỉnh chu kỳ')
+            elif cp in CYCLE_SCORE:
+                # No EPS forecast — fall back to cycle-position-only (old primary signal)
                 raw_1y = CYCLE_SCORE[cp]
-                # EPS forward nudges ±0.5 as confirmation only — never overrides
-                eps = s.eps_growth_forecast_pct
-                if eps is not None:
-                    if eps > 30 and cp in ('Trough', 'Early'):
-                        raw_1y = min(10.0, raw_1y + 0.5)
-                    elif eps < -20 and cp in ('Mid', 'Late', 'Peak'):
-                        raw_1y = max(1.0, raw_1y - 0.5)
             else:
-                # No Cycle_Position set — fall back to AI outlook but cap at 7
+                # No EPS forecast AND no Cycle_Position — fall back to AI outlook but cap at 7
                 raw_1y = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
                 raw_1y = min(raw_1y, 7.0)
-                s.flags.append('Cyclical: thiếu Cycle_Position — dùng AI outlook, cap 7')
+                s.flags.append('Cyclical: thiếu cả EPS forecast lẫn Cycle_Position — dùng AI outlook, cap 7')
 
         # ── Turnaround: EPS recovery + quality gate ──────────────────────
         elif cat == 'Turnaround':
             raw_1y = clamp(float(s.outlook_1y)) if s.outlook_1y > 0 else 5.0
             # Quality gate: turnaround needs real financial improvement, not just EPS bounce
             roe_ok = (s.roe or 0) >= 5.0
-            debt_ok = s.is_bank or (s.debt_to_equity is None) or (s.debt_to_equity < 3.0)
+            # debt_to_equity is stored as a percent (e.g. 61.57 == 61.57%, i.e. 0.62x) —
+            # threshold is D/E < 300% (3x leverage), not < 3.0 percentage points.
+            debt_ok = s.is_bank or (s.debt_to_equity is None) or (s.debt_to_equity < 300.0)
             if not roe_ok or not debt_ok:
                 raw_1y = min(raw_1y, 7.0)
                 s.flags.append('Turnaround: chất lượng yếu — cap Outlook_1Y ≤ 7')
@@ -760,17 +959,34 @@ def apply_divergence_detector(stocks: list[Stock]):
     """Multipliers that adjust for analyst-vs-market signals & catalyst-risk interaction.
     Applied AFTER base_score + lynch_multiplier, BEFORE final clamp.
     """
+    # Market-wide correction baseline: with 181 mã, median Return_6M can itself be
+    # deeply negative (e.g. -13.3% observed 2026-08-23, 69.6% of the universe down
+    # >5%) — a broad market correction, not company-specific news. Using absolute
+    # return_6m as the "divergence" signal would flag most of the market for simply
+    # moving with it. Use EXCESS decline vs the market median instead, so only
+    # stocks underperforming the broader market (not just falling with it) count.
+    r6m_values = [s.return_6m for s in stocks if s.return_6m is not None]
+    market_median_r6m = statistics.median(r6m_values) if r6m_values else 0.0
+
     for s in stocks:
         mult = 1.0
+        excess_decline = s.return_6m - market_median_r6m  # negative = underperforming market
 
         # Analyst-Market divergence: bullish AI/analyst score but market selling
-        # → market is processing risk that hasn't appeared in reports yet
-        if s.outlook_1y >= 8 and s.return_6m < -0.20:
-            mult *= 0.85
-            s.flags.append(f'⚠ Phân kỳ analyst-market mạnh (1Y={s.outlook_1y}, 6M={s.return_6m:.0%})')
-        elif s.outlook_1y >= 8 and s.return_6m < -0.10:
-            mult *= 0.92
-            s.flags.append(f'⚠ Phân kỳ analyst-market (1Y={s.outlook_1y}, 6M={s.return_6m:.0%})')
+        # → market is processing risk that hasn't appeared in reports yet.
+        # Continuous in both dims (outlook bullishness × excess decline vs market).
+        # Threshold raised 5%→10%: 5% is noise-level in an emerging market where
+        # a market-wide correction alone can move most stocks past 5%. Penalty
+        # scale also reduced (cap 0.3→0.2, coefficient 0.5→0.35) since the old
+        # calibration, combined with the 5% threshold, over-penalized stocks that
+        # were simply falling in line with a broad correction (see
+        # analyze/docs/known_scoring_bugs.md mục 16).
+        bullish = max(0.0, s.outlook_1y - 6.0)                 # 0 at outlook<=6, up to 4 at outlook=10
+        decline = max(0.0, -excess_decline - 0.10)             # 0 until underperforming market by >10%
+        divergence_penalty = min(0.20, bullish * decline * 0.35)
+        if divergence_penalty > 0.005:
+            mult *= (1.0 - divergence_penalty)
+            s.flags.append(f'⚠ Phân kỳ analyst-market (1Y={s.outlook_1y}, 6M={s.return_6m:.0%}, so thị trường={excess_decline:.0%}, penalty=-{divergence_penalty:.0%})')
 
         # Catalyst-Risk convergence: catalyst tốt nhưng có structural threat
         if s.catalyst_score and s.catalyst_score >= 8 and s.structural_risk_score and s.structural_risk_score <= 4:
@@ -784,10 +1000,11 @@ def apply_divergence_detector(stocks: list[Stock]):
             mult *= 1.05
             s.flags.append('🎯 Conviction mạnh (FA + catalyst + market)')
 
-        # Story bear: risk cao + market bán mạnh → meta-thesis đang hiện thực
-        if s.structural_risk_score and s.structural_risk_score <= 3 and s.return_6m < -0.10:
+        # Story bear: risk cao + underperform thị trường mạnh → meta-thesis đang hiện thực
+        # (excess vs market, not absolute — same reasoning as the rule above)
+        if s.structural_risk_score and s.structural_risk_score <= 3 and excess_decline < -0.10:
             mult *= 0.90
-            s.flags.append('⚠ Structural risk thực hiện (risk thấp + market bán)')
+            s.flags.append('⚠ Structural risk thực hiện (risk thấp + underperform thị trường)')
 
         s.divergence_multiplier = mult
 
@@ -846,6 +1063,60 @@ def score_upside(stocks: list[Stock]):
         if up > 0.5:
             s.flags.append(f'Upside cao ({up:.0%})')
         s.upside_s = clamp(5.0 + up * 12.0)
+
+
+# ─── Dispersion normalization ────────────────────────────────────────────────
+# Some score components are weighted as if they had the same spread as the
+# percentile-based ones (std ~2.0-2.9), but their raw formulas compress most
+# stocks into a narrow band (std 1.1-1.6) — their WEIGHT is nominal, actual
+# influence on ranking is w_i * std_i, so a compressed field with a "big"
+# weight barely moves the ranking while a wide field with a "small" weight
+# dominates. Fix: re-express these fields as tie-aware percentile ranks
+# (average rank for ties, like percentile_map but without collapsing ties
+# into arbitrary order) so std converges to the same ~2.0-2.9 band as every
+# other component and the configured weight means what it says.
+#
+# Only applied to fields where the compression comes from the FORMULA
+# (m_momentum_s, m_breakout_s: continuous, 120-148 distinct values already —
+# normalizing spreads out real variation) or from a genuinely graded AI
+# rating (catalyst_s, risk_s, o_3y_s: 6-8 distinct values, each with dozens
+# of stocks — ties are real and preserved by the average-rank percentile).
+#
+# Deliberately EXCLUDED: o_revision_s (89% of the universe is exactly 5.0
+# because most stocks simply had no outlook revision this week — that IS
+# the signal, not noise to spread out) and m_foreign_s (51% at the same
+# bucket because foreign room is genuinely unrestricted for most VN stocks
+# — same reasoning). Normalizing either would fabricate rank differences
+# between stocks with literally identical underlying data.
+NORMALIZE_DISPERSION_FIELDS = ['catalyst_s', 'risk_s', 'o_3y_s', 'm_momentum_s', 'm_breakout_s']
+
+
+def _avg_rank_percentile(values: list[tuple[str, float]]) -> dict[str, float]:
+    """Percentile (0=lowest, 1=highest) using average rank for ties, so stocks
+    with an identical raw value get an identical (not arbitrarily split) score."""
+    from collections import defaultdict
+    groups: dict[float, list[str]] = defaultdict(list)
+    for t, v in values:
+        groups[v].append(t)
+    n = sum(len(g) for g in groups.values())
+    result: dict[str, float] = {}
+    idx = 0
+    for v in sorted(groups.keys()):
+        tickers = groups[v]
+        k = len(tickers)
+        avg_rank = idx + (k - 1) / 2.0
+        pct = avg_rank / max(1, n - 1)
+        for t in tickers:
+            result[t] = pct
+        idx += k
+    return result
+
+
+def normalize_dispersion(stocks: list[Stock]):
+    for attr in NORMALIZE_DISPERSION_FIELDS:
+        pct = _avg_rank_percentile([(s.ticker, getattr(s, attr)) for s in stocks])
+        for s in stocks:
+            setattr(s, attr, score_from_pct(pct.get(s.ticker)))
 
 
 # ─── Lynch adjustment ────────────────────────────────────────────────────────
@@ -1000,6 +1271,7 @@ def score_all(stocks_dict: dict[str, Stock]) -> list[Stock]:
     score_catalyst_and_risk(stocks)
     score_momentum_block(stocks)
     score_upside(stocks)
+    normalize_dispersion(stocks)
 
     for s in stocks:
         s.base_score = sum([
@@ -1010,9 +1282,10 @@ def score_all(stocks_dict: dict[str, Stock]) -> list[Stock]:
             s.q_dividend_s   * WEIGHTS['q_dividend'],
             s.q_liquidity_s  * WEIGHTS['q_liquidity'],
             s.v_pe_sector_s  * WEIGHTS['v_pe_sector'],
-            s.v_pe_history_s * WEIGHTS['v_pe_history'],
-            s.v_pb_s         * WEIGHTS['v_pb'],
-            s.v_peg_s        * WEIGHTS['v_peg'],
+            s.v_pe_market_s * WEIGHTS['v_pe_market'],
+            s.v_pb_sector_s  * WEIGHTS['v_pb_sector'],
+            s.v_pb_market_s  * WEIGHTS['v_pb_market'],
+            s.v_peg_market_s * WEIGHTS['v_peg_market'],
             s.o_1y_s         * WEIGHTS['o_1y'],
             s.o_3y_s         * WEIGHTS['o_3y'],
             s.o_revision_s   * WEIGHTS['o_revision'],
@@ -1065,7 +1338,7 @@ def write_csv(stocks: list[Stock], path: Path):
         # 5. Catalyst & Risk (forward events + meta-threats)
         'Catalyst Score', 'Catalyst Reason', 'Risk Score', 'Risk Reason',
         # 6. Valuation
-        'P/E', 'P/B', 'PEG Score',
+        'P/E', 'P/B', 'PEG Score (Sector)', 'PEG Score (Market)',
         # 7. Story (narrative + risk alert)
         'Growth Drivers', 'Key Risks', 'Flags', 'Alert', 'Alert Reason',
         # 8. Tradability (raw values — for soft-penalty threshold tuning in Phase 3)
@@ -1132,7 +1405,8 @@ def write_csv(stocks: list[Stock], path: Path):
                 # 7. Valuation
                 'P/E':                 f'{s.pe:.1f}',
                 'P/B':                 f'{s.pb:.2f}',
-                'PEG Score':           f'{s.v_peg_s:.1f}',
+                'PEG Score (Sector)':  f'{s.v_peg_sector_s:.1f}',
+                'PEG Score (Market)':  f'{s.v_peg_market_s:.1f}',
                 # 8. Story
                 'Growth Drivers':      s.growth_drivers,
                 'Key Risks':           s.key_risks,
@@ -1155,7 +1429,7 @@ def write_csv(stocks: list[Stock], path: Path):
                 'Q Debt':              f'{s.q_debt_s:.1f}',
                 'Q Liquidity':         f'{s.q_liquidity_s:.1f}',
                 'V PE Sector':         f'{s.v_pe_sector_s:.1f}',
-                'V PB':                f'{s.v_pb_s:.1f}',
+                'V PB':                f'{s.v_pb_sector_s:.1f}',
                 'M Foreign':           f'{s.m_foreign_s:.1f}',
                 'M Momentum':          f'{s.m_momentum_s:.1f}',
                 'M Breakout':          f'{s.m_breakout_s:.1f}',
@@ -1201,7 +1475,7 @@ def write_markdown(stocks: list[Stock], path: Path):
     w('| Nhóm | Trọng số | Tiêu chí |')
     w('|------|----------|----------|')
     w(f"| **Quality** | 25% | ROE, Growth (5Y CAGR + TTM), Margin, D/E, DivYield, Liquidity |")
-    w(f"| **Valuation** | 20% | P/E vs ngành ({WEIGHTS['v_pe_sector']*100:.0f}%), P/E percentile ({WEIGHTS['v_pe_history']*100:.0f}%), P/B vs ngành ({WEIGHTS['v_pb']*100:.0f}%), PEG ({WEIGHTS['v_peg']*100:.0f}%) |")
+    w(f"| **Valuation** | 18% | P/E vs ngành ({WEIGHTS['v_pe_sector']*100:.0f}%), P/E toàn thị trường ({WEIGHTS['v_pe_market']*100:.0f}%), P/B vs ngành ({WEIGHTS['v_pb_sector']*100:.0f}%), P/B toàn thị trường ({WEIGHTS['v_pb_market']*100:.0f}%), PEG toàn thị trường ({WEIGHTS['v_peg_market']*100:.0f}%; PEG theo ngành hiển thị trong CSV để tham khảo nhưng không tính vào base score) |")
     w(f"| **Outlook** | 35% | TV1Y ({WEIGHTS['o_1y']*100:.0f}%) + TV3Y ({WEIGHTS['o_3y']*100:.0f}%) + Revision tuần ({WEIGHTS['o_revision']*100:.0f}%) |")
     w(f"| **Cash flow & Momentum** | 15% | Foreign room ({WEIGHTS['m_foreign']*100:.0f}%) + Momentum ({WEIGHTS['m_momentum']*100:.0f}%) + Breakout ({WEIGHTS['m_breakout']*100:.0f}%) |")
     w(f"| **Upside** | 5% | Giá vs target consensus CTCK |")
@@ -1474,6 +1748,9 @@ def main():
 
     print(f'📖 Loading previous snapshot (if any)')
     merge_previous_snapshot(stocks)
+
+    print('📈 Applying smoothed growth (CafeF+KBS history, replaces vendor 5Y CAGR/TTM where computable)')
+    apply_smoothed_growth(stocks)
 
     print('📊 Scoring...')
     ranked = score_all(stocks)
