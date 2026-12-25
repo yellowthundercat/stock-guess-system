@@ -430,6 +430,9 @@ def get_company_p(symbol: str) -> tuple[float, float, float, float, pd.DataFrame
     _api.update_symbol(symbol)
     board = _api.trading.price_board(symbols_list=[symbol])
     price = _get_price_from_board(board, 'KBS')
+    # KBS zeroes the HNX board (close_price=0) after the session: use the last daily close.
+    if not price > 0:
+        price = price_df.iloc[-1][CLOSE]
 
     ma_200 = price_df.mean()[CLOSE]
     delta_ma_200 = (price - ma_200) / ma_200
@@ -713,78 +716,130 @@ def _extract_kbs_ratio_row(ratio_df, item_id):
     if rows.empty:
         return None
     data_cols = [c for c in ratio_df.columns if c not in ('item', 'item_id')]
-    # Data cols are ordered most-recent-first by KBS API
     return _first_numeric(rows.iloc[0], data_cols)
+
+
+def _kbs_values(record: dict) -> list:
+    """Period values of one KBS record, in the order the API sends them."""
+    keys = sorted((k for k in record if k.startswith('Value')), key=lambda k: int(k[5:]))
+    return [record[k] for k in keys]
+
+
+def _find_kbs_latest_column(provider, symbol: str):
+    """
+    Return (page, column) of the newest quarter in KBS quarterly reports, or None.
+
+    KBS period headers do not describe their values (confirmed 2026-12-25), so
+    the column is found by matching net profit against CafeF. KQKD and CSTC
+    share one column order.
+    """
+    def fetch(page):
+        return provider._fetch_financial_data(
+            report_type='KQKD', period_type=2, page=page, page_size=4) or {}
+
+    pages = {1: fetch(1), 2: fetch(2)}
+    quarters = get_netprofit_series_cafef(symbol)['quarterly']
+    anchors = [v for _, _, v in reversed(quarters[-2:]) if v]
+
+    for anchor in anchors:
+        for page, data in pages.items():
+            for rows in data.get('Content', {}).values():
+                for record in rows:
+                    name = str(record.get('Name', ''))
+                    # 'sau thuế' also covers brokers ('lợi nhuận kế toán sau thuế')
+                    if 'sau thuế' not in name.lower() and 'LNST' not in name:
+                        continue
+                    for column, value in enumerate(_kbs_values(record)):
+                        if value is not None and abs(value - anchor) <= abs(anchor) * 0.005:
+                            return page, column
+    if anchors:
+        return None
+
+    # CafeF has no profit for banks and some others. While KBS is broken, page 2
+    # repeats one header and its first column is the newest quarter.
+    heads = {(h.get('YearPeriod'), h.get('TermName')) for h in pages[2].get('Head', [])}
+    return (2, 0) if len(heads) == 1 else (1, 0)
 
 
 @retry
 def _fetch_kbs_ratio(symbol: str):
+    """
+    Newest-quarter KBS ratios as a DataFrame with columns item_id and latest.
+    Empty when the newest column cannot be identified, so no stale value is used.
+    """
     fin = _Finance40(symbol=symbol, source='KBS', show_log=False)
-    return fin.ratio(period='quarter', lang='en')
+    provider = getattr(fin, '_provider', None) or getattr(fin, 'provider', None) or fin
+    found = _find_kbs_latest_column(provider, symbol)
+    if found is None:
+        logger.error(f'_fetch_kbs_ratio {symbol}: cannot identify the newest quarter',
+                     ValueError('no KBS column matches CafeF net profit'))
+        return pd.DataFrame()
+    page, column = found
+    data = provider._fetch_financial_data(
+        report_type='CSTC', period_type=2, page=page, page_size=4) or {}
+
+    rows, seen = [], {}
+    for group, records in data.get('Content', {}).items():
+        if 'Nhóm chỉ số' not in group:
+            continue
+        for record in records:
+            name = (record.get('NameEn') or '').strip() or (record.get('Name') or '').strip()
+            if not name:
+                continue
+            item_id = provider.field_handler.normalizer.normalize_field_name(name, preserve_hierarchy=True)
+            seen[item_id] = seen.get(item_id, 0) + 1
+            if seen[item_id] > 1:
+                item_id = f'{item_id}_{seen[item_id]}'
+            values = _kbs_values(record)
+            rows.append({'item_id': item_id, 'latest': values[column] if column < len(values) else None})
+    return pd.DataFrame(rows, columns=['item_id', 'latest'])
 
 
-_NETPROFIT_ITEM_ID_SUBSTR = 'profit_after_tax_for_shareholders'
+_NETPROFIT_HEADERS = {'User-Agent': 'Mozilla/5.0'}
+
+
+_CAFEF_CHART_URL = 'https://cafef.vn/du-lieu/Ajax/PageNew/GetDataChart.ashx'
 
 
 @retry
-def get_netprofit_series_kbs(symbol: str) -> dict:
-    """
-    Fetch net-profit-after-tax-for-shareholders history from KBS (annual +
-    quarterly). KBS only exposes the last ~4 annual / ~4-8 quarterly periods
-    (hard server-side cap, confirmed — increasing the internal pagination
-    `limit` does not return more and can return duplicated/mislabeled columns).
+def _fetch_cafef_netprofit(symbol: str, report_type: str, total_row: int) -> list:
+    """One CafeF net-profit series. report_type: 'NAM' (annual) or 'QUY' (quarterly)."""
+    params = {
+        'Type': 1, 'Symbol': symbol.lower(), 'TotalRow': total_row, 'EndDate': '',
+        'TypeIndicator': 'LNSTTNDN', 'ReportType': report_type, 'Sort': 'DESC',
+    }
+    resp = requests.get(_CAFEF_CHART_URL, params=params,
+                        headers=_NETPROFIT_HEADERS, timeout=10)
+    resp.raise_for_status()
+    payload = resp.json()
+    return (payload.get('Data') or []) if payload.get('Success') else []
 
-    Used to append NEW periods onto the CafeF-seeded history in
-    data/netprofit_history_annual.csv / _quarterly.csv on every ongoing run,
-    without ever calling CafeF again after the one-time backfill
-    (scripts/backfill_netprofit_history.py).
+
+def get_netprofit_series_cafef(symbol: str) -> dict:
+    """
+    Recent net-profit-after-tax history from CafeF (public chart endpoint).
+
+    Replaces the former KBS source: KBS returned values under the wrong period
+    headers (confirmed 2026-12-25: its "2026-Q3" column held 2025-Q1 data).
 
     Returns {'annual': [(year, value), ...], 'quarterly': [(year, quarter, value), ...]}
-    sorted ascending by period. Empty lists on failure (e.g. banks, which
-    don't report this line item the same way).
+    sorted ascending by period. A series is empty when its fetch fails.
     """
-    fin = _Finance40(symbol=symbol, source='KBS', show_log=False)
     result = {'annual': [], 'quarterly': []}
-
-    for period_key, period_kw in (('annual', 'year'), ('quarterly', 'quarter')):
+    for key, report_type, total_row in (('annual', 'NAM', 5), ('quarterly', 'QUY', 12)):
         try:
-            df = fin.income_statement(period=period_kw, lang='en')
+            records = _fetch_cafef_netprofit(symbol, report_type, total_row) or []
         except Exception as e:
-            logger.error(f'get_netprofit_series_kbs {symbol} ({period_kw}) failed', e)
+            logger.error(f'get_netprofit_series_cafef {symbol} ({report_type}) failed', e)
             continue
-        if df is None or df.empty:
-            continue
-        row = df[df['item_id'].astype(str).str.contains(_NETPROFIT_ITEM_ID_SUBSTR, case=False, na=False)]
-        if row.empty:
-            continue
-        rec = row.iloc[0]
-        data_cols = [c for c in df.columns if c not in ('item', 'item_id')]
-        for col in data_cols:
-            val = rec.get(col)
-            if val is None or (isinstance(val, float) and pd.isna(val)):
+        for rec in records:
+            if rec.get('Value') is None:
                 continue
-            if period_key == 'annual':
-                # col like '2025-Năm'. fullmatch (not match) rejects vnstock's
-                # occasional duplicated/mislabeled pagination columns like
-                # '2025-Năm_1' which carry a DIFFERENT (wrong) value than the
-                # real '2025-Năm' column — a known vnstock/KBS bug (confirmed
-                # 2026-08-22: same bug also produces '2025-Q4_1' duplicates
-                # for quarterly with mismatched values).
-                m = re.fullmatch(r'(\d{4})-N\S*m', str(col))
-                if not m:
-                    continue
-                year = int(m.group(1))
-                result['annual'].append((year, float(val)))
+            if key == 'annual':
+                result[key].append((int(rec['Year']), float(rec['Value'])))
             else:
-                # col like '2026-Q2' — fullmatch rejects '2026-Q2_1' duplicates
-                m = re.fullmatch(r'(\d{4})-Q(\d)', str(col))
-                if not m:
-                    continue
-                year, quarter = int(m.group(1)), int(m.group(2))
-                result['quarterly'].append((year, quarter, float(val)))
-
-    result['annual'].sort(key=lambda t: t[0])
-    result['quarterly'].sort(key=lambda t: (t[0], t[1]))
+                result[key].append((int(rec['Year']), int(rec['Quater']), float(rec['Value'])))
+        result[key].sort()
     return result
 
 
@@ -865,21 +920,52 @@ def get_company_fundamentals(symbol: str) -> dict:
     return out
 
 
-@retry
+# VCI iq endpoint hangs intermittently (~1/3 of calls): fast (<1s) when it answers,
+# otherwise silent until the read timeout. Fail fast (default is 30s) and retry.
+_VCI_COMPANY_TIMEOUT = 5
+_VCI_COMPANY_ATTEMPTS = 6
+try:
+    import functools as _functools
+    import vnstock.explorer.vci.company as _vci_company_mod
+    from vnstock.explorer.vci.company import Company as _VCICompany
+    _vci_company_mod.send_request = _functools.partial(
+        _vci_company_mod.send_request, timeout=_VCI_COMPANY_TIMEOUT)
+except Exception:  # vnstock layout changed
+    _VCICompany = None
+
+
+def _fetch_overview_row(symbol: str):
+    """Fetch VCI overview row with short timeout + backoff retry. Raises if all attempts fail."""
+    last = None
+    for i in range(_VCI_COMPANY_ATTEMPTS):
+        try:
+            # Raw explorer class: the vnstock.api adapter wraps tenacity (x3) which
+            # would multiply with our own retry loop.
+            co = _VCICompany(symbol=symbol, show_log=False)
+            ov = co.overview()
+            return None if ov is None or ov.empty else ov.iloc[0].to_dict()
+        except Exception as e:
+            last = e
+            if i < _VCI_COMPANY_ATTEMPTS - 1:
+                time.sleep(min(2 ** i, 3) + random.random())
+    raise last
+
+
 def get_company_overview(symbol: str) -> dict:
     """
     VN-specific market data from VCI Company.overview:
       market_cap, foreign room, liquidity, sector, free float, target price.
+
+    Retries internally (short timeout). If all attempts fail, sets
+    out['_overview_failed'] = True so callers don't cache the empty row.
     """
     out = {'Company': symbol}
-    if _Company40 is None:
+    if _VCICompany is None:
         return out
     try:
-        co = _Company40(symbol=symbol, source='VCI', show_log=False)
-        ov = co.overview()
-        if ov is None or ov.empty:
+        row = _fetch_overview_row(symbol)
+        if row is None:
             return out
-        row = ov.iloc[0].to_dict()
 
         out['Market_Cap_VCI']          = row.get('market_cap')
         out['Issue_Share']             = row.get('issue_share')
@@ -910,6 +996,7 @@ def get_company_overview(symbol: str) -> dict:
                 out['Foreign_Room_Remaining_Pct'] = None
     except Exception as e:
         logger.error(f"get_company_overview {symbol}: failed", e)
+        out['_overview_failed'] = True
     return out
 
 

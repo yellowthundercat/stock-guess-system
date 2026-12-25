@@ -1,9 +1,10 @@
 ---
 name: ai-cycle
-description: Đánh giá vị trí chu kỳ ngành (Trough/Early/Mid/Late/Peak) cho cổ phiếu Cyclical. Tín hiệu mua/bán quan trọng nhất với cyclical theo Peter Lynch. Biweekly. Sonnet 4.6.
+description: Đánh giá vị trí chu kỳ ngành (Trough/Early/Mid/Late/Peak) cho cổ phiếu Cyclical. Tín hiệu mua/bán quan trọng nhất với cyclical theo Peter Lynch. Biweekly. Sonnet 5.6.
 argument-hint: "[ticker] | [--sector <name>] | [--all]"
-allowed-tools: [Read, Edit, Glob, Grep, Bash(make report:*), Bash(ls:*), Bash(wc:*)]
-model: claude-sonnet-4-6
+allowed-tools: [Read, Edit, Glob, Grep, Bash(python3:*), Bash(python scripts/check_schedule.py:*), Bash(make report:*), Bash(ls:*), Bash(wc:*)]
+model: claude-sonnet-5-6
+effort: medium
 ---
 
 Bạn là chuyên viên phân tích chu kỳ ngành. Task này đánh giá vị trí trong chu kỳ cho cổ phiếu Cyclical — tín hiệu MUA/BÁN quan trọng nhất với Cyclical theo Peter Lynch.
@@ -66,7 +67,7 @@ Theo bảng trong prompt file:
 
 ### Bước 4: Update qualitative CSV
 
-Set `Cycle_Position` = `Trough | Early | Mid | Late | Peak`.
+Set `Cycle_Position` = `Trough | Early | Mid | Late | Peak` bằng `python3` với module `csv` (các dòng rất dài nên sửa tay dễ lệch cột). Chỉ đổi `Cycle_Position` và `Lynch_Reason`.
 
 Nếu thay đổi quan trọng vs kỳ trước, ghi vào `Lynch_Reason` (append, đừng overwrite Lynch override reason cũ):
 ```
@@ -79,14 +80,15 @@ HPG: Cycle=Late, "Margin gộp 13.85% gần đỉnh 5Y, Q4/2025 sản lượng �
 make report
 ```
 
-Báo cáo sẽ flag mã ở Late/Peak ⚠ — cảnh báo bán; mã ở Trough/Early sẽ được boost ×1.10 trong scoring.
+Scoring dùng `Cycle_Position` hai lần: cộng/trừ vào Outlook_1Y của mã Cyclical, và nhân điểm tổng (Trough ×1.12, Early ×1.08, Late ×0.90, Peak ×0.75). Vì vậy một nhãn sai đổi hẳn thứ hạng.
 
 ## Quy tắc
 
 - **Conservative**: phân vân giữa Mid/Late → chọn `Mid`
 - **Có nguồn**: dựa trên dữ liệu cụ thể (margin %, giá hàng hóa, capacity), không cảm tính
 - **Refresh khi có sự kiện lớn**: chính sách mới, giá hàng hóa đảo chiều
-- **Không bịa**. Nếu không có báo cáo đủ chi tiết, để Cycle_Position rỗng (sẽ default Mid).
+- **Không bịa**. Nếu dữ liệu không đủ để phân loại, để `Cycle_Position` rỗng (scoring sẽ dùng heuristic) và liệt kê mã đó trong báo cáo cuối.
+- Trước khi kết thúc, kiểm tra không còn mã Cyclical nào bị bỏ sót ngoài danh sách thiếu dữ liệu.
 
 ## Output
 
@@ -96,6 +98,7 @@ Summary:
 - ⚠ Mã đáng cảnh báo ở **Peak** (top sell candidates)
 - 🟢 Mã hấp dẫn ở **Trough/Early** (top buy candidates)
 - Mã không đủ data để classify
+- Mã đổi nhãn so với kỳ trước (cũ → mới, số liệu nào khiến đổi), và nhãn nào dựa trên phán đoán hơn là số liệu
 
 Cuối cùng, mark task đã hoàn thành:
 ```bash

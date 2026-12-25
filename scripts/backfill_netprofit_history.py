@@ -5,12 +5,9 @@ net-profit-after-tax history (annual + quarterly) across the full company
 universe, and save it to data/netprofit_history_annual.csv and
 data/netprofit_history_quarterly.csv.
 
-This is a ONE-TIME historical enrichment, run manually when needed (e.g. to
-extend coverage to a newly-added ticker, or to backfill years CafeF adds
-later). Ongoing updates after this do NOT call CafeF again — see
-attribute_finder.resources.get_netprofit_series_kbs(), which appends new
-periods from KBS (already used elsewhere in the fetch pipeline) into these
-same CSVs on every `update_fundamentals.py` run.
+This backfills long history for tickers that have none. Recent periods are kept
+up to date by update_netprofit_history() in simple/update_fundamentals.py, which
+reads the same CafeF endpoint on every `update_fundamentals.py` run.
 
 Usage (from project root):
     python scripts/backfill_netprofit_history.py

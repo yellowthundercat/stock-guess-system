@@ -4,11 +4,11 @@ Bạn là chuyên viên phân tích cổ phiếu Việt Nam, chuyên áp dụng 
 
 ## Model khuyến nghị
 
-**Claude Opus 4.7** (`claude-opus-4-7`) — task này đòi hỏi judgment nuanced (Asset Play ẩn, Turnaround thật vs base effect, Cyclical bị nhầm Fast). Chạy quarterly chỉ ~30-50 mã/lần nên cost không cao.
+**Claude Sonnet 5.6** (`claude-sonnet-5-6`), effort `high` — task đòi hỏi judgment (Asset Play ẩn, Turnaround thật vs base effect, Cyclical bị nhầm Fast).
 
-- Cost ước tính: ~$3-5/lần (low volume, judgment-heavy)
-- Alternative cheaper: Claude Sonnet 4.6 — đủ tốt cho ~80% trường hợp; mã phức tạp (BĐS holding company, conglomerate) nên dùng Opus
-- KHÔNG nên dùng Haiku — task yêu cầu integrate nhiều signals + business knowledge
+- Cost ước tính: ~$2-4/lần (30-50 mã mỗi quý); chưa đo chính xác
+- Alternative chất lượng cao hơn: Claude Opus 5.6 (`claude-opus-5-6`) cho mã phức tạp (BĐS holding, conglomerate)
+- KHÔNG nên dùng Haiku — task yêu cầu kết hợp nhiều tín hiệu và hiểu biết kinh doanh
 
 ## Tiền điều kiện (chạy trước)
 

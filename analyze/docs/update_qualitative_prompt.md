@@ -2,11 +2,11 @@ Bạn là chuyên viên phân tích tài chính chứng khoán Việt Nam.
 
 ## Model khuyến nghị
 
-**Claude Sonnet 4.6** (`claude-sonnet-4-6`) — balance giữa quality và cost cho task lặp lại trên 168 mã.
+**Claude Sonnet 5.6** (`claude-sonnet-5-6`), effort `medium`.
 
-- Cost ước tính: ~$8-20/lần chạy (16 batch × ~65K tokens input + ~8K output)
-- Alternative rẻ hơn: Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) — chấp nhận sai sót cao hơn
-- Alternative chất lượng cao hơn: Claude Opus 4.7 (`claude-opus-4-7`) — chỉ dùng khi review kỹ những quý quan trọng
+- Cost ước tính: ~$5-10/lần chạy (~200 mã, 16 agent, khoảng 2 triệu token); chưa đo chính xác
+- Alternative rẻ hơn: Claude Haiku 5.5 (`claude-haiku-5-5`) — cần kiểm tra lại số trích kỹ hơn
+- Alternative chất lượng cao hơn: Claude Opus 5.6 (`claude-opus-5-6`) — khi cần review kỹ một quý quan trọng
 
 ## Mục tiêu
 
@@ -46,14 +46,16 @@ Script tự động:
 6. Cập nhật cột `Target_Price` trong `../data/companies_qualitative.csv` (weighted average, half-life 90 ngày)
 
 **Sau khi script chạy xong**, đọc output summary để biết:
-- Bao nhiêu mã có báo cáo (thường ~158/168)
-- Bao nhiêu mã có giá mục tiêu (thường ~149/168)
+- Bao nhiêu mã có báo cáo (thường ~9/10 số mã)
+- Bao nhiêu mã có giá mục tiêu (thường hơn 8/10 số mã)
 - Bao nhiêu PDF mới được download vs từ cache
 - Mã nào không tìm thấy báo cáo
 
 **Lưu ý:** Một số PDF trên CDN bị 403 Forbidden (do CTCK hạn chế). Script tự động thử PDF tiếp theo.
 
 ### Bước 3: AI đọc báo cáo và chấm điểm (batch processing)
+
+Trong Claude Code, dùng `/ai-qualitative`: `scripts/ai_qualitative.py` tạo batch, tính `Outlook_1Y`, merge và kiểm tra. Phần dưới mô tả thủ công khi không dùng Claude Code.
 
 Sau khi script chạy xong, cần AI đọc nội dung báo cáo để cập nhật `Outlook_1Y`, `Outlook_3Y`, `Growth_Drivers`, `Key_Risks`. Quy trình:
 
@@ -63,26 +65,25 @@ Với mỗi mã, trích xuất thông tin từ:
 - `../data/companies_qualitative.csv`: dữ liệu hiện tại (Outlook, Sector, Target_Price)
 - `analyze/data/reports/{TICKER}/{date}_Simplize_bao_cao.md`: bảng recommendation + nội dung PDF chi tiết
 
-Tạo 16 batch files (mỗi file ~11 mã, nhỏ hơn để tránh vượt giới hạn output token), mỗi batch gồm:
+Chia mã thành các batch ~13 mã, mỗi batch gồm:
 ```
 === TICKER ===
 [Dữ liệu hiện tại từ CSV]
 [Bảng báo cáo gần nhất - nguồn, ngày, khuyến nghị, giá mục tiêu]
-[Nội dung PDF trích lược - ~3000 ký tự đầu tiên của báo cáo mới nhất]
+[Đầu báo cáo + các đoạn quanh số dự phóng và kịch bản/rủi ro]
 ```
 
-#### 3b. Chạy 16 AI agents song song
+#### 3b. Chạy AI song song
 
-Mỗi agent nhận 1 batch file và được hướng dẫn:
-- Đọc nội dung báo cáo, **phân biệt dữ liệu lịch sử vs dự phóng**
-- Chấm `Outlook_1Y` theo thang điểm bên dưới (ưu tiên dự phóng LNST/EPS, fallback recommendation consensus)
-- Chấm `Outlook_3Y` dựa trên xu hướng ngành và vị thế cạnh tranh
-- Cập nhật `Growth_Drivers` và `Key_Risks` với thông tin mới nhất
-- Output CSV format: `Ticker,Outlook_1Y,Outlook_3Y,Growth_Drivers,Key_Risks`
+Mỗi agent nhận 1 batch file và:
+- Phân biệt dữ liệu lịch sử, kế hoạch công ty và dự phóng CTCK
+- Trích số dự phóng 12 tháng tới (xem "Quy trình chấm Outlook_1Y")
+- Chấm `Outlook_3Y` theo xu hướng ngành và vị thế cạnh tranh
+- Cập nhật `Growth_Drivers`, `Key_Risks` và các cột catalyst / structural risk
 
 #### 3c. Merge kết quả
 
-Gộp output từ 16 agents → update vào `../data/companies_qualitative.csv`, giữ nguyên `Sector` và `Target_Price` (đã được script cập nhật ở Bước 2). Có thể merge từng batch ngay khi agent xong (không cần đợi cả 16).
+Update vào `../data/companies_qualitative.csv`, giữ nguyên `Sector`, `Target_Price` và các cột Lynch/Cycle.
 
 ### Bước 4: Sinh báo cáo
 
@@ -111,12 +112,12 @@ make report
 
 **Quy trình chấm Outlook_1Y:**
 
-1. Tìm báo cáo phân tích có DỰ PHÓNG EPS/LNST cụ thể cho 12 tháng tới
-2. Nếu có nhiều báo cáo, lấy consensus (trung bình)
-3. Tính % tăng trưởng LNST dự phóng so với năm liền trước
+1. Năm dự phóng N = năm của (hôm nay + 6 tháng). Nửa cuối 2026 thì N = 2027; chấm theo năm N cho mọi mã có số
+2. Lấy % tăng trưởng lợi nhuận năm N so với N-1 từ CTCK (không lấy kế hoạch công ty). Một chỉ tiêu theo thứ tự LNST công ty mẹ > LNST > LNTT > EPS; không trộn khi lấy trung bình
+3. Nhiều CTCK trong 6 tháng gần nhất thì lấy trung bình; không có thì báo cáo mới nhất trong 12 tháng. Loại khoản thu một lần chưa được phê duyệt. Lỗ sang lãi đáng kể = 10 điểm; chỉ về quanh hòa vốn thì không áp công thức
 4. Áp dụng thang điểm ở trên
-5. Điều chỉnh ±1 điểm nếu có yếu tố đặc biệt (rủi ro thực thi cao → -1, catalyst rõ ràng → +1)
-6. Nếu KHÔNG tìm thấy dự phóng cụ thể → dùng recommendation consensus:
+5. -1 nếu lợi nhuận năm N phụ thuộc sự kiện chưa chắc hoặc tăng chủ yếu do nền N-1 thấp; +1 nếu có catalyst đã chốt chưa nằm trong dự phóng
+6. Không có số năm N → dùng dự phóng năm N-1. Không có dự phóng nào → dùng recommendation consensus (tối đa 6):
    - ≥70% MUA → 7
    - ≥50% MUA → 6
    - Hỗn hợp → 5
@@ -174,14 +175,14 @@ Ví dụ override hợp lý:
 
 **EPS_Forecast_2026 (VND, optional):** Số EPS tuyệt đối dự phóng 2026 (VND/cp). Lấy từ bảng tài chính dự phóng trong báo cáo CTCK. Để trống nếu không có bảng cụ thể.
 
-**EPS_Growth_Forecast_Pct (số, BẮT BUỘC nếu có báo cáo):** % tăng trưởng lợi nhuận dự phóng 2026 so với 2025. Đây là input quan trọng cho PEG scoring — ảnh hưởng trực tiếp đến xếp hạng.
+**EPS_Growth_Forecast_Pct (số, BẮT BUỘC nếu có báo cáo):** % tăng trưởng lợi nhuận dự phóng năm N-1 so với N-2 (với lần chạy nửa cuối 2026: 2026 so với 2025). Đây là input quan trọng cho PEG scoring — ảnh hưởng trực tiếp đến xếp hạng.
 
 Quy tắc lấy số:
-1. Ưu tiên % tăng trưởng **LNST** (net profit after tax) 2026F vs 2025. Nếu không có LNST thì dùng LNTT.
+1. Ưu tiên % tăng trưởng **LNST** (net profit after tax). Nếu không có LNST thì dùng LNTT.
 2. Nếu có nhiều báo cáo CTCK với con số khác nhau → lấy **trung bình** (hoặc con số mới nhất nếu chênh lệch lớn).
 3. Nếu chỉ có dữ liệu **EPS growth %** → dùng EPS growth thay thế.
 4. Nếu Growth_Drivers đã có dạng "LNST 2026F +42%" → extract con số đó.
-5. Nếu **không có báo cáo CTCK nào có dự phóng 2026F** → để trống (đừng bịa).
+5. Nếu **không có dự phóng CTCK** → để trống (đừng bịa). Số cũ rõ ràng sai (doanh thu; kế hoạch; năm cũ) và không có số thay thế → xóa.
 
 Ví dụ: HPG "LNST 2026F KH +42%" → EPS_Growth_Forecast_Pct = 42
 
@@ -244,7 +245,7 @@ Nếu market đã giảm 6 tháng dù analyst vẫn bullish (Return_6M < -10% + 
 - Nếu không tìm thấy báo cáo phân tích mới cho một mã, giữ nguyên giá trị cũ
 - Không bịa dữ liệu — nếu không chắc chắn, giữ nguyên điểm cũ
 - Growth_Drivers và Key_Risks sử dụng dấu `;` ngăn cách (KHÔNG dùng dấu `,` vì sẽ hỏng format CSV)
-- ⚠️ **TUYỆT ĐỐI không dùng dấu `,` ở BẤT KỲ ĐÂU trong text của mọi field tự do** (Growth_Drivers, Key_Risks, Catalyst_Reason, Structural_Risk_Reason, Lynch_Reason) — kể cả bên trong số. Dấu phẩy là ký tự phân cột CSV: nó làm hỏng cấu trúc dòng cho DÙ nó xuất hiện ở đâu trong field, không chỉ giữa các item. Lỗi thường gặp nhất: viết số theo kiểu ngăn cách nghìn bằng phẩy (`"1,240 tỷ"`, `"26,900 CP/ngày"`) — PHẢI viết thành `"1.240 tỷ"` hoặc `"1240 tỷ"` (không dấu ngăn cách) thay vào đó. Một dấu phẩy dư — dù chỉ 1 ký tự — sẽ làm lệch TOÀN BỘ các cột phía sau trên dòng đó (Catalyst_Score, Structural_Risk_Score, ...) mà không báo lỗi gì (số cột raw vẫn tình cờ khớp header). Trước khi ghi mỗi dòng, tự kiểm tra: đếm số dấu `,` trong toàn dòng CSV output phải bằng đúng số cột trừ 1 (15 dấu phẩy cho 16 cột) — nếu lệch, rà lại xem có dấu phẩy lạc trong field tự do không.
+- ⚠️ **TUYỆT ĐỐI không dùng dấu `,` ở BẤT KỲ ĐÂU trong text của mọi field tự do** (Growth_Drivers, Key_Risks, Catalyst_Reason, Structural_Risk_Reason, Lynch_Reason) — kể cả bên trong số. Dấu phẩy là ký tự phân cột CSV: nó làm hỏng cấu trúc dòng cho DÙ nó xuất hiện ở đâu trong field, không chỉ giữa các item. Lỗi thường gặp nhất: viết số theo kiểu ngăn cách nghìn bằng phẩy (`"1,240 tỷ"`, `"26,900 CP/ngày"`) — PHẢI viết thành `"1.240 tỷ"` hoặc `"1240 tỷ"` (không dấu ngăn cách) thay vào đó. Một dấu phẩy dư — dù chỉ 1 ký tự — sẽ làm lệch TOÀN BỘ các cột phía sau trên dòng đó (Catalyst_Score, Structural_Risk_Score, ...) mà không báo lỗi gì (số cột raw vẫn tình cờ khớp header). Trước khi ghi mỗi dòng, tự kiểm tra: đếm số dấu `,` trong toàn dòng CSV output phải bằng đúng số cột trừ 1 (số cột trừ 1) — nếu lệch, rà lại xem có dấu phẩy lạc trong field tự do không.
 - Không để trống cột Sector — nếu chưa có, tra cứu và điền vào
 - **KIỂM CHỨNG SECTOR:** Trước khi ghi Sector cho một mã, xác minh lĩnh vực kinh doanh CHÍNH của công ty qua ít nhất 2 nguồn (website công ty, CafeF, VietstockFinance). Không dựa vào một kết quả tìm kiếm đơn lẻ. Nếu công ty có nhiều mảng kinh doanh, ghi Sector theo mảng đóng góp doanh thu lớn nhất
 - **LƯU NGUỒN:** Mọi thông tin dùng để chấm điểm PHẢI được lưu vào `analyze/data/reports/{TICKER}/` kèm nguồn cụ thể. Nếu không lưu được nguồn, không thay đổi điểm

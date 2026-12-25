@@ -27,8 +27,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
+import logging
+
 import pdfplumber
 import requests
+
+# pdfminer warns "Could not get FontBBox..." on malformed font descriptors; harmless.
+logging.getLogger("pdfminer").setLevel(logging.ERROR)
 
 BASE_DIR = Path(__file__).resolve().parent
 REPORTS_DIR = BASE_DIR / "data" / "reports"

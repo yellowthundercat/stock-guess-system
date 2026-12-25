@@ -24,7 +24,7 @@ from attribute_finder.resources import (
     _apply_proxy_for_vnstock,
     get_company_fundamentals,
     get_company_overview,
-    get_netprofit_series_kbs,
+    get_netprofit_series_cafef,
     get_recommendation_consensus,
 )
 
@@ -184,8 +184,11 @@ def main():
                         # Don't cache rows where KBS ratio failed after retries —
                         # caching a partial row would freeze the gap for
                         # CACHE_TTL_DAYS instead of retrying on the next run.
+                        overview_failed = row.pop('_overview_failed', False)
                         if row.pop('_kbs_failed', False):
                             print(f'  ⚠ {c}: KBS ratio unavailable, not caching (will retry next run)')
+                        elif overview_failed:
+                            print(f'  ⚠ {c}: VCI overview unavailable, not caching (will retry next run)')
                         else:
                             _save_cache(c, row)
                         rows.append(row)
@@ -217,77 +220,59 @@ def main():
     df.to_csv(OUT_FILE, index=False)
     print(f'\n✅ Saved {len(df)} rows → {OUT_FILE}')
 
-    print('\n📖 Updating net-profit history (KBS append-only, no CafeF)')
+    print('\n📖 Updating net-profit history (CafeF)')
     update_netprofit_history(companies)
-
-
-def _load_max_periods(path: str) -> tuple[set, dict]:
-    """Return (existing tickers with any row, {ticker: max_year_or_max_(year,quarter)})."""
-    if not os.path.exists(path):
-        return set(), {}
-    df = pd.read_csv(path)
-    if df.empty:
-        return set(), {}
-    tickers = set(df['Ticker'])
-    max_map = {}
-    if 'Quarter' in df.columns:
-        for ticker, g in df.groupby('Ticker'):
-            max_map[ticker] = (int(g['Year'].max()), int(g.loc[g['Year'] == g['Year'].max(), 'Quarter'].max()))
-    else:
-        for ticker, g in df.groupby('Ticker'):
-            max_map[ticker] = int(g['Year'].max())
-    return tickers, max_map
 
 
 def update_netprofit_history(companies: list[str]):
     """
-    Append only NEW net-profit periods (year for annual, (year, quarter) for
-    quarterly) from KBS onto the CafeF-seeded history CSVs. Never touches
-    CafeF. Safe to run every week — a ticker with no newer KBS period than
-    what's already on file is a no-op.
+    Add newly published net-profit periods from CafeF to the history CSVs.
+    Existing CafeF rows are never changed. Rows from the old KBS source are
+    replaced by CafeF values, because KBS mislabeled its periods.
     """
-    _, annual_max = _load_max_periods(NETPROFIT_ANNUAL_CSV)
-    _, quarterly_max = _load_max_periods(NETPROFIT_QUARTERLY_CSV)
-
-    new_annual = []
-    new_quarterly = []
+    annual = _read_history(NETPROFIT_ANNUAL_CSV, ('Year',))
+    quarterly = _read_history(NETPROFIT_QUARTERLY_CSV, ('Year', 'Quarter'))
+    added_annual = added_quarterly = 0
 
     for c in companies:
-        try:
-            series = get_netprofit_series_kbs(c)
-        except Exception as e:
-            print(f'  ⚠ {c}: netprofit history fetch failed: {e}')
-            continue
-
-        last_year = annual_max.get(c)
+        series = get_netprofit_series_cafef(c)
         for year, value in series['annual']:
-            if last_year is None or year > last_year:
-                new_annual.append({'Ticker': c, 'Year': year, 'NetProfit_ThousandVND': value, 'Source': 'kbs'})
-
-        last_yq = quarterly_max.get(c)
+            added_annual += _upsert_history(annual, (c, year), {'Year': year}, value)
         for year, quarter, value in series['quarterly']:
-            if last_yq is None or (year, quarter) > last_yq:
-                new_quarterly.append({
-                    'Ticker': c, 'Year': year, 'Quarter': quarter,
-                    'NetProfit_ThousandVND': value, 'Source': 'kbs',
-                })
+            added_quarterly += _upsert_history(
+                quarterly, (c, year, quarter), {'Year': year, 'Quarter': quarter}, value)
         time.sleep(FETCH_DELAY_SECONDS)
 
-    if new_annual:
-        _append_history_csv(NETPROFIT_ANNUAL_CSV, ['Ticker', 'Year', 'NetProfit_ThousandVND', 'Source'], new_annual)
-    if new_quarterly:
-        _append_history_csv(NETPROFIT_QUARTERLY_CSV, ['Ticker', 'Year', 'Quarter', 'NetProfit_ThousandVND', 'Source'], new_quarterly)
+    _write_history(NETPROFIT_ANNUAL_CSV, ['Ticker', 'Year', 'NetProfit_ThousandVND', 'Source'], annual)
+    _write_history(NETPROFIT_QUARTERLY_CSV, ['Ticker', 'Year', 'Quarter', 'NetProfit_ThousandVND', 'Source'], quarterly)
 
-    print(f'📈 Netprofit history: +{len(new_annual)} annual rows, +{len(new_quarterly)} quarterly rows (source=kbs)')
+    print(f'📈 Netprofit history: {added_annual} annual, {added_quarterly} quarterly rows added or replaced (source=cafef)')
 
 
-def _append_history_csv(path: str, fieldnames: list[str], rows: list[dict]):
-    write_header = not os.path.exists(path)
-    with open(path, 'a', newline='') as f:
+def _read_history(path: str, period_cols: tuple) -> dict:
+    """{(ticker, year[, quarter]): row} in file order."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, newline='') as f:
+        return {(r['Ticker'], *(int(r[c]) for c in period_cols)): r for r in csv.DictReader(f)}
+
+
+def _upsert_history(rows: dict, key: tuple, period: dict, value: float) -> int:
+    """Insert a CafeF row, or overwrite a KBS one. Returns 1 if anything changed."""
+    old = rows.get(key)
+    if old is not None and old['Source'] != 'kbs':
+        return 0
+    rows[key] = {'Ticker': key[0], **period, 'NetProfit_ThousandVND': int(value), 'Source': 'cafef'}
+    return 1
+
+
+def _write_history(path: str, fieldnames: list[str], rows: dict):
+    tmp = path + '.tmp'
+    with open(tmp, 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
-        if write_header:
-            w.writeheader()
-        w.writerows(rows)
+        w.writeheader()
+        w.writerows(rows.values())
+    os.replace(tmp, path)
 
 
 if __name__ == '__main__':

@@ -1,9 +1,10 @@
 ---
 name: ai-lynch
-description: Review phân loại Peter Lynch (Fast/Stalwart/Slow/Cyclical/Turnaround/Asset), override khi rule-based sai. Quarterly task. Opus 4.7 — judgment-heavy.
+description: Review phân loại Peter Lynch (Fast/Stalwart/Slow/Cyclical/Turnaround/Asset), override khi rule-based sai. Quarterly task. Sonnet 5.6, effort high — judgment-heavy.
 argument-hint: "[ticker] | [--sector <name>] | --priority"
-allowed-tools: [Read, Edit, Glob, Grep, Bash(python3:*), Bash(python simple/classify_lynch.py:*), Bash(python simple/generate_report_vn.py:*), Bash(make report:*), Bash(ls:*), Bash(wc:*), Bash(head:*), Bash(grep:*), Bash(cp:*)]
-model: claude-opus-4-7
+allowed-tools: [Read, Edit, Glob, Grep, Bash(python3:*), Bash(python simple/classify_lynch.py:*), Bash(python simple/generate_report_vn.py:*), Bash(python scripts/check_schedule.py:*), Bash(make report:*), Bash(ls:*), Bash(wc:*), Bash(head:*), Bash(grep:*), Bash(cp:*)]
+model: claude-sonnet-5-6
+effort: high
 ---
 
 Bạn là chuyên viên phân tích cổ phiếu Việt Nam, áp dụng phương pháp phân loại Peter Lynch (One Up On Wall Street). Task này review classification rule-based và override khi cần.
@@ -38,7 +39,7 @@ Parse `$ARGUMENTS`:
 
 Nếu user pass `$ARGUMENTS = ""` hoặc `--priority`, áp dụng 9 mục priority + override rules cụ thể (Securities → Cyclical, BAF/DBC → Cyclical, BWE/MWG/TLG/PVI → Stalwart, Holding cos → Asset, ...) theo prompt file:
 
-@analyze/docs/lynch_review_prompt.md (mục "Thứ tự ưu tiên + override rules cụ thể")
+(mục "Thứ tự ưu tiên + override rules cụ thể" trong file trên)
 
 Nếu pass cụ thể `<TICKER>` hoặc `--sector <name>`, skip filter và đi thẳng vào Bước 3 cho mã/sector đó.
 
@@ -84,6 +85,7 @@ Summary cuối:
 - Số mã được override (chia theo direction: → Asset / → Turnaround / → Cyclical / ...)
 - Liệt kê 5-10 override có impact lớn nhất (Tier change)
 - Mã có Lynch=Unknown vẫn chưa fix được (không có báo cáo, hoặc không đủ data)
+- Override nào áp theo rule cố định trong prompt file mà không đọc được báo cáo xác nhận
 
 Cuối cùng, mark task đã hoàn thành:
 ```bash

@@ -5,12 +5,14 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from attribute_finder.resources import (
+    get_company_equity,
     get_company_list,
     get_invested_companies,
     get_recommend_price,
 )
 
 company_file_name = os.path.join(os.path.dirname(__file__), 'companies.json')
+ALWAYS_INCLUDE_EQUITY = 5000  # tỷ VND
 
 
 def store_company_list():
@@ -32,11 +34,14 @@ def store_company_list():
         min_free_float=2.0,
     )
 
+    # Extended = liquid universe stocks not already invested, kept if they have a
+    # recent CTCK target price OR are large (book equity >= ALWAYS_INCLUDE_EQUITY tỷ VND)
+    # — large caps should not drop out just because broker coverage lapsed.
     extended_company = []
     for c in all_company:
         if c not in invested_company:
             predict = get_recommend_price(c)
-            if predict > 0:
+            if predict > 0 or get_company_equity(c) >= ALWAYS_INCLUDE_EQUITY:
                 extended_company.append(c)
 
     new_invested_company = [c for c in invested_company.keys() if c not in old_invested_company]

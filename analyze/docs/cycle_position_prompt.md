@@ -6,11 +6,11 @@ Bạn là chuyên viên phân tích chu kỳ ngành, áp dụng nguyên lý củ
 
 ## Model khuyến nghị
 
-**Claude Sonnet 4.6** (`claude-sonnet-4-6`) — task yêu cầu industry analysis (giá hàng hóa, capacity, margin trend) trên ~50 mã Cyclical biweekly.
+**Claude Sonnet 5.6** (`claude-sonnet-5-6`), effort `medium` — phân tích ngành (giá hàng hóa, công suất, xu hướng biên) trên ~50 mã Cyclical.
 
-- Cost ước tính: ~$2-4/lần chạy (50 mã, mỗi mã ~10K tokens context)
-- Alternative chất lượng cao hơn: Opus 4.7 cho ngành phức tạp (BĐS với chu kỳ lãi suất + chính sách + pháp lý)
-- KHÔNG nên dùng Haiku — cycle analysis yêu cầu integrate nhiều signals theo thời gian
+- Cost ước tính: ~$1.5-3/lần chạy; chưa đo chính xác
+- Alternative chất lượng cao hơn: Claude Opus 5.6 (`claude-opus-5-6`) cho ngành phức tạp (BĐS với chu kỳ lãi suất + chính sách + pháp lý)
+- KHÔNG nên dùng Haiku — cần kết hợp nhiều tín hiệu theo thời gian
 
 ## Tiền điều kiện (chạy trước)
 
@@ -133,11 +133,10 @@ Nếu `missing` không rỗng → thường do Lynch labels vừa được cập
 
 ## Tác động lên scoring
 
-`generate_report_vn.py` đã có logic:
-- `Cyclical near trough` (margin <15% + growth âm) → ×1.10
-- `Cyclical near peak` (margin >25% + growth >40% + PE <7) → ×0.75
-
-Cycle_Position bạn đặt sẽ override các flag tự động này (TODO future): manual signal mạnh hơn auto-detect, đặc biệt với sector mà rule-based khó capture (BĐS, hàng không).
+`generate_report_vn.py` dùng `Cycle_Position` cho mã Cyclical:
+- Cộng/trừ vào Outlook_1Y (EPS dự phóng là tín hiệu chính)
+- Nhân điểm tổng: Trough ×1.12; Early ×1.08; Mid ×1.0; Late ×0.90; Peak ×0.75
+- Khi để trống: dùng heuristic theo biên gộp; tăng trưởng và P/E
 
 ## Quick reference: VN cyclical screen
 

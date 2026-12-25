@@ -142,9 +142,9 @@ make weekly   # = fundamentals + lynch + fetch + report (snapshot tự lưu)
 
 ```bash
 make quarterly          # 1. Universe + fundamentals + lynch + fetch + report (~25 phút)
-make ai-qualitative     # 2. AI update outlook (~$10, Sonnet 4.6) — INDEPENDENT, chạy trước
-make ai-lynch           # 3. AI review classification (~$4, Opus 4.7) — dùng outlook từ bước 2
-make ai-cycle           # 4. AI update cycle position (~$3, Sonnet 4.6) — chỉ Cyclical từ bước 3
+make ai-qualitative     # 2. AI update outlook (~$7, Sonnet 5.6) — INDEPENDENT, chạy trước
+make ai-lynch           # 3. AI review classification (~$3, Sonnet 5.6) — dùng outlook từ bước 2
+make ai-cycle           # 4. AI update cycle position (~$2, Sonnet 5.6) — chỉ Cyclical từ bước 3
 make report             # 5. Re-score với AI data mới
 ```
 
@@ -179,9 +179,9 @@ Có **2 cách chạy** AI tasks:
 
 | Slash command | Tần suất | Mục đích | Model |
 |---------------|----------|----------|-------|
-| `/ai-qualitative` | Biweekly | Đọc báo cáo CTCK → chấm `Outlook_1Y/3Y`, `Growth_Drivers`, `Key_Risks` | **Sonnet 4.6** |
-| `/ai-lynch` | Quarterly | Override Lynch classification khi rule-based sai | **Opus 4.7** |
-| `/ai-cycle` | Biweekly (Cyclical) | Đánh giá `Cycle_Position` (Trough/Early/Mid/Late/Peak) | **Sonnet 4.6** |
+| `/ai-qualitative` | Biweekly | Đọc báo cáo CTCK → chấm `Outlook_1Y/3Y`, `Growth_Drivers`, `Key_Risks` | **Sonnet 5.6** |
+| `/ai-lynch` | Quarterly | Override Lynch classification khi rule-based sai | **Sonnet 5.6** (high) |
+| `/ai-cycle` | Biweekly (Cyclical) | Đánh giá `Cycle_Position` (Trough/Early/Mid/Late/Peak) | **Sonnet 5.6** |
 
 Ưu điểm:
 - Tự động set đúng model (frontmatter `model:`)
@@ -200,24 +200,25 @@ Phù hợp khi không dùng Claude Code:
 
 | Prompt file | Tần suất | Mục đích | Model | Cost/run |
 |-------------|----------|----------|-------|---------:|
-| [update_qualitative_prompt.md](analyze/docs/update_qualitative_prompt.md) | Biweekly | Outlook + Drivers + Risks | **Sonnet 4.6** | $5-15 |
-| [lynch_review_prompt.md](analyze/docs/lynch_review_prompt.md) | Quarterly | Lynch classification review | **Opus 4.7** | $3-5 |
-| [cycle_position_prompt.md](analyze/docs/cycle_position_prompt.md) | Biweekly (Cyclical) | Cycle position | **Sonnet 4.6** | $2-4 |
+| [update_qualitative_prompt.md](analyze/docs/update_qualitative_prompt.md) | Biweekly | Outlook + Drivers + Risks | **Sonnet 5.6** | $5-10 |
+| [lynch_review_prompt.md](analyze/docs/lynch_review_prompt.md) | Quarterly | Lynch classification review | **Sonnet 5.6** (high) | $2-4 |
+| [cycle_position_prompt.md](analyze/docs/cycle_position_prompt.md) | Biweekly (Cyclical) | Cycle position | **Sonnet 5.6** | $1.5-3 |
 
 Tất cả prompts đều output vào cùng 1 file: `data/companies_qualitative.csv`.
 
 #### Lý do chọn model
 
-- **Sonnet 4.6** cho task lặp lại (qualitative, cycle): balance giữa quality và cost. Mỗi task chạy trên 50-168 mã → Opus quá đắt cho task này.
-- **Opus 4.7** cho judgment-heavy task (Lynch review): low volume (30-50 mã/quý), độ phức tạp cao (Asset Play ẩn, Turnaround thật vs base effect) → đáng dùng model mạnh nhất.
-- **Haiku 4.5**: chỉ đề xuất khi muốn iterate nhanh và chấp nhận sai sót. Không dùng cho production runs.
+- **Sonnet 5.6** cho cả 3 task: effort `medium` cho task lặp (qualitative, cycle), effort `high` cho Lynch review (judgment-heavy, ít mã).
+- **Opus 5.6**: khi cần review kỹ mã phức tạp.
+- **Haiku 5.5**: chỉ khi muốn lặp nhanh và chấp nhận kiểm tra lại nhiều hơn.
+- Các mức cost là ước tính, chưa đo chính xác.
 
 #### Tổng cost AI hàng tháng
 
 ```
-Biweekly  (qualitative + cycle):  ~2 lần × ($10 + $3) = ~$26/tháng
-Quarterly (lynch review):         ~$4/tháng amortized
-Tổng:                              ~$30/tháng
+Biweekly  (qualitative + cycle):  ~2 lần × ($7 + $2) = ~$18/tháng
+Quarterly (lynch review):         ~$1/tháng amortized
+Tổng:                              ~$19/tháng
 ```
 
 (Chi phí thấp so với value — chỉ 0.003% portfolio 1B/tháng)
@@ -452,9 +453,9 @@ Hơn 60 cột. Các cột quan trọng:
 Xem [analyze/docs/update_qualitative_prompt.md](analyze/docs/update_qualitative_prompt.md). Tóm tắt:
 
 1. `fetch_simplize_full.py` — incremental download báo cáo CTCK (cache PDF persistent)
-2. Chia 168 mã thành 4 batch (~42 mã/batch)
-3. Chạy 4 AI agents song song, mỗi agent đọc PDF + chấm điểm theo thang
-4. Merge output → `data/companies_qualitative.csv`
+2. `/ai-qualitative` chia universe thành các batch ~13 mã (`scripts/ai_qualitative.py build`)
+3. Agent song song đọc báo cáo, trích số dự phóng và chấm các cột định tính
+4. Script tính `Outlook_1Y`, merge và kiểm tra `data/companies_qualitative.csv`
 5. Re-run `make report` để sinh báo cáo mới
 
 ### AI có thể mở rộng cho
